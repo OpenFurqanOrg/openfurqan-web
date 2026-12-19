@@ -22,9 +22,11 @@ OpenFurqan is a free, open-source web application that combines Quran reading, d
 Reading:
 - By surah, by juz, or page by page through the 604-page Madani Mushaf
 - Word-by-word meaning and transliteration under every ayah
-- Translations in 75 languages, including English, Bangla, Urdu, Hindi, Indonesian, Persian, Russian, Turkish, Swahili, Tamil, and Chinese
-- 44 tafsirs, including Ibn Kathir, Maarif-ul-Quran, al-Muyassar, al-Tabari, al-Qurtubi, as-Sa'di, Tazkirul Quran, and Al-Mukhtasar
-- Tajweed colours, a choice of Arabic fonts, light and dark themes, and a quiet focus mode
+- Translations in 92 languages, including English, Bangla, Urdu, Hindi, Indonesian, Persian, Russian, Turkish, Swahili, Tamil, and Chinese
+- 48 tafsirs, including Ibn Kathir, Maarif-ul-Quran, al-Muyassar, al-Tabari, al-Qurtubi, as-Sa'di, Tazkirul Quran, and Al-Mukhtasar
+- The Uthmani or the IndoPak script, tajweed colours, and a quiet focus mode
+- Themes in eleven colours, each by day, at night and deep, with 35 app icons to choose from
+- On tablets and open foldables, the Mushaf shows two pages side by side
 - Go straight to any ayah from the reader's header
 
 Listening:

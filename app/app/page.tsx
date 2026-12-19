@@ -10,7 +10,7 @@ const PLAY_URL =
 const PAGE_URL = "https://openfurqan.com/app";
 const CONTACT = "contact@openfurqan.com";
 const DESCRIPTION =
-  "OpenFurqan is a free Quran app for Android with no ads, no account and no tracking: the 604-page Mushaf, translations in 75 languages, 44 tafsirs, word-by-word meanings, 16 reciters and memorization.";
+  "OpenFurqan is a free Quran app for Android with no ads, no account and no tracking: the 604-page Mushaf, translations in 92 languages, 48 tafsirs, word-by-word meanings, 16 reciters and memorization.";
 
 export const metadata: Metadata = {
   title: { absolute: "OpenFurqan for Android — Free Quran App with Tafsir and Word-by-Word Meanings" },
@@ -47,28 +47,28 @@ const STORIES = [
     label: "Reading Maarif-ul-Quran and then a hadith beside an ayah of Al-Fatihah",
     eyebrow: "Tafsir and hadith",
     title: "Go deeper, without leaving the ayah.",
-    body: "Open any ayah for 44 tafsirs, from Ibn Kathir to Maarif-ul-Quran, and the hadith that speak of it, from Sahih al-Bukhari, Sahih Muslim and more."
+    body: "Open any ayah for 48 tafsirs, from Ibn Kathir to Maarif-ul-Quran, and the hadith that speak of it, from Sahih al-Bukhari, Sahih Muslim and more."
   },
   {
     video: "meaning",
     label: "Reviewing the words of Al-Fatihah one at a time",
     eyebrow: "Memorize",
     title: "Learn it by heart, and keep it.",
-    body: "Recite from memory and check yourself word by word. Each ayah and each word comes back for review just when you need it, so what you learn stays."
+    body: "Review the words of the Quran one at a time: recall the meaning, then check yourself. Memorize ayahs too, uncovering them word by word as you recite. Each comes back for review just when you need it, so what you learn stays."
   },
   {
     video: "themes",
     label: "Switching between light and dark themes",
     eyebrow: "Make it yours",
     title: "Calm themes, light and dark.",
-    body: "Choose a theme, an Arabic font and tajweed colours that keep your eyes on the page, by day and by night."
+    body: "Themes in eleven colours, each by day, at night and deep, with 35 app icons to choose from. Read in the Uthmani or the IndoPak script, with tajweed colours if you like."
   }
 ];
 
 const NUMBERS = [
   ["604", "Mushaf pages"],
-  ["75", "translation languages"],
-  ["44", "tafsirs"],
+  ["92", "translation languages"],
+  ["48", "tafsirs"],
   ["16", "reciters"],
   ["1,651", "Quranic roots"]
 ];
@@ -84,7 +84,7 @@ const QUESTIONS = [
   },
   {
     q: "Which languages is it in?",
-    a: "The app is in English, Bangla, Hindi and Urdu, with Quran translations in 75 languages."
+    a: "The app is in English, Bangla, Hindi and Urdu, with Quran translations in 92 languages."
   },
   {
     q: "Is there an iPhone app?",
@@ -95,6 +95,60 @@ const QUESTIONS = [
     a: "Only on your phone. There is no account, and your notes, recordings and progress are never uploaded."
   }
 ];
+
+/** The app's colour icons, each a field and a book: teal, which it comes with, then the eleven theme colours. */
+const ICON_COLOURS = [
+  ["#0b3238", "#f6eedf"],
+  ["#2a4590", "#f6eedf"],
+  ["#24277a", "#f6eedf"],
+  ["#3e4a56", "#f6eedf"],
+  ["#1d1c1a", "#f6eedf"],
+  ["#1e7f86", "#f6eedf"],
+  ["#434b16", "#f6eedf"],
+  ["#764c04", "#f6eedf"],
+  ["#b89448", "#1d1c1a"],
+  ["#853006", "#f6eedf"],
+  ["#881229", "#f6eedf"],
+  ["#7a175b", "#f6eedf"]
+];
+
+/** Half of the icon's open book, from the app's own artwork; the other half is its mirror. */
+const HALF_BOOK =
+  "M53.4,75.5 C47,69.3 37.5,68.1 27.7,66 C24.8,65.4 23.5,63.9 24.1,61 L28.8,35.8 C29.2,33.6 30.4,32.9 32.6,33.4 C38.5,34.5 43.1,36.2 45.5,38 C47.8,35.5 51.8,34.4 54,30.8 L54,34.1 C52.5,36.2 48.9,37.4 48.6,40.4 C50.9,42.7 53.4,46 53.4,50.1 Z";
+
+/** Decoration: the text beside it says what these are. */
+function ColourIcons() {
+  return (
+    <div className="ap-icons" aria-hidden="true">
+      {ICON_COLOURS.map(([field, book], index) => (
+        <svg key={field} viewBox="18 18 72 72" style={{ background: field, color: book }}>
+          {index === 0 && (
+            <defs>
+              <g id="ap-book" fill="currentColor" transform="translate(9.72 9.72) scale(0.82)">
+                <path d={HALF_BOOK} />
+                <path d={HALF_BOOK} transform="matrix(-1 0 0 1 108 0)" />
+              </g>
+            </defs>
+          )}
+          <use href="#ap-book" />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
+/** Keeps names such as Al-Husary and Maarif-ul-Quran on one line: browsers break a line after a hyphen. */
+function keepNames(text: string) {
+  return text.split(/(\S+-\S+)/).map((part, index) =>
+    index % 2 ? (
+      <span key={index} className="ap-keep">
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  );
+}
 
 /** Google's own badge, as Google provides it, linking to the store listing. */
 function PlayButton() {
@@ -160,6 +214,12 @@ export default function AppPage() {
         <p className="ap-lead">Read, listen, study and memorize. Free on Android, with no ads.</p>
         <div className="ap-actions">
           <PlayButton />
+          <p className="ap-elsewhere">
+            On an iPhone or a computer?{" "}
+            <Link className="ap-text-link ap-fine-link" href="/">
+              Use the web version
+            </Link>
+          </p>
         </div>
         <div className="ap-hero-phone">
           <PhoneVideo name="reader" label="Reading Al-Fatihah in Arabic with Mufti Taqi Usmani's translation" />
@@ -173,7 +233,8 @@ export default function AppPage() {
             <h2 id={`ap-${story.video}`} className="ap-title">
               {story.title}
             </h2>
-            <p className="ap-body">{story.body}</p>
+            <p className="ap-body">{keepNames(story.body)}</p>
+            {story.video === "themes" && <ColourIcons />}
           </div>
           <div className="ap-story-phone" data-reveal>
             <PhoneVideo name={story.video} label={story.label} />
@@ -185,11 +246,12 @@ export default function AppPage() {
         <div className="ap-band-inner" data-reveal>
           <p className="ap-eyebrow">Listen</p>
           <h2 id="ap-listen" className="ap-title">
-            16 reciters. The words follow along.
+            16 reciters. <span className="ap-line">The words follow along.</span>
           </h2>
           <p className="ap-body ap-center">
-            Mishary Alafasy, Abdul Basit, Al-Husary, Al-Minshawi and more. The text follows the recitation, most of it
-            word by word. Repeat an ayah until it stays, and keep listening in the background.
+            {keepNames(
+              "Mishary Alafasy, Abdul Basit, Al-Husary, Al-Minshawi and more. The text follows the recitation, most of it word by word. Repeat an ayah until it stays, and keep listening in the background."
+            )}
           </p>
         </div>
         <dl className="ap-numbers" data-reveal>

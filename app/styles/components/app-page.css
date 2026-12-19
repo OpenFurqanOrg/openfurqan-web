@@ -175,6 +175,15 @@ body:has(.app-page)::after {
   font-size: 14px;
 }
 
+.ap-keep {
+  white-space: nowrap;
+}
+
+/* A sentence of a heading on its own line, balanced by itself. */
+.ap-line {
+  display: block;
+}
+
 /* Actions */
 .ap-actions {
   display: flex;
@@ -183,6 +192,24 @@ body:has(.app-page)::after {
   justify-content: center;
   gap: 14px 26px;
   margin-top: 32px;
+}
+
+/* The way in for an iPhone or a computer. Android phones have the badge, so it is not shown there. */
+.ap-elsewhere {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ap-ink-soft);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.ap-elsewhere .ap-text-link {
+  display: inline-block;
+  padding: 4px 0;
+}
+
+html[data-android] .ap-elsewhere {
+  display: none;
 }
 
 /* Google's badge, unaltered: 56px tall, with more than the quarter-height clear space Google asks for. */
@@ -210,7 +237,8 @@ body:has(.app-page)::after {
 .ap-nav-button:focus-visible,
 .ap-text-link:focus-visible,
 .ap-question summary:focus-visible,
-.ap-footer a:focus-visible {
+.ap-footer a:focus-visible,
+.ap-toggle:focus-visible {
   outline: 3px solid rgba(38, 115, 90, 0.45);
   outline-offset: 3px;
 }
@@ -229,6 +257,7 @@ body:has(.app-page)::after {
 
 /* The phone: a slim black frame around the app's own recording. */
 .ap-phone {
+  position: relative;
   width: 100%;
   padding: 9px;
   border-radius: 46px;
@@ -238,14 +267,42 @@ body:has(.app-page)::after {
     0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 
+/* The recordings are 1080 by 1920. Their top 62px is a status bar whose clock the round corner would cut,
+   so the screen is that much shorter and shows the rest. */
 .ap-screen {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 1080 / 1858;
   border-radius: 37px;
   background: #fff;
   object-fit: cover;
+  object-position: bottom;
+}
+
+/* Play and pause, under the phone so it covers nothing of the app. */
+.ap-toggle {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ap-ink-soft);
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.ap-toggle:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--ap-ink);
 }
 
 /* Hero */
@@ -294,6 +351,29 @@ body:has(.app-page)::after {
 
   .ap-story:nth-of-type(even) .ap-story-text {
     order: 2;
+  }
+}
+
+/* The app's colour icons, under the words about them. */
+.ap-icons {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  max-width: 324px;
+  margin: 28px auto 0;
+}
+
+.ap-icons svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 24%;
+}
+
+@media (min-width: 900px) {
+  .ap-icons {
+    margin-left: 0;
   }
 }
 
