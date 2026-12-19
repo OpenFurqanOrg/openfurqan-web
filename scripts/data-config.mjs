@@ -32,11 +32,17 @@ export const TAFSIRS = [
   "ur-tafsir-bayan-ul-quran", "en-asbab-al-nuzul-by-al-wahidi",
   "en-al-qushairi-tafsir", "en-tafsir-ibn-abbas", "en-tafsir-al-tustari"
 ];
+// The root pages come one bundle per first letter, named by its code point; their index is grammar-roots.
+const ROOT_LETTERS = [
+  "0627", "0628", "062a", "062b", "062c", "062d", "062e", "062f", "0630", "0631", "0632", "0633", "0634", "0635",
+  "0636", "0637", "0638", "0639", "063a", "0641", "0642", "0643", "0644", "0645", "0646", "0647", "0648", "064a"
+];
 export const CORE_BUNDLE_IDS = [
   "quran-text-android", "quran-metadata", "quran-metadata-android", "quran-metadata-qul-ayah",
   "quran-fonts-qcf-v2", "quran-mushaf-android", "search", "grammar-morphology", "grammar-roots", "lexicon",
   "lexicon-root-meanings", "words-arabic", "words-en", "words-transliteration",
   "timings-husary", "timings-alafasy",
+  ...ROOT_LETTERS.map(letter => `grammar-roots-${letter}`),
   ...TAFSIRS.map(id => `tafsir-${id}`)
 ].sort();
 
