@@ -15,6 +15,7 @@ import {
 import { FONT_SCALE, STORAGE_KEYS } from "./lib/constants";
 import { useLocalStorage } from "./hooks";
 import { tapHaptics } from "./lib/haptics";
+import { openReaderStep, replaceUrl } from "./lib/readerHistory";
 import { clamp } from "./lib/utils";
 import { getArabicFontClass, getArabicScaleClass, getTranslationScaleClass } from "./lib/styleClasses";
 import { useUIState, usePreferences, useAudio, useActions } from "./contexts";
@@ -97,17 +98,18 @@ function HomeContent() {
     const hasStudy = params.get("mode") === "study";
     if (ui.readingMode && !hasStudy) {
       params.set("mode", "study");
-      window.history.replaceState({}, "", `${window.location.pathname}?${params.toString()}`);
+      replaceUrl(`${window.location.pathname}?${params.toString()}`);
     } else if (!ui.readingMode && hasStudy) {
       params.delete("mode");
       const qs = params.toString();
-      window.history.replaceState({}, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+      replaceUrl(qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
     }
   }, [ui.readingMode]);
 
   const handleStudyModeClick = () => {
     setShowStudyPulse(false);
     localStorage.setItem("study_mode_seen", "1");
+    openReaderStep();
     ui.setReadingMode(true);
   };
 

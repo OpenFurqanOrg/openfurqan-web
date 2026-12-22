@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { SurahListSkeleton } from "../skeletons";
 import { InlineError, SettingsIcon, ThemeChooser } from "../common";
 import { useQuranData, useUIState, useActions } from "../../contexts";
+import { scrollListToActive } from "../../lib/scrollListToActive";
 
 type SurahListProps = {
   onOpenPrayer?: () => void;
@@ -79,9 +80,12 @@ function ScopeModeSwitcher() {
 function JuzList() {
   const { readerJuzNumber } = useUIState();
   const { handleSelectJuz } = useActions();
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useEffect(() => scrollListToActive(listRef.current), [readerJuzNumber]);
 
   return (
-    <ul className="surah-list">
+    <ul className="surah-list" ref={listRef}>
       {Array.from({ length: 30 }, (_, i) => i + 1).map((juz) => (
         <li key={juz}>
           <button
@@ -194,6 +198,7 @@ export default function SurahList({
   const [quickSurahQuery, setQuickSurahQuery] = useState("");
   const quickSurahPanelRef = useRef<HTMLDivElement>(null);
   const quickSurahSearchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const effectiveQuery = String(query || "").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").trim();
   const visibleSurahs = effectiveQuery ? filteredSurahs : surahs;
   const normalizedQuickQuery = quickSurahQuery.trim().toLocaleLowerCase();
@@ -204,6 +209,11 @@ export default function SurahList({
           .includes(normalizedQuickQuery)
       ))
     : surahs;
+
+  useEffect(
+    () => scrollListToActive(listRef.current),
+    [selectedSurah?.number, readerScopeMode, visibleSurahs.length, loading]
+  );
 
   useEffect(() => {
     if (!isQuickSurahOpen) return;
@@ -419,7 +429,7 @@ export default function SurahList({
             <InlineError title="Surahs unavailable" message={error} onRetry={onRetry} compact />
           )}
           {visibleSurahs.length ? (
-            <ul className="surah-list">
+            <ul className="surah-list" ref={listRef}>
               {visibleSurahs.map((surah) => (
                 <li key={surah.number}>
                   <button

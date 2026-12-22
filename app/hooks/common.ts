@@ -98,7 +98,7 @@ export function useLocalStorage<T>(key: string, initialValue: T): [T, SetState<T
 
 // Hook for tracking last read position
 export function useLastRead() {
-  const [lastRead, setLastRead] = useLocalStorage(STORAGE_KEYS.lastRead, null as null | {
+  const [lastRead, setLastRead, isLastReadLoaded] = useLocalStorage(STORAGE_KEYS.lastRead, null as null | {
     surah: number;
     ayah: number;
     surahName: string;
@@ -117,7 +117,7 @@ export function useLastRead() {
     [setLastRead]
   );
 
-  return { lastRead, updateLastRead };
+  return { lastRead, updateLastRead, isLastReadLoaded };
 }
 
 export function useStudySession() {

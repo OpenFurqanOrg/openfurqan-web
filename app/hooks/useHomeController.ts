@@ -12,6 +12,7 @@ import {
 	localeFromPathname,
 	localeFromTranslationIds
 } from "../lib/locales";
+import { openReaderStep } from "../lib/readerHistory";
 import { copyToClipboard, verseKey } from "../lib/utils";
 import { useLastRead, useLocalStorage, useStudySession } from "./common";
 import type {
@@ -165,7 +166,7 @@ export function useHomeController() {
   } = useNoteEditor(notes as Notes, setNotes);
 
   // Last read
-  const { lastRead, updateLastRead } = useLastRead();
+  const { lastRead, updateLastRead, isLastReadLoaded } = useLastRead();
   const { studySession, updateStudySession } = useStudySession();
 
   // Memorization state (shared by audio + memorize flows)
@@ -204,7 +205,8 @@ export function useHomeController() {
     memorizeConfig,
     setMemorizeConfig,
     setFocusedAyahKey,
-    setPendingScroll
+    setPendingScroll,
+    surahByNumber
   });
 
   // Memorization Logic (depends on audio setters)
@@ -235,7 +237,8 @@ export function useHomeController() {
   const [readerPageNumber, setReaderPageNumber, isReaderPageNumberLoaded] = useLocalStorage<number>("reader_page_number", 1);
   const isReaderScopeStorageReady = isReaderScopeModeLoaded
     && isReaderJuzNumberLoaded
-    && isReaderPageNumberLoaded;
+    && isReaderPageNumberLoaded
+    && isLastReadLoaded;
   const [readerScopeAyahs, setReaderScopeAyahs] = useState<ScopeAyah[]>([]);
   const [readerScopeMeta, setReaderScopeMeta] = useState<ScopeMeta | null>(null);
   const [readerScopeLayout, setReaderScopeLayout] = useState<MushafPageLayout | null>(null);
@@ -343,6 +346,7 @@ export function useHomeController() {
     pendingScroll,
     setPendingScroll,
     surahData: surahData as SurahData | null,
+    lastReadSurah: lastRead?.surah ?? null,
     updateLastRead,
     updateStudySession,
     reciterId,
@@ -350,6 +354,7 @@ export function useHomeController() {
     playbackRate,
     fontScale,
     readingMode,
+    setReadingMode,
     readerRepeatActive: Boolean(readerRepeat && readerRepeat.mode !== null),
     memorizeConfig,
     setMemorizeConfig,
@@ -365,6 +370,7 @@ export function useHomeController() {
 
   // Actions
   const handleSelectSurah = (surah: Surah) => {
+    openReaderStep();
     stopMemorize();
     setSelectedSurah(surah);
     setSelectedAyah(null);
@@ -379,6 +385,8 @@ export function useHomeController() {
         // Mobile: avoid a second ayah-targeted scroll that conflicts with the panel smooth scroll.
         setPendingScroll(null);
         setFocusedAyahKey(null);
+        // No ayah is picked here, so note the surah itself as the place to open at next time.
+        if (lastRead?.surah !== surah.number) updateLastRead(surah.number, 1, surah.englishName);
       } else {
         const firstAyahKey = verseKey(surah.number, 1);
         setPendingScroll(null);
@@ -405,6 +413,7 @@ export function useHomeController() {
   };
 
   const handleSelectJuz = (juz: number) => {
+    openReaderStep();
     stopMemorize();
     setIsAutoPlaying(false);
     setNowPlaying(null);
@@ -417,6 +426,7 @@ export function useHomeController() {
   };
 
   const handleSelectPage = (page: number) => {
+    openReaderStep();
     stopMemorize();
     setIsAutoPlaying(false);
     setNowPlaying(null);
@@ -432,6 +442,7 @@ export function useHomeController() {
     if (!selectedSurah) return;
     const number = Number(goToAyahInput);
     if (!number || number < 1 || number > selectedSurah.numberOfAyahs) return;
+    openReaderStep();
     setReaderScopeMode("surah");
     setPendingScroll(number);
     setFocusedAyahKey(verseKey(selectedSurah.number, number));
@@ -440,6 +451,7 @@ export function useHomeController() {
   const jumpToAyah = (surahNumber: number, ayahNumber: number) => {
     const targetSurah = surahByNumber.get(surahNumber);
     if (!targetSurah) return;
+    openReaderStep();
     setReaderScopeMode("surah");
     setSelectedSurah(targetSurah as Surah);
     setPendingScroll(ayahNumber);

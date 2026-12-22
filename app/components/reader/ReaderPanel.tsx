@@ -380,7 +380,7 @@ export default function ReaderPanel() {
             onClick={(e) => e.stopPropagation()}>
             <div className="mobile-settings-header">
               <h3>Search</h3>
-              <button className="close-btn" onClick={() => openMobileSearch(false)}>
+              <button className="close-btn" onClick={() => openMobileSearch(false)} aria-label="Close search">
                 ✕
               </button>
             </div>

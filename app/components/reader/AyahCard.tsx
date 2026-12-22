@@ -154,6 +154,7 @@ const AyahCard = memo(function AyahCard({
     <>
       <li
         id={`ayah-${ayah.number}`}
+        data-verse-key={key}
         className={`ayah-card${isFocused ? " focused" : ""}`}
         tabIndex={0}
         onPointerDown={(event) => {

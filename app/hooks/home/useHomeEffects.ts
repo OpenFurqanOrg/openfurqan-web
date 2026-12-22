@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { scrollToAyah } from "../../lib/scrollToAyah";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { readerStep, replaceUrl } from "../../lib/readerHistory";
+import { getAyahElement, isAyahInView, scrollToAyah } from "../../lib/scrollToAyah";
 import { parseVerseKey, verseKey } from "../../lib/utils";
 import type { StudySession } from "../common";
 import type {
@@ -132,6 +133,7 @@ type UseHomeEffectsParams = {
   pendingScroll: number | null;
   setPendingScroll: (value: number | null) => void;
   surahData: SurahData | null;
+  lastReadSurah: number | null;
   updateLastRead: (surah: number, ayah: number, surahName: string) => void;
   updateStudySession: (payload: Omit<StudySession, "updatedAt">) => void;
   reciterId: string;
@@ -139,6 +141,7 @@ type UseHomeEffectsParams = {
   playbackRate: number;
   fontScale: { arabic: number; translation: number };
   readingMode: boolean;
+  setReadingMode: (value: boolean) => void;
   readerRepeatActive: boolean;
   memorizeConfig: MemorizeConfig;
   setMemorizeConfig: (value: MemorizeConfig | ((prev: MemorizeConfig) => MemorizeConfig)) => void;
@@ -174,6 +177,7 @@ export function useHomeEffects({
   pendingScroll,
   setPendingScroll,
   surahData,
+  lastReadSurah,
   updateLastRead,
   updateStudySession,
   reciterId,
@@ -181,6 +185,7 @@ export function useHomeEffects({
   playbackRate,
   fontScale,
   readingMode,
+  setReadingMode,
   readerRepeatActive,
   memorizeConfig,
   setMemorizeConfig,
@@ -225,12 +230,13 @@ export function useHomeEffects({
         setReaderScopeMode("juz");
       }
     }
-    setSelectedSurah(surahs[0] || null);
+    setSelectedSurah(surahs.find((surah) => surah.number === lastReadSurah) ?? surahs[0] ?? null);
     setIsReaderUrlInitialized(true);
   }, [
     isReaderScopeStorageReady,
     isReaderUrlInitialized,
     surahs,
+    lastReadSurah,
     setSelectedSurah,
     setPendingScroll,
     setFocusedAyahKey,
@@ -239,13 +245,13 @@ export function useHomeEffects({
     setReaderPageNumber
   ]);
 
-  // Keep one unambiguous reader scope in the URL. replaceState preserves the
+  // Keep one unambiguous reader scope in the URL. Replacing the address keeps the
   // current history entry while making refreshes and copied URLs deterministic.
-  useEffect(() => {
+  const syncReaderUrl = useCallback(() => {
     if (typeof window === "undefined" || !isReaderUrlInitialized || !selectedSurah) return;
-    const focusedAyahNumber = focusedAyahKey
-      ? parseVerseKey(focusedAyahKey).ayah
-      : null;
+    // An ayah picked in a juz can be from another surah than the selected one.
+    const focused = focusedAyahKey ? parseVerseKey(focusedAyahKey) : null;
+    const focusedAyahNumber = focused?.surah === selectedSurah.number ? focused.ayah : null;
     const url = buildReaderUrl({
       currentUrl: window.location.href,
       readerScopeMode,
@@ -255,7 +261,7 @@ export function useHomeEffects({
       focusedAyahNumber
     });
     if (url.toString() !== window.location.href) {
-      window.history.replaceState({}, "", url);
+      replaceUrl(url);
     }
   }, [
     selectedSurah,
@@ -266,11 +272,22 @@ export function useHomeEffects({
     isReaderUrlInitialized
   ]);
 
+  useEffect(syncReaderUrl, [syncReaderUrl]);
+
   // Handle browser back/forward navigation
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const handlePopState = () => {
+    const handlePopState = (event: PopStateEvent) => {
+      // Back from the reader to the list. What was open stays open, so the list still shows it.
+      if (readerStep(event.state) === "list") {
+        setReadingMode(false);
+        setPendingScroll(null);
+        syncReaderUrl();
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return;
+      }
+
       const readerUrlState = resolveReaderUrlState(
         window.location.search,
         window.location.hash,
@@ -319,29 +336,30 @@ export function useHomeEffects({
     setFocusedAyahKey,
     setReaderScopeMode,
     setReaderJuzNumber,
-    setReaderPageNumber
+    setReaderPageNumber,
+    setReadingMode,
+    syncReaderUrl
   ]);
 
-  // Update Last Read
+  // Update Last Read. In a juz or on a page, the ayah may be from another surah than the selected one.
   useEffect(() => {
-    if (!selectedSurah || !focusedAyahKey) return;
+    if (!focusedAyahKey) return;
     const { surah, ayah } = parseVerseKey(focusedAyahKey);
-    updateLastRead(surah, ayah, selectedSurah.englishName);
-  }, [focusedAyahKey, selectedSurah, updateLastRead]);
+    const name = surahs.find((item) => item.number === surah)?.englishName;
+    if (name) updateLastRead(surah, ayah, name);
+  }, [focusedAyahKey, surahs, updateLastRead]);
 
   // Persist richer "continue where left off" session state
   useEffect(() => {
-    if (!selectedSurah || !isReciterReady) return;
-    const focusedAyah = focusedAyahKey ? parseVerseKey(focusedAyahKey).ayah : null;
-    const playingAyah =
-      nowPlaying?.surah === selectedSurah.number ? nowPlaying.ayah : null;
-    const ayah = focusedAyah || playingAyah;
-    if (!ayah) return;
+    if (!isReciterReady) return;
+    const place = focusedAyahKey ? parseVerseKey(focusedAyahKey) : nowPlaying;
+    const surahName = surahs.find((item) => item.number === place?.surah)?.englishName;
+    if (!place || !surahName) return;
 
     const payload: Omit<StudySession, "updatedAt"> = {
-      surah: selectedSurah.number,
-      ayah,
-      surahName: selectedSurah.englishName,
+      surah: place.surah,
+      ayah: place.ayah,
+      surahName,
       reciterId,
       playbackRate,
       fontScale: {
@@ -385,10 +403,9 @@ export function useHomeEffects({
       }
     };
   }, [
-    selectedSurah,
+    surahs,
     focusedAyahKey,
-    nowPlaying?.surah,
-    nowPlaying?.ayah,
+    nowPlaying,
     reciterId,
     isReciterReady,
     playbackRate,
@@ -425,14 +442,17 @@ export function useHomeEffects({
     let frameId: number | null = null;
     let attempts = 0;
     const targetAyah = pendingScroll;
+    const targetKey = focusedAyahKey && parseVerseKey(focusedAyahKey).ayah === targetAyah
+      ? focusedAyahKey
+      : verseKey(selectedSurah.number, targetAyah);
     const maxAttempts = 240;
 
     const scrollWhenReady = () => {
       if (isCancelled) return;
-      const target = document.getElementById(`ayah-${targetAyah}`);
+      const target = getAyahElement(targetKey);
       if (target) {
         scrollToAyah(target);
-        setFocusedAyahKey(verseKey(selectedSurah.number, targetAyah));
+        setFocusedAyahKey(targetKey);
         setPendingScroll(null);
         return;
       }
@@ -453,20 +473,23 @@ export function useHomeEffects({
         window.cancelAnimationFrame(frameId);
       }
     };
-  }, [pendingScroll, selectedSurah, surahData?.ayahs?.length, setFocusedAyahKey, setPendingScroll]);
+  }, [pendingScroll, focusedAyahKey, selectedSurah, surahData?.ayahs?.length, setFocusedAyahKey, setPendingScroll]);
 
-  // Auto-scroll to currently playing ayah during auto-play
+  // Auto-scroll to currently playing ayah during auto-play, until the reader scrolls away from it
+  const lastPlayedRef = useRef<NowPlaying | null>(null);
   useEffect(() => {
-    if (!isAutoPlaying || !nowPlaying || !selectedSurah) return;
-    if (nowPlaying.surah !== selectedSurah.number) return;
+    const lastPlayed = lastPlayedRef.current;
+    lastPlayedRef.current = nowPlaying;
+    if (!isAutoPlaying || !nowPlaying) return;
+    if (lastPlayed && !isAyahInView(verseKey(lastPlayed.surah, lastPlayed.ayah))) return;
 
     const timer = setTimeout(() => {
-      const target = document.getElementById(`ayah-${nowPlaying.ayah}`);
+      const target = getAyahElement(verseKey(nowPlaying.surah, nowPlaying.ayah));
       if (target) {
         scrollToAyah(target);
       }
     }, 150);
 
     return () => clearTimeout(timer);
-  }, [nowPlaying, isAutoPlaying, selectedSurah]);
+  }, [nowPlaying, isAutoPlaying]);
 }

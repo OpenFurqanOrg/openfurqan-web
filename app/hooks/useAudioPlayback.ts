@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import type { Dispatch, SetStateAction } from "react";
+import { isAyahInView } from "../lib/scrollToAyah";
 import { verseKey } from "../lib/utils";
 import type { Surah, MemorizeConfig, NowPlaying, ReaderRepeatMode, ReaderRepeatState } from "../lib/types";
 
@@ -17,6 +18,7 @@ type UseAudioPlaybackOptions = {
   setMemorizeConfig: Dispatch<SetStateAction<MemorizeConfig>>;
   setFocusedAyahKey: Dispatch<SetStateAction<string | null>>;
   setPendingScroll: Dispatch<SetStateAction<number | null>>;
+  surahByNumber?: Map<number, SurahSummary>;
 };
 
 /**
@@ -28,7 +30,8 @@ export function useAudioPlayback({
   memorizeConfig,
   setMemorizeConfig,
   setFocusedAyahKey,
-  setPendingScroll
+  setPendingScroll,
+  surahByNumber
 }: UseAudioPlaybackOptions) {
   const [nowPlaying, setNowPlaying] = useState<NowPlaying | null>(null);
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
@@ -127,15 +130,19 @@ export function useAudioPlayback({
   }, [stopMemorize, clearReaderRepeat]);
 
   const handleAudioEnded = useCallback(() => {
+    // The page moves on with the recitation until the reader scrolls away from it.
+    const followTo = (surah: number, ayah: number) => {
+      if (document.visibilityState !== "visible") return;
+      setFocusedAyahKey(verseKey(surah, ayah));
+      if (nowPlaying && isAyahInView(verseKey(nowPlaying.surah, nowPlaying.ayah))) setPendingScroll(ayah);
+    };
+
     // Handle memorization mode
     if (memorizeConfig.active && selectedSurah && nowPlaying) {
       const nextAyah = nowPlaying.ayah + 1;
       if (nextAyah <= memorizeConfig.endAyah) {
         setNowPlaying({ surah: selectedSurah.number, ayah: nextAyah });
-        if (typeof document === "undefined" || document.visibilityState === "visible") {
-          setFocusedAyahKey(verseKey(selectedSurah.number, nextAyah));
-          setPendingScroll(nextAyah);
-        }
+        followTo(selectedSurah.number, nextAyah);
         return;
       }
 
@@ -143,20 +150,14 @@ export function useAudioPlayback({
       if (memorizeConfig.loops === 0) {
         // Infinite loop
         setNowPlaying({ surah: selectedSurah.number, ayah: memorizeConfig.startAyah });
-        if (typeof document === "undefined" || document.visibilityState === "visible") {
-          setFocusedAyahKey(verseKey(selectedSurah.number, memorizeConfig.startAyah));
-          setPendingScroll(memorizeConfig.startAyah);
-        }
+        followTo(selectedSurah.number, memorizeConfig.startAyah);
         return;
       }
 
       if (memorizeConfig.remaining > 1) {
         setMemorizeConfig((prev) => ({ ...prev, remaining: prev.remaining - 1 }));
         setNowPlaying({ surah: selectedSurah.number, ayah: memorizeConfig.startAyah });
-        if (typeof document === "undefined" || document.visibilityState === "visible") {
-          setFocusedAyahKey(verseKey(selectedSurah.number, memorizeConfig.startAyah));
-          setPendingScroll(memorizeConfig.startAyah);
-        }
+        followTo(selectedSurah.number, memorizeConfig.startAyah);
         return;
       }
 
@@ -195,16 +196,15 @@ export function useAudioPlayback({
       return;
     }
 
+    // In a juz, the surah playing isn't always the one selected in the list.
+    const playingSurah = surahByNumber?.get(nowPlaying.surah) ?? selectedSurah;
     const nextAyah = nowPlaying.ayah + 1;
     if (isSameAyah(readerRepeat, nowPlaying.surah, nowPlaying.ayah)) {
       clearReaderRepeat();
     }
-    if (nextAyah <= selectedSurah.numberOfAyahs) {
-      setNowPlaying({ surah: selectedSurah.number, ayah: nextAyah });
-      if (typeof document === "undefined" || document.visibilityState === "visible") {
-        setFocusedAyahKey(verseKey(selectedSurah.number, nextAyah));
-        setPendingScroll(nextAyah);
-      }
+    if (nextAyah <= playingSurah.numberOfAyahs) {
+      setNowPlaying({ surah: playingSurah.number, ayah: nextAyah });
+      followTo(playingSurah.number, nextAyah);
     } else {
       // Surah finished
       setIsAutoPlaying(false);
@@ -221,7 +221,8 @@ export function useAudioPlayback({
     setMemorizeConfig,
     clearReaderRepeat,
     setFocusedAyahKey,
-    setPendingScroll
+    setPendingScroll,
+    surahByNumber
   ]);
 
   const handlePlayAyah = useCallback(
