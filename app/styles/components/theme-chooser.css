@@ -13,7 +13,9 @@
   margin-top: 8px;
   min-width: 200px;
   padding: 8px;
-  background: var(--card-strong);
+  background:
+    linear-gradient(var(--card-strong), var(--card-strong)),
+    var(--bg-deep);
   border: 1px solid var(--stroke);
   border-radius: 12px;
   box-shadow: var(--shadow-elevated, 0 12px 32px rgba(0, 0, 0, 0.4));

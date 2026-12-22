@@ -84,7 +84,6 @@ export default function useStudyControls({
 
   const progress = ayahsLength > 0 ? Math.round((currentAyahIndex / ayahsLength) * 100) : 0;
   const goalTarget = Math.max(1, Number(studyGoal?.perDay) || 1);
-  const goalProgress = Math.min(currentAyahIndex, goalTarget);
 
   const parseVerseKey = useCallback((key: string) => {
     const [surah, ayah] = key.split(":").map(Number);
@@ -568,7 +567,6 @@ export default function useStudyControls({
     currentAyahIndex,
     progress,
     goalTarget,
-    goalProgress,
     setGoalPerDay,
     showTajweed,
     setShowTajweed,

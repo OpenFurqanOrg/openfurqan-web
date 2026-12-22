@@ -1,10 +1,12 @@
 "use client";
 
-import { memo, useState, useCallback, useEffect } from "react";
+import { memo, useState, useCallback, useEffect, useRef } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { PRAYER_COUNTRIES, PRAYER_MADHABS, PRAYER_METHODS } from "../../lib/constants";
+import { useLocalStorage } from "../../hooks";
+import { PRAYER_COUNTRIES, PRAYER_MADHABS, PRAYER_METHODS, STORAGE_KEYS } from "../../lib/constants";
+import { supportsHaptics } from "../../lib/haptics";
 import type {
   NextPrayerPreview,
   PrayerLocationOption,
@@ -89,8 +91,10 @@ function SettingsModal({
   // Utility
   clamp
 }: SettingsModalProps) {
+  const [hapticsOn, setHapticsOn] = useLocalStorage(STORAGE_KEYS.haptics, true);
   const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab);
   const [isMobile, setIsMobile] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [locationOptions, setLocationOptions] = useState<PrayerLocationOption[]>([]);
   const [locationStatus, setLocationStatus] = useState<"idle" | "loading" | "error">("idle");
 
@@ -181,6 +185,7 @@ function SettingsModal({
   const handleTabSelect = useCallback(
     (tab: SettingsTabId) => {
       setActiveTab(tab);
+      contentRef.current?.scrollTo(0, 0);
       onTabChange?.(tab);
     },
     [onTabChange]
@@ -218,6 +223,9 @@ function SettingsModal({
           {/* Modal */}
           <motion.div
             className="settings-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Settings"
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -234,6 +242,7 @@ function SettingsModal({
               <h3 className="settings-title">Settings</h3>
               <motion.button
                 className="settings-close-btn"
+                aria-label="Close settings"
                 onClick={onClose}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -266,7 +275,7 @@ function SettingsModal({
             </div>
 
             {/* Content */}
-            <motion.div className="settings-content">
+            <motion.div className="settings-content" ref={contentRef}>
               <AnimatePresence mode="wait">
                 {activeTab === "display" && (
                   <motion.div
@@ -336,6 +345,22 @@ function SettingsModal({
                           <span className="toggle-slider" aria-hidden="true" />
                         </span>
                       </label>
+                      {supportsHaptics() ? (
+                        <label className="study-premium-toggle">
+                          <span className="toggle-info">
+                            <span className="toggle-label">Vibrate on tap</span>
+                          </span>
+                          <span className={`toggle-switch ${hapticsOn ? "active" : ""}`}>
+                            <input
+                              type="checkbox"
+                              checked={hapticsOn}
+                              onChange={(event) => setHapticsOn(event.target.checked)}
+                              aria-label="Vibrate on tap"
+                            />
+                            <span className="toggle-slider" aria-hidden="true" />
+                          </span>
+                        </label>
+                      ) : null}
                     </SettingsSection>
 
                     {/* Translation Section */}
@@ -594,14 +619,9 @@ function SettingsModal({
               <span className="settings-hint">
                 {isMobile ? "Tap outside to close" : "Press ESC to close"}
               </span>
-              <span className="settings-hint" style={{ marginTop: "4px" }}>
-                <Link href="/about" style={{ color: "var(--accent-2, #6fd4b1)", textDecoration: "none" }}>
-                  About OpenFurqan
-                </Link>
-                {" | "}
-                <Link href="/faq" style={{ color: "var(--accent-2, #6fd4b1)", textDecoration: "none" }}>
-                  FAQ
-                </Link>
+              <span className="settings-links">
+                <Link href="/about">About OpenFurqan</Link>
+                <Link href="/faq">FAQ</Link>
               </span>
             </div>
           </motion.div>

@@ -232,7 +232,7 @@ export default function StudyQuickPanelStudyTab({
           <span className="qp-a-label">This week</span>
         </div>
         <div className={`qp-a-stat ${streakClass}`}>
-          <span className="qp-a-num qp-a-streak">{String(currentStreak).padStart(2, "0")}</span>
+          <span className="qp-a-num qp-a-streak">{currentStreak}</span>
           <span className="qp-a-label">Day streak</span>
         </div>
         <div className="qp-a-stat">

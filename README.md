@@ -25,7 +25,7 @@ root, read tafsir beside the ayah, and turn the pages of the Mushaf as they are 
 ## Read
 - By surah, by juz, or page by page through the 604-page Mushaf, set in its own page fonts
 - Searchable translation catalog, with word-by-word meanings and transliteration
-- Tajweed colours, and six themes from Parchment to Dark
+- Tajweed colours, and seven themes from Parchment to Indigo
 
 ## Listen
 - 16 reciters; with Al-Husary and Alafasy the text follows the recitation word by word

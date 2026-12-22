@@ -564,7 +564,7 @@ export default function PrayerPanel({
                     </div>
                   </div>
 
-                  {prayerSettings.geonameId && (
+                  {Boolean(prayerSettings.geonameId) && (
                     <div className="prayer-city-selected-pill">
                       <span className="prayer-city-selected-main">
                         {prayerSettings.city}, {prayerSettings.countryCode}

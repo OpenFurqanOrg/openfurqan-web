@@ -6,35 +6,6 @@
   margin-bottom: 12px;
 }
 
-/* Mobile: stack controls */
-@media (max-width: 600px) {
-  .quick-controls-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-
-  .quick-controls-row .sliders-row {
-    justify-content: space-between;
-    gap: 16px;
-  }
-
-  .quick-controls-row .quick-slider {
-    flex: 1;
-  }
-
-  .quick-controls-row .quick-slider input[type="range"] {
-    width: 100%;
-    flex: 1;
-  }
-
-  .quick-controls-row .action-btn {
-    margin-left: 0;
-    width: 100%;
-    text-align: center;
-  }
-}
-
 .search {
   flex: 1;
   background: rgba(255, 255, 255, 0.06);
@@ -1323,12 +1294,12 @@
    slightly lifted from --muted (#a8b0ba) so the glyphs feel crisper on
    the deep dark background while still staying gentle for long reading.
    Other themes (light/mist/sky/bw/bw-dark) keep the shared values above. */
-:root[data-theme="dark"] .compare-translation-text {
+:root:is([data-theme="dark"], [data-theme="indigo"]) .compare-translation-text {
   color: #bec6d0;
   opacity: 1;
 }
 
-:root[data-theme="dark"] .compare-tafsir-text {
+:root:is([data-theme="dark"], [data-theme="indigo"]) .compare-tafsir-text {
   color: #bec6d0;
   opacity: 1;
 }
@@ -1632,14 +1603,12 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   position: fixed;
   inset: auto 24px 24px auto;
   width: min(480px, 90vw);
-  background: rgba(18, 24, 30, 0.95);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: rgb(18, 24, 30);
   border-radius: var(--radius-lg);
   border: none;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
   padding: 20px;
-  z-index: 12;
+  z-index: var(--z-modal);
   animation: fadeUp 0.4s ease;
 }
 
@@ -1778,6 +1747,12 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
   .compare-tafsir-select {
     min-height: 44px;
+  }
+
+  /* Justified text leaves wide gaps in a narrow column */
+  .compare-translation-text,
+  .compare-tafsir-text > p:not(.compare-tafsir-quote):not(.compare-tafsir-message) {
+    text-align: start;
   }
 
   .compare-translation-row:has(.compare-row-copy) .compare-translation-label {
@@ -2088,7 +2063,9 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .tooltip {
   position: absolute;
   padding: 8px 12px;
-  background: var(--card-strong);
+  background:
+    linear-gradient(var(--card-strong), var(--card-strong)),
+    var(--bg-deep);
   border: none;
   border-radius: var(--radius-sm);
   font-size: 0.75rem;
@@ -2138,7 +2115,9 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 .shortcuts-modal {
-  background: var(--card-strong);
+  background:
+    linear-gradient(var(--card-strong), var(--card-strong)),
+    var(--bg-deep);
   border: none;
   border-radius: var(--radius-lg);
   padding: 24px;
@@ -2414,44 +2393,6 @@ textarea:focus-visible {
 
 /* Global scrollbar removed — scoped to panels only (see above) */
 
-/* Keyboard shortcuts hint */
-.shortcuts-hint {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  background: var(--card);
-  color: var(--muted);
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 0.75rem;
-  opacity: 0.6;
-  transition: opacity 0.2s ease;
-  pointer-events: none;
-  z-index: 10;
-}
-
-.shortcuts-hint:hover {
-  opacity: 1;
-}
-
-.shortcuts-hint kbd {
-  display: inline-block;
-  background: var(--bg-light);
-  border: none;
-  border-radius: 4px;
-  padding: 2px 6px;
-  font-family: inherit;
-  font-size: 0.7rem;
-  margin: 0 2px;
-}
-
-/* Hide shortcuts hint on mobile */
-@media (max-width: 768px) {
-  .shortcuts-hint {
-    display: none;
-  }
-}
-
 /* ============================================
    TRUE FOCUS MODE - Reading Sanctuary
    ============================================ */
@@ -2596,7 +2537,7 @@ textarea:focus-visible {
 
 @media (max-width: 640px) {
   .app {
-    padding: 20px 14px 72px;
+    padding: 20px 16px 72px;
   }
 
   .panel {
@@ -2609,7 +2550,7 @@ textarea:focus-visible {
     align-items: center;
     justify-content: space-between;
     height: 56px;
-    padding: 8px 10px;
+    padding: 8px 0;
     flex-wrap: nowrap;
     overflow: visible;
   }

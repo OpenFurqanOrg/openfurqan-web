@@ -14,6 +14,7 @@ import {
 } from "./components";
 import { FONT_SCALE, STORAGE_KEYS } from "./lib/constants";
 import { useLocalStorage } from "./hooks";
+import { tapHaptics } from "./lib/haptics";
 import { clamp } from "./lib/utils";
 import { getArabicFontClass, getArabicScaleClass, getTranslationScaleClass } from "./lib/styleClasses";
 import { useUIState, usePreferences, useAudio, useActions } from "./contexts";
@@ -158,7 +159,7 @@ function HomeContent() {
   };
 
   return (
-    <main className={`app ${appTypographyClasses}`}>
+    <main className={`app ${appTypographyClasses}`} {...tapHaptics}>
       <div className="topbar">
         <div className="logo">
           <div className="brand-symbol" aria-hidden="true" />

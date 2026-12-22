@@ -34,10 +34,10 @@ function KeyboardShortcutsHelp({ isOpen = true, onClose }: KeyboardShortcutsHelp
 
   return (
     <div className="shortcuts-overlay" onClick={onClose}>
-      <div className="shortcuts-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="shortcuts-modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={(e) => e.stopPropagation()}>
         <div className="shortcuts-header">
           <h3>Keyboard Shortcuts</h3>
-          <button className="close-btn" onClick={onClose}>
+          <button className="close-btn" onClick={onClose} aria-label="Close">
             ×
           </button>
         </div>

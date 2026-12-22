@@ -488,7 +488,7 @@
 /* Note & Compare panels */
 :root[data-theme="sky"] .note-panel,
 :root[data-theme="sky"] .compare-panel {
-  background: rgba(219, 234, 242, 0.96);
+  background: rgb(219, 234, 242);
   border: 1px solid rgba(86, 127, 154, 0.1);
   box-shadow: 0 10px 24px rgba(12, 45, 72, 0.08);
 }

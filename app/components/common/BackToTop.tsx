@@ -6,15 +6,21 @@ export default function BackToTop() {
   const [isVisible, setIsVisible] = useState(false);
   const visibleRef = useRef(false);
   const frameRef = useRef<number | null>(null);
+  const lastScrollRef = useRef(0);
 
   useEffect(() => {
     const updateVisibility = () => {
-      const nextVisible = window.scrollY > 500;
+      // Out of the way while reading down; back as soon as the reader turns up again.
+      const { scrollY } = window;
+      const moved = scrollY - lastScrollRef.current;
+      frameRef.current = null;
+      if (Math.abs(moved) < 8 && scrollY > 500) return;
+      lastScrollRef.current = scrollY;
+      const nextVisible = scrollY > 500 && moved < 0;
       if (nextVisible !== visibleRef.current) {
         visibleRef.current = nextVisible;
         setIsVisible(nextVisible);
       }
-      frameRef.current = null;
     };
 
     const toggleVisibility = () => {

@@ -1,43 +1,35 @@
 "use client";
 
 import { usePreferences } from "../../contexts";
+import { haptic } from "../../lib/haptics";
 
-export default function ReaderTextScaleControls() {
+const SCALES = [
+  { key: "arabic", label: "Arabic", min: 0.8 },
+  { key: "translation", label: "Translation", min: 0.9 }
+] as const;
+
+export default function ReaderTextScaleControls({ arabicOnly = false }: { arabicOnly?: boolean }) {
   const { fontScale, setFontScale } = usePreferences();
   return (
     <div className="sliders-row">
-            <div className="quick-slider">
-              <span>Arabic</span>
-              <input
-                type="range"
-                min="0.8"
-                max="1.4"
-                step="0.05"
-                value={fontScale.arabic}
-                onChange={(e) =>
-                  setFontScale((prev) => ({
-                    ...prev,
-                    arabic: Number(e.target.value)
-                  }))
-                }
-              />
-            </div>
-            <div className="quick-slider">
-              <span>Translation</span>
-              <input
-                type="range"
-                min="0.9"
-                max="1.4"
-                step="0.05"
-                value={fontScale.translation}
-                onChange={(e) =>
-                  setFontScale((prev) => ({
-                    ...prev,
-                    translation: Number(e.target.value)
-                  }))
-                }
-              />
-            </div>
-          </div>
+      {SCALES.filter(({ key }) => !arabicOnly || key === "arabic").map(({ key, label, min }) => (
+        <label className="quick-slider" key={key}>
+          <span>{label}</span>
+          <input
+            type="range"
+            min={min}
+            max="1.4"
+            step="0.05"
+            value={fontScale[key]}
+            aria-label={`${label} text size`}
+            aria-valuetext={`${Math.round(fontScale[key] * 100)}%`}
+            onChange={(e) => {
+              haptic("tick");
+              setFontScale((prev) => ({ ...prev, [key]: Number(e.target.value) }));
+            }}
+          />
+        </label>
+      ))}
+    </div>
   );
 }

@@ -736,6 +736,23 @@
   .study-panel {
     display: none !important;
   }
+
+  .surah-list {
+    padding-right: 0;
+  }
+
+  /* The list ends in a fade and the reading below it starts on its own line. */
+  .surah-list,
+  .page-grid {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  }
+
+  .reader-panel {
+    margin-top: 8px;
+    padding: 24px 0 0;
+    border-top: 1px solid var(--stroke);
+    border-radius: 0;
+  }
 }
 
 @media (max-width: 640px) {
@@ -745,25 +762,20 @@
 
   .surah-panel-header {
     margin-bottom: -2px;
+    padding: 0;
   }
 
+  /* Lines the last icon up with the list; the button around it is wider. */
   .surah-header-actions {
-    margin-right: 4px;
-    gap: 6px;
+    margin-right: -13px;
+  }
+
+  .surah-icon-btns {
+    gap: 0;
   }
 
   .surah-search-wrapper {
     display: none;
-  }
-
-  .scope-mode-switcher {
-    padding: 2px;
-    margin: 0;
-  }
-
-  .scope-mode-btn {
-    padding: 6px 8px;
-    font-size: 0.8rem;
   }
 
   .surah-item {
@@ -812,6 +824,17 @@
   font: inherit;
   font-size: 0.85rem;
   transition: all 0.2s ease;
+}
+
+/* The date and its calendar icon only just fit the narrow column. */
+.plan-grid .field input[type="date"] {
+  min-width: 0;
+  padding-inline: 8px;
+}
+
+.plan-grid .field input[type="date"]::-webkit-calendar-picker-indicator {
+  margin-inline-start: 0;
+  padding: 0;
 }
 
 .field input:focus,
@@ -880,8 +903,10 @@
   transition: all 0.2s ease;
 }
 
-.surah-item:hover {
-  transform: translateX(4px);
+@media (hover: hover) {
+  .surah-item:hover {
+    transform: translateX(4px);
+  }
 }
 
 /* =============================================
@@ -915,7 +940,6 @@
   padding: 3px;
   background: rgba(255, 255, 255, 0.05);
   border-radius: 10px;
-  margin: 0 2px;
 }
 
 .scope-mode-btn {
@@ -1093,6 +1117,10 @@
 }
 
 @media (max-width: 640px) {
+  .scope-mode-btn {
+    min-height: 40px;
+  }
+
   .page-grid {
     grid-template-columns: repeat(5, 1fr);
     gap: 6px;

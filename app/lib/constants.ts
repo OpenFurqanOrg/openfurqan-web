@@ -203,6 +203,7 @@ export const STORAGE_KEYS = {
   reciter: "quran_reciter",
   arabicFont: "quran_arabic_font",
   theme: "quran_theme",
+  haptics: "quran_haptics",
   prayerSettings: "quran_prayer_settings",
   readingStats: "quran_reading_stats",
   recitationStorageNoticeDismissed: "quran_recitation_storage_notice_dismissed",

@@ -1399,14 +1399,6 @@
 }
 
 /* =============================================
-   Slider track background for B&W light
-   ============================================= */
-
-:root[data-theme="bw"] .quick-controls-row .quick-slider input[type="range"] {
-  background: rgba(0, 0, 0, 0.1);
-}
-
-/* =============================================
    Tafsir edition chevron
    ============================================= */
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { scrollToAyah } from "../../lib/scrollToAyah";
 import { parseVerseKey, verseKey } from "../../lib/utils";
 import type { StudySession } from "../common";
 import type {
@@ -430,10 +431,7 @@ export function useHomeEffects({
       if (isCancelled) return;
       const target = document.getElementById(`ayah-${targetAyah}`);
       if (target) {
-        target.scrollIntoView({
-          behavior: "smooth",
-          block: "center"
-        });
+        scrollToAyah(target);
         setFocusedAyahKey(verseKey(selectedSurah.number, targetAyah));
         setPendingScroll(null);
         return;
@@ -465,7 +463,7 @@ export function useHomeEffects({
     const timer = setTimeout(() => {
       const target = document.getElementById(`ayah-${nowPlaying.ayah}`);
       if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        scrollToAyah(target);
       }
     }, 150);
 

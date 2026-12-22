@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding-right: 96px;
+  margin-bottom: 0;
 }
 
 .reader-panel .panel-header>div:first-child {
@@ -31,10 +31,11 @@
 /* Quick Controls Row - inline sliders and play button */
 .quick-controls-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 32px;
-  padding: 12px 0;
+  gap: 12px 32px;
+  padding: 4px 0;
 }
 
 .quick-controls-row .sliders-row {
@@ -48,32 +49,51 @@
   align-items: center;
   gap: 10px;
   font-size: var(--text-xs);
-  color: var(--muted);
 }
 
 .quick-controls-row .quick-slider span {
   white-space: nowrap;
   color: var(--accent-2);
-  min-width: 65px;
 }
 
+/* The input is taller than its track, so the whole height takes a touch. */
 .quick-controls-row .quick-slider input[type="range"] {
   width: 100px;
-  height: 4px;
-  border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.12);
+  height: 28px;
+  margin: 0;
+  background: transparent;
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
 }
 
+.quick-controls-row .quick-slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.quick-controls-row .quick-slider input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+}
+
 .quick-controls-row .quick-slider input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
   border-radius: 50%;
   background: var(--accent-2);
-  cursor: pointer;
+}
+
+.quick-controls-row .quick-slider input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent-2);
 }
 
 .quick-controls-row .action-btn {
@@ -103,27 +123,42 @@
 
 @media (max-width: 600px) {
   .quick-controls-row {
-    flex-direction: column;
+    flex-flow: column nowrap;
     align-items: stretch;
     gap: 12px;
   }
 
+  /* A Mushaf line always fills a phone's width, so there is no size to set. */
+  .quick-controls-row.is-mushaf {
+    display: none;
+  }
+
   .quick-controls-row .sliders-row {
-    justify-content: space-between;
-    gap: 16px;
+    gap: 20px;
   }
 
   .quick-controls-row .quick-slider {
-    flex: 1;
-  }
-
-  .quick-controls-row .sliders-row .quick-slider:first-child span {
-    margin-left: 12px;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
   }
 
   .quick-controls-row .quick-slider input[type="range"] {
     width: 100%;
-    flex: 1;
+    height: 36px;
+  }
+
+  .quick-controls-row .quick-slider input[type="range"]::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+  }
+
+  .quick-controls-row .quick-slider input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
   }
 
   .quick-controls-row .action-btn {
@@ -153,26 +188,6 @@
   border: none;
   background: transparent;
   overflow: hidden;
-}
-
-.quick-slider {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--text-xs);
-  color: var(--muted);
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-.quick-slider span {
-  white-space: nowrap;
-}
-
-.quick-slider input[type="range"] {
-  width: 100%;
-  max-width: 100px;
-  min-width: 70px;
 }
 
 .quick-play {
@@ -425,7 +440,7 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 14px;
 }
 
 .ayah-load-sentinel {
@@ -906,9 +921,8 @@
 /* Bismillah Banner */
 .bismillah-banner {
   text-align: center;
-  padding: 28px 24px;
-  margin-bottom: 28px;
-  background: rgba(255, 255, 255, 0.02);
+  padding: 18px 24px 20px;
+  background: color-mix(in srgb, var(--text) 2%, transparent);
   border-radius: var(--radius-md);
 }
 
@@ -940,16 +954,10 @@
   white-space: nowrap;
 }
 
-.progress-spacer {
-  width: 30px;
-  min-width: 30px;
-  flex: 0 0 30px;
-}
-
 .progress-bar {
   flex: 1;
   height: 6px;
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -973,9 +981,8 @@
   font-size: 0.75rem;
   color: var(--accent-2);
   font-weight: 600;
-  min-width: 40px;
+  min-width: 32px;
   text-align: right;
-  transform: translateX(-10px);
 }
 
 /* Ayah card enhancements */
@@ -1017,6 +1024,50 @@
   padding: 32px 0;
 }
 
+/* Previous and next surah, juz or page */
+.reader-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.reader-pager-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.reader-pager-btn.is-next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.reader-pager-btn:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.reader-pager-label {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.reader-pager-name {
+  font-size: 0.94rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 /* Hide reader toolbar in focus */
 .content.reading .reader-quick,
 .content.reading .reader-toolbar,
@@ -1044,15 +1095,48 @@
 
   .ayah-actions {
     transition: none !important;
+    gap: 2px;
   }
 
-  /* Keep mobile vertical rhythm consistent above and below the Bismillah block */
-  .quick-controls-row {
-    padding-bottom: 12px;
+  .ayah-actions .action-icon-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
   }
 
-  .bismillah-banner {
-    margin-bottom: 12px;
+}
+
+/* Touch: a press answers at once, and nothing keeps a hover after the finger has gone. */
+.reader-panel button,
+.ayah-card {
+  touch-action: manipulation;
+}
+
+.reader-panel .action-icon-btn:active {
+  transform: scale(0.88);
+}
+
+.reader-pager-btn:active {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  transform: scale(0.98);
+}
+
+@media (hover: none) {
+  .ayah-card:active {
+    background: var(--reader-card-bg-active);
+  }
+
+  .ayah-card:not(.focused):hover:not(:active) {
+    background: var(--reader-card-bg);
+    box-shadow: none;
+  }
+
+  .ayah-arabic-word:hover:not(.active, .tap-playing) {
+    color: inherit;
+  }
+
+  .reader-panel .action-icon-btn:not(:active):hover {
+    transform: none;
   }
 }
 
@@ -1241,10 +1325,12 @@
 /* Share toast */
 .share-toast {
   position: absolute;
-  bottom: 80px;
+  bottom: calc(100% + 12px);
   left: 50%;
   transform: translateX(-50%);
-  background: var(--card-strong);
+  background:
+    linear-gradient(var(--card-strong), var(--card-strong)),
+    var(--bg-deep);
   color: var(--accent-2);
   font-size: 13px;
   font-weight: 500;

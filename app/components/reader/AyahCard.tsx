@@ -3,6 +3,7 @@
 import { Fragment, memo, useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import type { Ayah, Word, NowPlaying, ReaderRepeatMode, ReaderRepeatState } from "../../lib/types";
+import { haptic } from "../../lib/haptics";
 import { normalizeQuranDisplayArabic } from "../../lib/utils";
 import { TRANSLATIONS_BY_ID } from "../../lib/translations";
 
@@ -79,6 +80,7 @@ const AyahCard = memo(function AyahCard({
 
   const wordAudioRef = useRef<HTMLAudioElement | null>(null);
   const repeatClickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pressRef = useRef({ byTouch: false, wasFocused: false });
   const [tapPlayingPosition, setTapPlayingPosition] = useState<number | null>(null);
 
   const playWordAudio = useCallback((word: Word, position: number) => {
@@ -136,16 +138,28 @@ const AyahCard = memo(function AyahCard({
     [ayah.number, onCycleRepeat, onSetRepeat, surahNumber]
   );
 
+  // By touch, the first tap picks an ayah and shows its buttons; the next one plays it. While something
+  // is playing, one tap moves the recitation. Tapping the ayah that is playing stops it.
+  const handleCardClick = () => {
+    if (window.getSelection()?.toString()) return;
+    const { byTouch, wasFocused } = pressRef.current;
+    onFocus(key);
+    haptic();
+    if (byTouch && !wasFocused && !nowPlaying) return;
+    if (isNowPlaying && onTogglePlay) onTogglePlay(surahNumber, ayah.number);
+    else onPlay(surahNumber, ayah.number);
+  };
+
   return (
     <>
       <li
         id={`ayah-${ayah.number}`}
         className={`ayah-card${isFocused ? " focused" : ""}`}
         tabIndex={0}
-        onClick={() => {
-          onFocus(key);
-          onPlay(surahNumber, ayah.number);
+        onPointerDown={(event) => {
+          pressRef.current = { byTouch: event.pointerType === "touch", wasFocused: Boolean(isFocused) };
         }}
+        onClick={handleCardClick}
         onFocus={() => onFocus(key)}
       >
       <div className="ayah-header">
@@ -223,6 +237,7 @@ const AyahCard = memo(function AyahCard({
             className={`action-icon-btn${isSaved ? " saved" : ""}`}
             onClick={(e) => {
               e.stopPropagation();
+              if (!isSaved) haptic("success");
               onToggleBookmark(surahNumber, ayah.number);
             }}
             aria-label={isSaved ? "Remove bookmark" : "Save bookmark"}

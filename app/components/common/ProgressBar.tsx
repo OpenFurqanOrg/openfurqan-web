@@ -10,15 +10,10 @@ type ProgressBarProps = {
 
 function ProgressBar({ current, total, label }: ProgressBarProps) {
   const percentage = total > 0 ? Math.max(0, Math.min(100, Math.round((current / total) * 100))) : 0;
-  const hasLabel = Boolean(label);
 
   return (
     <div className="progress-container">
-      {hasLabel ? (
-        <span className="progress-label">{label}</span>
-      ) : (
-        <span className="progress-spacer" aria-hidden="true" />
-      )}
+      {label ? <span className="progress-label">{label}</span> : null}
       <div
         className="progress-bar"
         role="progressbar"

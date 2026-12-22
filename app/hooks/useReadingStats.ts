@@ -28,7 +28,7 @@ function calcStreak(history: DailyReading[]): { current: number; longest: number
   const today = getLocalDateString();
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayStr = yesterday.toISOString().slice(0, 10);
+  const yesterdayStr = getLocalDateString(yesterday);
 
   let current = 0;
   let longest = 0;
@@ -144,7 +144,7 @@ export default function useReadingStats() {
     for (let i = 6; i >= 0; i--) {
       const d = new Date(now);
       d.setDate(d.getDate() - i);
-      const dateStr = d.toISOString().slice(0, 10);
+      const dateStr = getLocalDateString(d);
       const entry = (stats.history || []).find((h) => h.date === dateStr);
       days.push(entry || { date: dateStr, versesRead: 0, minutesRead: 0, surahsVisited: [] });
     }

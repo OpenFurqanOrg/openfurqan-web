@@ -732,14 +732,28 @@
 /* ── Footer — subtle hint ── */
 .settings-footer {
   padding: 10px 24px 14px;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
   flex-shrink: 0;
 }
 
 .settings-hint {
   font-size: 0.68rem;
   color: var(--muted);
-  opacity: 0.4;
+}
+
+.settings-links {
+  display: flex;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+
+.settings-links a {
+  padding: 6px 8px;
+  color: var(--accent-2);
+  text-decoration: none;
 }
 
 /* ── Mobile — slide-up sheet ── */
@@ -1003,8 +1017,6 @@
 /* Safe Area Insets for Notched Phones (iPhone X+) */
 @supports (padding: env(safe-area-inset-top)) {
 
-  .app-container,
-  .reader-panel,
   .study-mode-container {
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
@@ -1080,7 +1092,6 @@
   }
 
   /* Tighter list spacing */
-  .ayah-list,
   .study-reading-area .study-content {
     gap: 16px !important;
     /* Reduced from 24px */
@@ -1163,20 +1174,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-  }
-
-  /* Slider touch area */
-  .slider-track-wrap,
-  .slider-track-container {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-  }
-
-  .slider-track-wrap input[type="range"],
-  .slider-input {
-    height: 44px;
-    top: 0;
   }
 
   /* Input fields */

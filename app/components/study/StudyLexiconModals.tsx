@@ -291,7 +291,7 @@ export default function StudyLexiconModals({
                 <p className="study-lexicon-eyebrow">Lane Lexicon</p>
                 <h3>{selectedWordDetails.rootArabic || rootLexicon?.rootArabic || "Root"}</h3>
               </div>
-              <button className="study-lexicon-close" onClick={onCloseLaneModal} type="button">
+              <button className="study-lexicon-close" onClick={onCloseLaneModal} type="button" aria-label="Close">
                 ✕
               </button>
             </div>

@@ -15,6 +15,7 @@ import StudyMushafPage from "../study/StudyMushafPage";
 import useWordLexicon from "../study/useWordLexicon";
 import AyahCard from "./AyahCard";
 import BismillahBanner from "./BismillahBanner";
+import ReaderPager from "./ReaderPager";
 import SharePanel from "./SharePanel";
 
 export default function ReaderPanel() {
@@ -313,8 +314,8 @@ export default function ReaderPanel() {
 
       {/* Quick Controls Row - scope mode */}
       {isScopeMode && readerScopeAyahs.length > 0 && (
-        <div className="quick-controls-row">
-          <ReaderTextScaleControls />
+        <div className={`quick-controls-row${hasMushafLayout ? " is-mushaf" : ""}`}>
+          <ReaderTextScaleControls arabicOnly={hasMushafLayout} />
         </div>
       )}
 
@@ -524,6 +525,7 @@ export default function ReaderPanel() {
               onTogglePlay={onTogglePlay}
               onSelectPage={handleSelectPage}
             />
+            <ReaderPager />
             <BackToTop />
           </>
         ) : readerScopeAyahs.length ? (
@@ -567,7 +569,7 @@ export default function ReaderPanel() {
             </ol>
             {isMobileViewport && visibleCount < readerScopeAyahs.length ? (
               <div ref={loadMoreSentinelRef} className="ayah-load-sentinel" aria-hidden="true" />
-            ) : null}
+            ) : <ReaderPager />}
             <BackToTop />
           </>
         ) : (
@@ -635,7 +637,7 @@ export default function ReaderPanel() {
                 </ol>
                 {isMobileViewport && visibleCount < filteredAyahs.length ? (
                   <div ref={loadMoreSentinelRef} className="ayah-load-sentinel" aria-hidden="true" />
-                ) : null}
+                ) : ayahQuery ? null : <ReaderPager />}
                 <BackToTop />
               </>
             ) : (

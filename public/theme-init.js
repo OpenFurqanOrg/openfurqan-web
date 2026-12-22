@@ -1,7 +1,17 @@
 (() => {
+  // The browser's own bar takes the theme's background. Pages with a design of their own keep theirs.
+  if (location.pathname !== "/app") {
+    const syncBrowserBar = () => {
+      if (document.querySelector(".seo-page")) return;
+      const color = getComputedStyle(document.documentElement).getPropertyValue("--bg-deep").trim();
+      if (color) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
+    };
+    document.addEventListener("DOMContentLoaded", syncBrowserBar);
+    new MutationObserver(syncBrowserBar).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  }
   try {
     const defaultTheme = "dark";
-    const validThemes = new Set(["dark", "light", "bw", "bw-dark", "mist", "sky"]);
+    const validThemes = new Set(["dark", "indigo", "light", "bw", "bw-dark", "mist", "sky"]);
     const raw = localStorage.getItem("quran_theme");
     const theme = raw ? JSON.parse(raw) : null;
     const normalizedTheme = theme === "ocean" ? "mist" : theme;

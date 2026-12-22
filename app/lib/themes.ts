@@ -12,6 +12,13 @@ export const THEMES = [
     cssFile: "app/styles/themes/dark.css",
   },
   {
+    id: "indigo",
+    label: "Indigo",
+    scheme: "dark",
+    swatch: ["#111a30", "#202d4c", "#ecdcb3"],
+    cssFile: "app/styles/themes/indigo.css",
+  },
+  {
     id: "light",
     label: "Parchment",
     scheme: "light",

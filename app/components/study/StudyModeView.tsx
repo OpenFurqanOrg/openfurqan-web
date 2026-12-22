@@ -172,7 +172,6 @@ export default function StudyModeView({
     currentAyahIndex,
     progress,
     goalTarget,
-    goalProgress,
     setGoalPerDay,
     showTajweed,
     setShowTajweed,
@@ -544,7 +543,7 @@ export default function StudyModeView({
             sortedBookmarks={sortedBookmarks}
             sortedNotes={sortedNotes}
             goalTarget={goalTarget}
-            goalProgress={goalProgress}
+            goalProgress={Math.min(todayStats.versesRead, goalTarget)}
             setGoalPerDay={setGoalPerDay}
             planSummary={planSummary}
             surahByNumber={surahByNumber}
