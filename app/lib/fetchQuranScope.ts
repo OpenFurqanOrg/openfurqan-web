@@ -5,6 +5,9 @@ type ScopePayload = {
   translationOrder?: string[];
 };
 
+// Raise this when the prepared page or juz data changes, so no saved copy of the old data is shown.
+export const QURAN_SCOPE_VERSION = "4";
+
 // Batch large selections so a long surah or juz fits in a function response.
 const TRANSLATIONS_PER_REQUEST = 6;
 

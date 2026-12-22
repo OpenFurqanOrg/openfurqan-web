@@ -3,7 +3,7 @@
 import { useNextPrayer } from "./home/useNextPrayer";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchQuranScope } from "../lib/fetchQuranScope";
+import { QURAN_SCOPE_VERSION, fetchQuranScope } from "../lib/fetchQuranScope";
 import { STORAGE_KEYS } from "../lib/constants";
 import { TRANSLATIONS_BY_ID } from "../lib/translations";
 import {
@@ -257,13 +257,13 @@ export function useHomeController() {
     }
 
     const controller = new AbortController();
-    const params = new URLSearchParams();
+    const params = new URLSearchParams({ v: QURAN_SCOPE_VERSION });
     if (translationKey) {
       params.set("translations", translationKey);
     }
 
-    const url = `/api/${readerScopeMode}/${readerScopeValue}${params.toString() ? `?${params.toString()}` : ""}`;
-    const cacheKey = `reader-scope:v1:${readerScopeMode}:${readerScopeValue}:${translationKey}`;
+    const url = `/api/${readerScopeMode}/${readerScopeValue}?${params}`;
+    const cacheKey = `reader-scope:v${QURAN_SCOPE_VERSION}:${readerScopeMode}:${readerScopeValue}:${translationKey}`;
 
     setReaderScopeLoading(true);
     setReaderScopeError(null);

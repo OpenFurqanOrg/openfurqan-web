@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { SURAH_BY_NUMBER } from "../../data/surahs";
+import { BISMILLAH, NO_BISMILLAH_SURAHS } from "../../lib/constants";
 import type { MushafPageLayout } from "./StudyModeTypes";
 import { TOTAL_MUSHAF_PAGES } from "./StudyModeTypes";
 
@@ -134,7 +136,6 @@ export default function StudyMushafPage({
               </button>
 
               <label className="study-mushaf-page-select-wrap">
-                <span className="sr-only">Choose page</span>
                 <select
                   className="study-mushaf-page-select"
                   value={layout.pageNumber}
@@ -200,14 +201,31 @@ export default function StudyMushafPage({
       <div className="study-page-sheet study-page-sheet-mushaf">
         <div className={`study-mushaf-inner${qcfFontName ? " qcf-ready" : ""}`} lang="ar" dir="rtl">
           {layout.lines.map((line, lineIdx) => {
-            const isLastLine = lineIdx === layout.lines.length - 1;
-            const isShortLine = line.segments.length <= 3;
-            const shouldCenter = isCenterAlignedPage || (isLastLine && isShortLine);
+            const first = line.segments[0];
+            const last = line.segments[line.segments.length - 1];
+            // Every surah starts on a line of its own, so its name goes above that line.
+            const startsSurah = first?.ayahNumber === 1 && first.position === 1;
+            const surah = startsSurah ? SURAH_BY_NUMBER.get(first.surahNumber) : undefined;
+            // The few short lines, nearly all at the end of a surah, are centred as in print.
+            const nextLine = layout.lines[lineIdx + 1];
+            const endsSurah = nextLine
+              ? nextLine.segments[0]?.surahNumber !== last?.surahNumber
+              : last?.type === "marker" &&
+                last.ayahNumber === SURAH_BY_NUMBER.get(last.surahNumber)?.ayahCount;
+            const isShortLine = line.segments.length <= (endsSurah ? 9 : 5);
 
             return (
+            <Fragment key={line.lineNumber}>
+            {surah && (
+              <div className="study-mushaf-surah">
+                <h3 className="study-mushaf-surah-name">سورة {surah.arabicName}</h3>
+                {!NO_BISMILLAH_SURAHS.includes(surah.number) && (
+                  <p className="study-mushaf-bismillah">{BISMILLAH}</p>
+                )}
+              </div>
+            )}
             <p
-              key={line.lineNumber}
-              className={`study-mushaf-line${shouldCenter ? " center-align" : ""}`}
+              className={`study-mushaf-line${isCenterAlignedPage ? " center-align" : isShortLine ? " short-line" : ""}`}
               style={qcfFontName ? { fontFamily: `"${qcfFontName}", sans-serif` } : undefined}
             >
               {line.segments.map((segment, index) => {
@@ -256,6 +274,7 @@ export default function StudyMushafPage({
                 );
               })}
             </p>
+            </Fragment>
             );
           })}
         </div>

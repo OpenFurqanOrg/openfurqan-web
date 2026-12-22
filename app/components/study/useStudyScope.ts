@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchQuranScope } from "../../lib/fetchQuranScope";
+import { QURAN_SCOPE_VERSION, fetchQuranScope } from "../../lib/fetchQuranScope";
 import type { MushafPageLayout } from "./StudyModeTypes";
 import type { StudyScopeAyah, StudyScopeResponse } from "./StudyScopeTypes";
 
@@ -22,7 +22,7 @@ export default function useStudyScope(studyScopeMode: "surah" | "juz" | "page", 
     }
 
     const controller = new AbortController();
-    const params = new URLSearchParams();
+    const params = new URLSearchParams({ v: QURAN_SCOPE_VERSION });
     if (translationKey) {
       params.set("translations", translationKey);
     }
@@ -30,8 +30,8 @@ export default function useStudyScope(studyScopeMode: "surah" | "juz" | "page", 
       params.set("transliteration", "1");
     }
 
-    const url = `/api/${studyScopeMode}/${activeScopeValue}${params.toString() ? `?${params.toString()}` : ""}`;
-    const cacheKey = `study-scope:v3:${studyScopeMode}:${activeScopeValue}:${translationKey}:${showStudyTransliteration ? 1 : 0}`;
+    const url = `/api/${studyScopeMode}/${activeScopeValue}?${params}`;
+    const cacheKey = `study-scope:v${QURAN_SCOPE_VERSION}:${studyScopeMode}:${activeScopeValue}:${translationKey}:${showStudyTransliteration ? 1 : 0}`;
 
     setScopeLoading(true);
     setScopeError(null);

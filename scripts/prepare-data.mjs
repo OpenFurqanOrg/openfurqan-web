@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { CORE_BUNDLE_IDS, DATA_ORIGIN, TAFSIRS, translationCatalog } from "./data-config.mjs";
+import { checkPageLayouts } from "./page-layouts.mjs";
 import { sha256, verify, fetchBytes, verifiedSqlite, unpackBundle, readJson, write, writeJson } from "./data-bundles.mjs";
 import { DatabaseSync } from "node:sqlite";
 
@@ -53,7 +54,7 @@ const editions = translationCatalog(lock.bundles);
 if (JSON.stringify(readJson(catalogPath)) !== JSON.stringify(translationMetadata(editions))) {
   throw new Error("Translation catalog does not match the data lock. Run npm run data:update and review it.");
 }
-const adapter = ["prepare-data.mjs", "data-config.mjs", "data-bundles.mjs", "timing-provenance.json"].map(f => readFileSync(join(root, "scripts", f)));
+const adapter = ["prepare-data.mjs", "data-config.mjs", "data-bundles.mjs", "page-layouts.mjs", "timing-provenance.json"].map(f => readFileSync(join(root, "scripts", f)));
 const fingerprint = sha256(Buffer.concat([lockBytes, ...adapter]));
 const current = join(storage, "current");
 // Verify installed outputs too: a truncated/missing file must repair itself.
@@ -134,13 +135,15 @@ save("quran-search-index.json", search);
 save("quran-metadata-ayah.json", ayahMeta);
 write(join(stage, "quran-morphology.mustafa.txt"), corpus);
 for (const part of ["juz", "hizb", "manzil", "rub", "ruku"]) copy(`quran/metadata/${part}.json`, `quran-metadata-${part}.json`);
-copy("quran/metadata/android/page.json", "quran-metadata-page.json");
+copy("quran/metadata/page.json", "quran-metadata-page.json");
 copy("quran/metadata/surahs.json", "quran-metadata-surah-name.json");
 copy("lexicon/lane.json", "lane-lexicon.json");
 for (const kind of ["primary", "qj"]) copy(`lexicon/root-meanings/${kind}.json`, `root-meanings.${kind}.json`);
 for (const name of readdirSync(join(raw, "grammar/roots"))) copy(`grammar/roots/${name}`, `root-explorer/${name}`);
 for (let page = 1; page <= 604; page++) copy(`quran/fonts/qcf-v2/p${page}.woff2`, `fonts/qcf-v2/p${page}.woff2`);
-for (const name of readdirSync(join(raw, "quran/mushaf/android"))) copy(`quran/mushaf/android/${name}`, `quran-page-layouts/${name}`);
+const layoutFiles = Array.from({ length: 604 }, (_, i) => `page-${String(i + 1).padStart(3, "0")}.json`);
+checkPageLayouts(layoutFiles.map(name => read(`quran/mushaf/${name}`)), read("quran/metadata/page.json"));
+for (const name of layoutFiles) copy(`quran/mushaf/${name}`, `quran-page-layouts/${name}`);
 const timingProvenance = readJson(join(root, "scripts/timing-provenance.json"));
 for (const reciter of ["husary", "alafasy"]) for (const name of readdirSync(join(raw, `audio/timings/${reciter}`))) {
   const timing = read(`audio/timings/${reciter}/${name}`);

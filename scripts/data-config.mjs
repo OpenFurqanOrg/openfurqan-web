@@ -38,8 +38,8 @@ const ROOT_LETTERS = [
   "0636", "0637", "0638", "0639", "063a", "0641", "0642", "0643", "0644", "0645", "0646", "0647", "0648", "064a"
 ];
 export const CORE_BUNDLE_IDS = [
-  "quran-text-android", "quran-metadata", "quran-metadata-android", "quran-metadata-qul-ayah",
-  "quran-fonts-qcf-v2", "quran-mushaf-android", "search", "grammar-morphology", "grammar-roots", "lexicon",
+  "quran-text-android", "quran-metadata", "quran-metadata-qul-ayah",
+  "quran-fonts-qcf-v2", "quran-mushaf", "search", "grammar-morphology", "grammar-roots", "lexicon",
   "lexicon-root-meanings", "words-arabic", "words-en", "words-transliteration",
   "timings-husary", "timings-alafasy",
   ...ROOT_LETTERS.map(letter => `grammar-roots-${letter}`),
