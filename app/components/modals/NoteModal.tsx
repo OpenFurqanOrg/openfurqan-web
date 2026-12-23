@@ -1,10 +1,12 @@
 "use client";
 
 import { useBookmarkContext, useQuranData } from "../../contexts";
+import { useBackToClose } from "../../hooks/useBackToClose";
 
 export default function NoteModal() {
   const { noteTarget, noteDraft, setNoteDraft, saveNote: onSave, closeNote: onClose } = useBookmarkContext();
   const { surahByNumber } = useQuranData();
+  useBackToClose(Boolean(noteTarget), onClose);
   if (!noteTarget) {
     return null;
   }

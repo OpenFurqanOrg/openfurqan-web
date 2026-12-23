@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import StudyLexiconModals from "../study/StudyLexiconModals";
 import useWordLexicon from "../study/useWordLexicon";
-import { useActions } from "../../contexts";
 import { getMemorizationReviewPreview, type SchedulerOptions } from "../../lib/memorizationScheduler";
 import { normalizeQuranDisplayArabic } from "../../lib/utils";
 import type {
@@ -28,6 +27,7 @@ type Props = {
   canUndo?: boolean;
   leechThreshold?: number;
   schedulerOpts?: SchedulerOptions;
+  onJumpToAyah: (surah: number, ayah: number) => void;
 };
 
 const PROMPT: Record<MemorizationCardMode, string> = {
@@ -47,9 +47,8 @@ const RATINGS: Array<{ r: MemorizationRating; label: string; key: string }> = [
 const EMPTY_WORDS_BY_SURAH: WordBySurah = {};
 
 export default function MemorizationSessionCard({
-  card, state, showAnswer, autoPlayAudio = true, onReveal, onRate, onSuspend, onUndo, canUndo, leechThreshold = 8, schedulerOpts
+  card, state, showAnswer, autoPlayAudio = true, onReveal, onRate, onSuspend, onUndo, canUndo, leechThreshold = 8, schedulerOpts, onJumpToAyah
 }: Props) {
-  const { jumpToAyah } = useActions();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -283,7 +282,7 @@ export default function MemorizationSessionCard({
           <div className="mem-card-front">
             {!isWordMode && <span className="mem-card-prompt-label">{PROMPT[card.cardMode]}</span>}
             {front()}
-            <span className="mem-card-tap-hint">Tap card or press Space</span>
+            <span className="mem-card-tap-hint">Tap card<span className="mem-key-hint"> or press Space</span></span>
           </div>
         ) : (
           <div className="mem-card-back">
@@ -409,7 +408,7 @@ export default function MemorizationSessionCard({
         onOpenLaneLexicon={openLaneLexicon}
         onOpenRootDetails={openRootDetails}
         onPlayWordAudio={handleWordAudio}
-        onJumpToAyah={jumpToAyah}
+        onJumpToAyah={onJumpToAyah}
       />
     </div>
   );

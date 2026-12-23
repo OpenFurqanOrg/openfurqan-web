@@ -199,24 +199,20 @@
 }
 
 /* Search */
-:root[data-theme="mist"] .surah-search-wrapper .search,
-:root[data-theme="mist"] .mobile-input,
-:root[data-theme="mist"] .mobile-select {
+:root[data-theme="mist"] .surah-search-wrapper .search {
   background: var(--card);
   color: var(--text);
   border: none;
   transition: all 0.2s ease;
 }
 
-:root[data-theme="mist"] .surah-search-wrapper .search:focus,
-:root[data-theme="mist"] .mobile-input:focus {
+:root[data-theme="mist"] .surah-search-wrapper .search:focus {
   background: var(--card-strong);
   border: none;
   box-shadow: 0 2px 8px rgba(0, 10, 20, 0.3);
 }
 
-:root[data-theme="mist"] .surah-search-wrapper .search::placeholder,
-:root[data-theme="mist"] .mobile-input::placeholder {
+:root[data-theme="mist"] .surah-search-wrapper .search::placeholder {
   color: var(--muted);
 }
 
@@ -337,10 +333,6 @@
 :root[data-theme="mist"] .settings-modal-container {
   background: var(--surface-elevated);
   border-color: rgba(190, 220, 198, 0.12);
-}
-
-:root[data-theme="mist"] .mobile-settings-overlay {
-  background: rgba(8, 20, 24, 0.6);
 }
 
 :root[data-theme="mist"] .settings-tab-btn {
@@ -1074,29 +1066,25 @@
 /* Scrollbar — scoped to panels only */
 :root[data-theme="mist"] .surah-list,
 :root[data-theme="mist"] .study-panel,
-:root[data-theme="mist"] .page-grid,
-:root[data-theme="mist"] .mobile-settings-body {
+:root[data-theme="mist"] .page-grid {
   scrollbar-color: rgba(190, 220, 198, 0.15) transparent;
 }
 
 :root[data-theme="mist"] .surah-list::-webkit-scrollbar-track,
 :root[data-theme="mist"] .study-panel::-webkit-scrollbar-track,
-:root[data-theme="mist"] .page-grid::-webkit-scrollbar-track,
-:root[data-theme="mist"] .mobile-settings-body::-webkit-scrollbar-track {
+:root[data-theme="mist"] .page-grid::-webkit-scrollbar-track {
   background: transparent;
 }
 
 :root[data-theme="mist"] .surah-list::-webkit-scrollbar-thumb,
 :root[data-theme="mist"] .study-panel::-webkit-scrollbar-thumb,
-:root[data-theme="mist"] .page-grid::-webkit-scrollbar-thumb,
-:root[data-theme="mist"] .mobile-settings-body::-webkit-scrollbar-thumb {
+:root[data-theme="mist"] .page-grid::-webkit-scrollbar-thumb {
   background-color: rgba(190, 220, 198, 0.15);
 }
 
 :root[data-theme="mist"] .surah-list::-webkit-scrollbar-thumb:hover,
 :root[data-theme="mist"] .study-panel::-webkit-scrollbar-thumb:hover,
-:root[data-theme="mist"] .page-grid::-webkit-scrollbar-thumb:hover,
-:root[data-theme="mist"] .mobile-settings-body::-webkit-scrollbar-thumb:hover {
+:root[data-theme="mist"] .page-grid::-webkit-scrollbar-thumb:hover {
   background-color: rgba(190, 220, 198, 0.25);
 }
 

@@ -176,24 +176,20 @@
 }
 
 /* Search - matching light theme clean look */
-:root[data-theme="bw"] .surah-search-wrapper .search,
-:root[data-theme="bw"] .mobile-input,
-:root[data-theme="bw"] .mobile-select {
+:root[data-theme="bw"] .surah-search-wrapper .search {
   background: rgba(0, 0, 0, 0.04);
   color: var(--text);
   border: none;
   transition: all 0.2s ease;
 }
 
-:root[data-theme="bw"] .surah-search-wrapper .search:focus,
-:root[data-theme="bw"] .mobile-input:focus {
+:root[data-theme="bw"] .surah-search-wrapper .search:focus {
   background: #f5f5f5;
   border: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-:root[data-theme="bw"] .surah-search-wrapper .search::placeholder,
-:root[data-theme="bw"] .mobile-input::placeholder {
+:root[data-theme="bw"] .surah-search-wrapper .search::placeholder {
   color: var(--muted);
 }
 
@@ -302,10 +298,6 @@
   border-color: rgba(0, 0, 0, 0.1);
 }
 
-:root[data-theme="bw"] .mobile-settings-overlay {
-  background: rgba(0, 0, 0, 0.4);
-}
-
 :root[data-theme="bw"] .settings-tab-btn {
   color: var(--muted);
 }
@@ -323,29 +315,25 @@
 /* Scrollbar — scoped to panels only */
 :root[data-theme="bw"] .surah-list,
 :root[data-theme="bw"] .study-panel,
-:root[data-theme="bw"] .page-grid,
-:root[data-theme="bw"] .mobile-settings-body {
+:root[data-theme="bw"] .page-grid {
   scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
 }
 
 :root[data-theme="bw"] .surah-list::-webkit-scrollbar-track,
 :root[data-theme="bw"] .study-panel::-webkit-scrollbar-track,
-:root[data-theme="bw"] .page-grid::-webkit-scrollbar-track,
-:root[data-theme="bw"] .mobile-settings-body::-webkit-scrollbar-track {
+:root[data-theme="bw"] .page-grid::-webkit-scrollbar-track {
   background: transparent;
 }
 
 :root[data-theme="bw"] .surah-list::-webkit-scrollbar-thumb,
 :root[data-theme="bw"] .study-panel::-webkit-scrollbar-thumb,
-:root[data-theme="bw"] .page-grid::-webkit-scrollbar-thumb,
-:root[data-theme="bw"] .mobile-settings-body::-webkit-scrollbar-thumb {
+:root[data-theme="bw"] .page-grid::-webkit-scrollbar-thumb {
   background-color: rgba(0, 0, 0, 0.15);
 }
 
 :root[data-theme="bw"] .surah-list::-webkit-scrollbar-thumb:hover,
 :root[data-theme="bw"] .study-panel::-webkit-scrollbar-thumb:hover,
-:root[data-theme="bw"] .page-grid::-webkit-scrollbar-thumb:hover,
-:root[data-theme="bw"] .mobile-settings-body::-webkit-scrollbar-thumb:hover {
+:root[data-theme="bw"] .page-grid::-webkit-scrollbar-thumb:hover {
   background-color: rgba(0, 0, 0, 0.25);
 }
 
@@ -1039,7 +1027,6 @@
   background: var(--study-ayah-card-marked-playing-bg) !important;
 }
 
-
 :root[data-theme="bw"] .quick-item-action.danger {
   background: rgba(204, 51, 51, 0.08);
   color: #cc3333;
@@ -1067,7 +1054,6 @@
   background: #111;
 }
 
-
 /* Focus Rings - B&W theme */
 :root[data-theme="bw"] *:focus-visible {
   outline: 2px solid rgba(0, 0, 0, 0.3);
@@ -1075,7 +1061,6 @@
 }
 
 :root[data-theme="bw"] .search:focus,
-:root[data-theme="bw"] .mobile-input:focus,
 :root[data-theme="bw"] .settings-input:focus {
   box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
 }
@@ -1236,7 +1221,6 @@
   background: rgba(0, 0, 0, 0.08);
   color: #111;
 }
-
 
 /* B&W skeleton override (from common.css) */
 :root[data-theme="bw"] .skeleton-box {

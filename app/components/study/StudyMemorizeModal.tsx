@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import type { Surah } from "../../lib/types";
 
 type MemorizeMode = "single" | "range" | "surah";
@@ -41,6 +42,7 @@ export default function StudyMemorizeModal({
   onStartMemorize,
   onStopMemorize
 }: StudyMemorizeModalProps) {
+  useBackToClose(isOpen, onClose);
   const maxAyah = selectedSurah?.numberOfAyahs || 1;
   const [startInput, setStartInput] = useState(String(memorizeDraft.startAyah));
   const [endInput, setEndInput] = useState(String(memorizeDraft.endAyah));

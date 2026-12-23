@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useState, useCallback, useEffect, useRef } from "react";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import type { Dispatch, SetStateAction } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
@@ -111,6 +112,8 @@ function SettingsModal({
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
+
+  useBackToClose(isOpen, onClose);
 
   // Handle ESC key to close
   useEffect(() => {

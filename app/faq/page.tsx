@@ -268,7 +268,7 @@ const FAQ_ITEMS = [
 ];
 
 export const metadata: Metadata = {
-  title: "FAQ — OpenFurqan Quran Reader | How to Use Every Feature",
+  title: "FAQ — How to Use Every Feature",
   description:
     "Frequently asked questions about OpenFurqan. Learn how to use translations, 16 audio reciters, ayah image sharing, local search, word-by-word analysis, Tajweed, Study Mode, memorization, Tafsir, prayer times, and more.",
   alternates: {

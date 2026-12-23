@@ -9,6 +9,7 @@ import {
 } from "../../lib/tafsirText";
 import { normalizeQuranDisplayArabic, verseKey } from "../../lib/utils";
 import { usePreferences, useQuranData, useUIState } from "../../contexts";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { useLocalStorage } from "../../hooks";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { TAFSIR_EDITIONS } from "../study/StudyModeHelpers";
@@ -45,6 +46,7 @@ export default function CompareModal() {
   const { selectedTranslations } = usePreferences();
   const { selectedAyah, setSelectedAyah, setFocusedAyahKey } = useUIState();
   const onClose = useCallback(() => setSelectedAyah(null), [setSelectedAyah]);
+  useBackToClose(Boolean(selectedAyah), onClose);
   const comparisonSurah = selectedAyah?.surahNumber ? surahByNumber.get(selectedAyah.surahNumber) : selectedSurah;
   const selectedSurahNumber = comparisonSurah?.number;
   const selectedAyahNumber = selectedAyah?.number;

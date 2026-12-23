@@ -5,6 +5,7 @@ import useStudyScope from "./useStudyScope";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent as ReactTouchEvent } from "react";
 import { useActions, useAudio, useBookmarkContext, usePreferences, useQuranData, useUIState } from "../../contexts";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { useReadingStats } from "../../hooks";
 import { useDiscoveryTips } from "../../hooks/useDiscoveryTips";
 import { ARABIC_FONTS, AUDIO_RECITERS } from "../../lib/constants";
@@ -36,7 +37,6 @@ export default function StudyModeView({
     surahs,
     selectedSurah,
     surahData,
-    filteredAyahs,
     wordByAyah,
     wordLoading,
     surahByNumber
@@ -138,12 +138,12 @@ export default function StudyModeView({
   const selectedSurahNumber = selectedSurah?.number || 0;
   const surahAyahs = useMemo<StudyScopeAyah[]>(
     () =>
-      (filteredAyahs || surahData?.ayahs || []).map((ayah) => ({
+      (surahData?.ayahs || []).map((ayah) => ({
         ...ayah,
         surahNumber: selectedSurahNumber,
         verseKey: verseKey(selectedSurahNumber, ayah.number)
       })),
-    [filteredAyahs, selectedSurahNumber, surahData?.ayahs]
+    [selectedSurahNumber, surahData?.ayahs]
   );
 
   const activeScopeValue = studyScopeMode === "page" ? studyPageNumber : studyJuzNumber;
@@ -356,6 +356,8 @@ export default function StudyModeView({
     setShowMemorizationPreview((previous) => !previous);
   }, [onStopAutoPlay, setShowQuickPanel]);
 
+  useBackToClose(showMemorizationPreview, toggleMemorizationPreview);
+
   const repeatRound = memorizeConfig?.loops > 0
     ? Math.min(
         memorizeConfig.loops,
@@ -400,6 +402,10 @@ export default function StudyModeView({
             initialSurahNumber={selectedSurahNumber}
             initialAyahNumber={focusedAyahNumber}
             onBack={toggleMemorizationPreview}
+            onJumpToAyah={(surah, ayah) => {
+              toggleMemorizationPreview();
+              onJumpToAyah(surah, ayah);
+            }}
           />
         </div>
       ) : (

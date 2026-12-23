@@ -1,0 +1,118 @@
+/* Phones only: nothing here moves or restyles a control. It makes them easier to touch and read. */
+@media (max-width: 640px) {
+  /* iPhones zoom the whole page into a field whose text is smaller than 16px. */
+  .settings-select,
+  .page-select,
+  .mem-select,
+  .study-select,
+  .note-body textarea {
+    font-size: 16px;
+  }
+
+  /* The buttons keep their size; the area that answers a finger is larger. */
+  .share-close-btn,
+  .settings-close-btn,
+  .study-lexicon-close,
+  .quick-panel-close,
+  .memorize-close,
+  .discovery-tip-dismiss,
+  .mem-icon-btn,
+  .mem-scope-tab,
+  .mem-mode-card,
+  .mem-btn,
+  .page-nav-btn,
+  .qp-stepper-btn,
+  .study-word-audio-icon,
+  .study-lane-open-btn,
+  .notes-new-btn,
+  .notes-btn,
+  .note-actions .action-btn,
+  .sqp-chip,
+  .quick-panel .control-btn,
+  .settings-links a {
+    position: relative;
+  }
+
+  .share-close-btn::after,
+  .settings-close-btn::after,
+  .study-lexicon-close::after,
+  .quick-panel-close::after,
+  .memorize-close::after,
+  .discovery-tip-dismiss::after,
+  .mem-icon-btn::after,
+  .mem-scope-tab::after,
+  .mem-mode-card::after,
+  .mem-btn::after,
+  .page-nav-btn::after,
+  .qp-stepper-btn::after,
+  .study-word-audio-icon::after,
+  .study-lane-open-btn::after,
+  .notes-new-btn::after,
+  .notes-btn::after,
+  .note-actions .action-btn::after,
+  .sqp-chip::after,
+  .quick-panel .control-btn::after,
+  .settings-links a::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+
+  .share-close-btn::after,
+  .study-lexicon-close::after,
+  .quick-panel-close::after,
+  .memorize-close::after,
+  .discovery-tip-dismiss::after {
+    inset: -8px;
+  }
+
+  .settings-close-btn::after,
+  .mem-icon-btn::after,
+  .page-nav-btn::after,
+  .qp-stepper-btn::after,
+  .study-word-audio-icon::after {
+    inset: -5px;
+  }
+
+  .notes-new-btn::after,
+  .notes-btn::after,
+  .note-actions .action-btn::after,
+  .settings-links a::after {
+    inset: -8px 0;
+  }
+
+  .tool-slider-input {
+    inset: 50% 0 auto;
+    height: 40px;
+    transform: translateY(-50%);
+    touch-action: pan-y;
+  }
+
+  /* Text that is read as a sentence is at least 12px. */
+  .reader-preference-description,
+  .settings-hint,
+  .settings-links,
+  .compare-translation-label,
+  .study-lane-open-btn,
+  .note-actions .action-btn,
+  .tool-toggle-sub,
+  .tool-reciter-caption,
+  .sqp-search-guide-desc,
+  .sqp-key-verse-desc,
+  .qp-goal-sublabel,
+  .qp-surah-detail,
+  .mem-mode-description,
+  .mem-rating-help,
+  .mem-card-tap-hint,
+  .mem-rate-interval {
+    font-size: 12px;
+  }
+}
+
+/* Keyboard shortcuts mean nothing without a keyboard. */
+@media (hover: none) and (pointer: coarse) {
+  .mem-key-hint,
+  .mem-rate-key {
+    display: none;
+  }
+}

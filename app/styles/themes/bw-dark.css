@@ -172,24 +172,20 @@
 }
 
 /* Search */
-:root[data-theme="bw-dark"] .surah-search-wrapper .search,
-:root[data-theme="bw-dark"] .mobile-input,
-:root[data-theme="bw-dark"] .mobile-select {
+:root[data-theme="bw-dark"] .surah-search-wrapper .search {
   background: rgba(255, 255, 255, 0.06);
   color: var(--text);
   border: none;
   transition: all 0.2s ease;
 }
 
-:root[data-theme="bw-dark"] .surah-search-wrapper .search:focus,
-:root[data-theme="bw-dark"] .mobile-input:focus {
+:root[data-theme="bw-dark"] .surah-search-wrapper .search:focus {
   background: #111;
   border: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-:root[data-theme="bw-dark"] .surah-search-wrapper .search::placeholder,
-:root[data-theme="bw-dark"] .mobile-input::placeholder {
+:root[data-theme="bw-dark"] .surah-search-wrapper .search::placeholder {
   color: var(--muted);
 }
 
@@ -292,10 +288,6 @@
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-:root[data-theme="bw-dark"] .mobile-settings-overlay {
-  background: rgba(0, 0, 0, 0.6);
-}
-
 :root[data-theme="bw-dark"] .settings-tab-btn {
   color: var(--muted);
 }
@@ -313,29 +305,25 @@
 /* Scrollbar — scoped to panels only */
 :root[data-theme="bw-dark"] .surah-list,
 :root[data-theme="bw-dark"] .study-panel,
-:root[data-theme="bw-dark"] .page-grid,
-:root[data-theme="bw-dark"] .mobile-settings-body {
+:root[data-theme="bw-dark"] .page-grid {
   scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
 }
 
 :root[data-theme="bw-dark"] .surah-list::-webkit-scrollbar-track,
 :root[data-theme="bw-dark"] .study-panel::-webkit-scrollbar-track,
-:root[data-theme="bw-dark"] .page-grid::-webkit-scrollbar-track,
-:root[data-theme="bw-dark"] .mobile-settings-body::-webkit-scrollbar-track {
+:root[data-theme="bw-dark"] .page-grid::-webkit-scrollbar-track {
   background: transparent;
 }
 
 :root[data-theme="bw-dark"] .surah-list::-webkit-scrollbar-thumb,
 :root[data-theme="bw-dark"] .study-panel::-webkit-scrollbar-thumb,
-:root[data-theme="bw-dark"] .page-grid::-webkit-scrollbar-thumb,
-:root[data-theme="bw-dark"] .mobile-settings-body::-webkit-scrollbar-thumb {
+:root[data-theme="bw-dark"] .page-grid::-webkit-scrollbar-thumb {
   background-color: rgba(255, 255, 255, 0.15);
 }
 
 :root[data-theme="bw-dark"] .surah-list::-webkit-scrollbar-thumb:hover,
 :root[data-theme="bw-dark"] .study-panel::-webkit-scrollbar-thumb:hover,
-:root[data-theme="bw-dark"] .page-grid::-webkit-scrollbar-thumb:hover,
-:root[data-theme="bw-dark"] .mobile-settings-body::-webkit-scrollbar-thumb:hover {
+:root[data-theme="bw-dark"] .page-grid::-webkit-scrollbar-thumb:hover {
   background-color: rgba(255, 255, 255, 0.25);
 }
 
@@ -1025,7 +1013,6 @@
   background: var(--study-ayah-card-marked-playing-bg) !important;
 }
 
-
 /* Translation/Reciter Chips detailed states */
 :root[data-theme="bw-dark"] .translation-chip:hover,
 :root[data-theme="bw-dark"] .reciter-card:hover {
@@ -1044,7 +1031,6 @@
   background: #eee;
 }
 
-
 /* Focus Rings */
 :root[data-theme="bw-dark"] *:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.3);
@@ -1052,7 +1038,6 @@
 }
 
 :root[data-theme="bw-dark"] .search:focus,
-:root[data-theme="bw-dark"] .mobile-input:focus,
 :root[data-theme="bw-dark"] .settings-input:focus {
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
 }

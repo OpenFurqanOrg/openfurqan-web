@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useMemo } from "react";
 import type { ReactNode } from "react";
-import type { Ayah, Surah, SurahData, WordBySurah, ScopeAyah, ScopeMeta, MushafPageLayout } from "../lib/types";
+import type { SurahMatch } from "../lib/searchSurahs";
+import type { Surah, SurahData, WordBySurah, ScopeAyah, ScopeMeta, MushafPageLayout } from "../lib/types";
 
 type QuranDataContextValue = {
   surahs: Surah[];
@@ -13,8 +14,7 @@ type QuranDataContextValue = {
   surahData: SurahData | null;
   loadingSurahData: boolean;
   surahDataError: string | null;
-  filteredSurahs: Surah[];
-  filteredAyahs: Ayah[];
+  surahMatches: SurahMatch[];
   wordByAyah: WordBySurah;
   wordLoading: boolean;
   wordError: string | null;
@@ -39,8 +39,7 @@ export function QuranDataProvider({ children, ...props }: QuranDataProviderProps
     surahData: props.surahData,
     loadingSurahData: props.loadingSurahData,
     surahDataError: props.surahDataError,
-    filteredSurahs: props.filteredSurahs,
-    filteredAyahs: props.filteredAyahs,
+    surahMatches: props.surahMatches,
     wordByAyah: props.wordByAyah,
     wordLoading: props.wordLoading,
     wordError: props.wordError,
@@ -52,8 +51,8 @@ export function QuranDataProvider({ children, ...props }: QuranDataProviderProps
   }), [
     props.surahs, props.loadingSurahs, props.surahsError,
     props.surahByNumber, props.selectedSurah, props.surahData,
-    props.loadingSurahData, props.surahDataError, props.filteredSurahs,
-    props.filteredAyahs, props.wordByAyah, props.wordLoading,
+    props.loadingSurahData, props.surahDataError, props.surahMatches,
+    props.wordByAyah, props.wordLoading,
     props.wordError, props.readerScopeAyahs, props.readerScopeLoading,
     props.readerScopeError, props.readerScopeMeta, props.readerScopeLayout,
   ]);

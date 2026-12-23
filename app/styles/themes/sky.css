@@ -161,8 +161,6 @@
 
 /* Search & Inputs */
 :root[data-theme="sky"] .surah-search-wrapper .search,
-:root[data-theme="sky"] .mobile-input,
-:root[data-theme="sky"] .mobile-select,
 :root[data-theme="sky"] .settings-select {
   background: rgba(255, 255, 255, 0.42);
   color: var(--text);
@@ -170,23 +168,17 @@
   transition: all 0.2s ease;
 }
 
-:root[data-theme="sky"] .surah-search-wrapper .search:focus,
-:root[data-theme="sky"] .mobile-input:focus {
+:root[data-theme="sky"] .surah-search-wrapper .search:focus {
   background: #dbeaf2;
   border: none;
   box-shadow: 0 2px 8px rgba(12, 45, 72, 0.06);
 }
 
-:root[data-theme="sky"] .surah-search-wrapper .search::placeholder,
-:root[data-theme="sky"] .mobile-input::placeholder {
+:root[data-theme="sky"] .surah-search-wrapper .search::placeholder {
   color: var(--muted);
 }
 
 :root[data-theme="sky"] .settings-select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f748a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-}
-
-:root[data-theme="sky"] .mobile-select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f748a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
@@ -381,7 +373,6 @@
   transform: none;
 }
 
-
 /* Settings */
 :root[data-theme="sky"] .settings-backdrop {
   background: rgba(12, 45, 72, 0.3);
@@ -432,10 +423,6 @@
   border-color: rgba(86, 127, 154, 0.08);
 }
 
-:root[data-theme="sky"] .mobile-settings-overlay {
-  background: rgba(12, 45, 72, 0.4);
-}
-
 :root[data-theme="sky"] .settings-tab-btn {
   color: var(--muted);
 }
@@ -466,7 +453,6 @@
 :root[data-theme="sky"] .chip-check {
   background: var(--accent);
 }
-
 
 /* Reciter cards */
 :root[data-theme="sky"] .reciter-card {
@@ -687,10 +673,6 @@
 :root[data-theme="sky"] .qp-bar-col.today .qp-bar-value,
 :root[data-theme="sky"] .qp-bar-col.today .qp-bar-label {
   color: #c8731e;
-}
-
-:root[data-theme="sky"] .qp-bar-label {
-  color: rgba(20, 49, 73, 0.4);
 }
 
 :root[data-theme="sky"] .qp-bar-value {
@@ -1028,7 +1010,6 @@
 :root[data-theme="sky"] .segment-btn.active {
   background: rgba(20, 78, 95, 0.12) !important;
 }
-
 
 /* Badge and tag */
 :root[data-theme="sky"] .badge,
@@ -1415,8 +1396,7 @@
 }
 
 /* Select arrow SVGs */
-:root[data-theme="sky"] .settings-select,
-:root[data-theme="sky"] .mobile-select {
+:root[data-theme="sky"] .settings-select {
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 16px 16px;
@@ -1425,38 +1405,33 @@
 /* Scrollbar — scoped to panels only */
 :root[data-theme="sky"] .surah-list,
 :root[data-theme="sky"] .study-panel,
-:root[data-theme="sky"] .page-grid,
-:root[data-theme="sky"] .mobile-settings-body {
+:root[data-theme="sky"] .page-grid {
   scrollbar-color: rgba(20, 78, 95, 0.15) transparent;
 }
 
 :root[data-theme="sky"] .surah-list::-webkit-scrollbar,
 :root[data-theme="sky"] .study-panel::-webkit-scrollbar,
-:root[data-theme="sky"] .page-grid::-webkit-scrollbar,
-:root[data-theme="sky"] .mobile-settings-body::-webkit-scrollbar {
+:root[data-theme="sky"] .page-grid::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 :root[data-theme="sky"] .surah-list::-webkit-scrollbar-track,
 :root[data-theme="sky"] .study-panel::-webkit-scrollbar-track,
-:root[data-theme="sky"] .page-grid::-webkit-scrollbar-track,
-:root[data-theme="sky"] .mobile-settings-body::-webkit-scrollbar-track {
+:root[data-theme="sky"] .page-grid::-webkit-scrollbar-track {
   background: transparent;
 }
 
 :root[data-theme="sky"] .surah-list::-webkit-scrollbar-thumb,
 :root[data-theme="sky"] .study-panel::-webkit-scrollbar-thumb,
-:root[data-theme="sky"] .page-grid::-webkit-scrollbar-thumb,
-:root[data-theme="sky"] .mobile-settings-body::-webkit-scrollbar-thumb {
+:root[data-theme="sky"] .page-grid::-webkit-scrollbar-thumb {
   background: rgba(20, 78, 95, 0.15);
   border-radius: 4px;
 }
 
 :root[data-theme="sky"] .surah-list::-webkit-scrollbar-thumb:hover,
 :root[data-theme="sky"] .study-panel::-webkit-scrollbar-thumb:hover,
-:root[data-theme="sky"] .page-grid::-webkit-scrollbar-thumb:hover,
-:root[data-theme="sky"] .mobile-settings-body::-webkit-scrollbar-thumb:hover {
+:root[data-theme="sky"] .page-grid::-webkit-scrollbar-thumb:hover {
   background: rgba(20, 78, 95, 0.25);
 }
 

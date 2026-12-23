@@ -222,12 +222,10 @@ export function useHomeController() {
 
   // UI State
   const [selectedAyah, setSelectedAyah] = useState<Ayah | null>(null);
-  const [goToAyahInput, setGoToAyahInput] = useState("");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [readingMode, setReadingMode] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showMobileSettings, setShowMobileSettings] = useState(false);
-  const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTabId>("display");
   const { nextPrayerPreview, hasPrayerLocation } = useNextPrayer(prayerSettings);
 
@@ -305,11 +303,8 @@ export function useHomeController() {
   const {
     query,
     setQuery,
-    ayahQuery,
-    setAyahQuery,
-    filteredSurahs,
-    filteredAyahs
-  } = useHomeFilters(surahs, surahData as SurahData | null);
+    surahMatches
+  } = useHomeFilters(surahs);
 
   // Advanced Data Hooks
   const {
@@ -438,16 +433,6 @@ export function useHomeController() {
     scrollReaderIntoView();
   };
 
-  const handleGoToAyah = () => {
-    if (!selectedSurah) return;
-    const number = Number(goToAyahInput);
-    if (!number || number < 1 || number > selectedSurah.numberOfAyahs) return;
-    openReaderStep();
-    setReaderScopeMode("surah");
-    setPendingScroll(number);
-    setFocusedAyahKey(verseKey(selectedSurah.number, number));
-  };
-
   const jumpToAyah = (surahNumber: number, ayahNumber: number) => {
     const targetSurah = surahByNumber.get(surahNumber);
     if (!targetSurah) return;
@@ -532,8 +517,7 @@ export function useHomeController() {
       surahData: surahData as SurahData | null,
       loadingSurahData,
       surahDataError,
-      filteredSurahs,
-      filteredAyahs,
+      surahMatches,
       wordByAyah: wordByAyah as WordBySurah,
       wordLoading,
       wordError,
@@ -611,18 +595,12 @@ export function useHomeController() {
     ui: {
       query,
       setQuery,
-      ayahQuery,
-      setAyahQuery,
-      goToAyahInput,
-      setGoToAyahInput,
       readingMode,
       setReadingMode,
       showShortcuts,
       setShowShortcuts,
       showMobileSettings,
       setShowMobileSettings,
-      showMobileSearch,
-      setShowMobileSearch,
       settingsTab,
       setSettingsTab,
       selectedAyah,
@@ -641,7 +619,6 @@ export function useHomeController() {
       handleSelectSurah,
       handleSelectJuz,
       handleSelectPage,
-      handleGoToAyah,
       jumpToAyah,
       copyAyahLink,
       handleCompare,

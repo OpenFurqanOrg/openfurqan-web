@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { SurahListSkeleton } from "../skeletons";
 import { InlineError, SettingsIcon, ThemeChooser } from "../common";
 import { useQuranData, useUIState, useActions } from "../../contexts";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { scrollListToActive } from "../../lib/scrollListToActive";
 
 type SurahListProps = {
   onOpenPrayer?: () => void;
   onOpenSettings?: () => void;
-  onOpenSearch?: () => void;
   isCollapsed?: boolean;
   onToggleCollapsed?: () => void;
 };
@@ -187,20 +188,21 @@ function PageSelector() {
 export default function SurahList({
   onOpenPrayer,
   onOpenSettings,
-  onOpenSearch,
   isCollapsed = false,
   onToggleCollapsed
 }: SurahListProps) {
-  const { surahs, filteredSurahs, selectedSurah, loadingSurahs: loading, surahsError: error } = useQuranData();
+  const { surahs, surahMatches, selectedSurah, loadingSurahs: loading, surahsError: error } = useQuranData();
   const { query, setQuery, readerScopeMode } = useUIState();
-  const { handleSelectSurah: onSelectSurah, retryData: onRetry } = useActions();
+  const { handleSelectSurah: onSelectSurah, jumpToAyah, retryData: onRetry } = useActions();
+  const [isSearching, setIsSearching] = useState(false);
   const [isQuickSurahOpen, setIsQuickSurahOpen] = useState(false);
   const [quickSurahQuery, setQuickSurahQuery] = useState("");
   const quickSurahPanelRef = useRef<HTMLDivElement>(null);
   const quickSurahSearchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const effectiveQuery = String(query || "").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").trim();
-  const visibleSurahs = effectiveQuery ? filteredSurahs : surahs;
+  const panelRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const showsSurahs = isSearching || readerScopeMode === "surah";
   const normalizedQuickQuery = quickSurahQuery.trim().toLocaleLowerCase();
   const quickSurahs = normalizedQuickQuery
     ? surahs.filter((surah) => (
@@ -210,10 +212,10 @@ export default function SurahList({
       ))
     : surahs;
 
-  useEffect(
-    () => scrollListToActive(listRef.current),
-    [selectedSurah?.number, readerScopeMode, visibleSurahs.length, loading]
-  );
+  useEffect(() => {
+    if (query) listRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    else scrollListToActive(listRef.current);
+  }, [selectedSurah?.number, showsSurahs, query, loading]);
 
   useEffect(() => {
     if (!isQuickSurahOpen) return;
@@ -239,6 +241,21 @@ export default function SurahList({
     };
   }, [isQuickSurahOpen]);
 
+  // On phones the field takes the place of the tabs. iOS opens the keyboard only if the field is
+  // focused within the tap itself.
+  const openSearch = () => {
+    flushSync(() => setIsSearching(true));
+    searchRef.current?.focus({ preventScroll: true });
+    panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const closeSearch = () => {
+    setQuery("");
+    setIsSearching(false);
+  };
+
+  useBackToClose(isSearching, closeSearch);
+
   const collapseToggle = (
     <button
       type="button"
@@ -257,17 +274,20 @@ export default function SurahList({
     </button>
   );
 
-  const headerActions = (onOpenPrayer || onOpenSettings || onOpenSearch) ? (
+  const headerActions = (onOpenPrayer || onOpenSettings) ? (
     <div className="surah-header-actions">
       <div className="topbar-icon-btns surah-icon-btns">
-        {onOpenSearch && (
-          <button className="header-icon-btn" onClick={onOpenSearch} aria-label="Search">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8" />
-              <path d="M21 21l-4.35-4.35" />
-            </svg>
-          </button>
-        )}
+        <button
+          className="header-icon-btn"
+          onClick={isSearching ? closeSearch : openSearch}
+          aria-label="Search"
+          aria-expanded={isSearching}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+        </button>
         <ThemeChooser />
         {onOpenSettings && (
           <button className="header-icon-btn" onClick={onOpenSettings} aria-label="Settings">
@@ -310,12 +330,13 @@ export default function SurahList({
 
   return (
     <aside
-      className={`panel surah-panel${isCollapsed ? " is-collapsed" : ""}`}
+      ref={panelRef}
+      className={`panel surah-panel${isCollapsed ? " is-collapsed" : ""}${isSearching ? " is-searching" : ""}`}
       aria-label="Surah sidebar"
     >
       <div className="surah-panel-header">
         <h2>
-          {readerScopeMode === "surah" ? "Surahs" : readerScopeMode === "juz" ? "Juz" : "Pages"}
+          {showsSurahs ? "Surahs" : readerScopeMode === "juz" ? "Juz" : "Pages"}
         </h2>
         <div className="surah-panel-header-controls">
           {!isCollapsed && collapseToggle}
@@ -414,32 +435,52 @@ export default function SurahList({
 
       <ScopeModeSwitcher />
 
-      {readerScopeMode === "surah" && (
+      {showsSurahs && (
         <>
           <div className="surah-search-wrapper">
             <input
+              ref={searchRef}
               className="search"
               placeholder="Search surahs…"
               aria-label="Search surahs"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="search"
               value={query || ""}
-              onChange={(event) => setQuery?.(event.target.value)}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.currentTarget.blur();
+                if (event.key === "Escape" && isSearching) closeSearch();
+              }}
             />
+            {isSearching && (
+              <button className="surah-search-close" onClick={closeSearch} aria-label="Close search" type="button">
+                ✕
+              </button>
+            )}
           </div>
           {error && (
             <InlineError title="Surahs unavailable" message={error} onRetry={onRetry} compact />
           )}
-          {visibleSurahs.length ? (
+          {surahMatches.length ? (
             <ul className="surah-list" ref={listRef}>
-              {visibleSurahs.map((surah) => (
+              {surahMatches.map(({ surah, ayah }) => (
                 <li key={surah.number}>
                   <button
                     className={`surah-item${selectedSurah?.number === surah.number ? " active" : ""}`}
-                    onClick={() => onSelectSurah(surah)}
+                    onClick={() => {
+                      if (isSearching) closeSearch();
+                      if (ayah) jumpToAyah(surah.number, ayah);
+                      else onSelectSurah(surah);
+                    }}
                   >
                     <span className="surah-number">{surah.number}</span>
                     <span className="surah-names">
                       <span className="surah-english">{surah.englishName}</span>
-                      <span className="surah-translation">{surah.englishNameTranslation}</span>
+                      <span className="surah-translation">
+                        {ayah ? `Ayah ${ayah}` : surah.englishNameTranslation}
+                      </span>
                     </span>
                     <span className="surah-arabic" lang="ar" dir="rtl">
                       {surah.name}
@@ -454,8 +495,8 @@ export default function SurahList({
         </>
       )}
 
-      {readerScopeMode === "juz" && <JuzList />}
-      {readerScopeMode === "page" && <PageSelector />}
+      {!showsSurahs && readerScopeMode === "juz" && <JuzList />}
+      {!showsSurahs && readerScopeMode === "page" && <PageSelector />}
     </aside>
   );
 }

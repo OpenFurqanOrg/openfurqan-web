@@ -20,6 +20,8 @@ type StudyGoal = {
 
 type ReadingProgress = Record<string, number>;
 
+const TOP_SPACE = 24;
+
 type UseStudyControlsArgs = {
   ayahsLength: number;
   selectedSurah: Surah | null;
@@ -125,7 +127,7 @@ export default function useStudyControls({
         clearTimeout(controlsTimeoutRef.current);
       }
       controlsTimeoutRef.current = setTimeout(() => {
-        setShowControls(false);
+        if ((scrollContainerRef.current?.scrollTop ?? 0) > TOP_SPACE) setShowControls(false);
       }, 2500);
     };
     const revealControls = (throttleMs: number) => {
@@ -144,16 +146,28 @@ export default function useStudyControls({
     };
     const handlePointerDown = () => revealControls(0);
     const handleKeyDown = () => revealControls(0);
+    // At the very top the bar has its own space, so it stays. It hides once reading moves on.
+    let isAtTop = true;
+    const handleScroll = (event: Event) => {
+      const container = scrollContainerRef.current;
+      if (!container || event.target !== container) return;
+      const wasAtTop = isAtTop;
+      isAtTop = container.scrollTop <= TOP_SPACE;
+      if (isAtTop) setShowControls(true);
+      else if (wasAtTop) resetHideTimer();
+    };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("scroll", handleScroll, { passive: true, capture: true });
     resetHideTimer();
 
     return () => {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", handleScroll, { capture: true });
       if (frameId !== null) {
         window.cancelAnimationFrame(frameId);
       }

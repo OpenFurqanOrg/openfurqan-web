@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import useMemorizationActivity from "./useMemorizationActivity";
 
 import { CARD_MODES, DEFAULT_PREFS, applyReciterToMemorizationDeck, type MemorizationDeckPrefs } from "./memorizationDeck";
@@ -28,6 +29,7 @@ type MemorizationAppProps = {
   initialSurahNumber?: number;
   initialAyahNumber?: number;
   onBack?: () => void;
+  onJumpToAyah?: (surah: number, ayah: number) => void;
 };
 
 export function MemorizationApp({
@@ -35,8 +37,10 @@ export function MemorizationApp({
   reciterId: activeReciterId,
   initialSurahNumber,
   initialAyahNumber,
-  onBack
+  onBack,
+  onJumpToAyah
 }: MemorizationAppProps = {}) {
+  const router = useRouter();
   const [prefs, setPrefs, prefsLoaded] = useLocalStorage<MemorizationDeckPrefs>(
     STORAGE_KEYS.memorizationDeckState,
     DEFAULT_PREFS
@@ -585,6 +589,11 @@ export function MemorizationApp({
               canUndo={canUndo}
               leechThreshold={settings.leechThreshold}
               schedulerOpts={{ graduatingIntervalDays: settings.graduatingIntervalDays, easyIntervalDays: settings.easyIntervalDays, maxIntervalDays: settings.maxIntervalDays }}
+              onJumpToAyah={(surah, ayah) => {
+                // On its own page there is no reader around the cards, so the ayah opens in the reader's page.
+                if (onJumpToAyah) onJumpToAyah(surah, ayah);
+                else router.push(`/?surah=${surah}&ayah=${ayah}`);
+              }}
             />
           ) : (
             <div className="mem-complete">

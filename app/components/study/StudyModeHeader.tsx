@@ -133,7 +133,7 @@ export default function StudyModeHeader({
           transition={{ type: "spring", damping: 25, stiffness: 200 }}
         >
           <div className="study-header-left">
-            <button className="study-back-btn" onClick={onExit} type="button">
+            <button className="study-back-btn" onClick={onExit} type="button" aria-label="Back to reader">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M19 12H5M12 19l-7-7 7-7" />
               </svg>

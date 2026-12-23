@@ -4,6 +4,7 @@ import { SOCIAL_LINKS } from "./ShareTargets";
 import { DEFAULT_IMAGE_BACKGROUND, generateAyahCard, IMAGE_BACKGROUNDS, type ImageBackgroundId } from "./shareCard";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { SURAH_BY_NUMBER } from "../../data/surahs";
 import type { Ayah } from "../../lib/types";
 import { normalizeQuranDisplayArabic } from "../../lib/utils";
@@ -38,22 +39,31 @@ export default function SharePanel({
   const previewRenderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestPreviewRequestRef = useRef(0);
 
+  const closePreview = useCallback(() => {
+    latestPreviewRequestRef.current += 1;
+    if (previewRenderTimerRef.current) {
+      clearTimeout(previewRenderTimerRef.current);
+      previewRenderTimerRef.current = null;
+    }
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(null);
+    setPreviewBlob(null);
+  }, [previewUrl]);
+
+  useBackToClose(isOpen, onClose);
+  useBackToClose(Boolean(previewUrl), closePreview);
+
   // Close preview on Escape (takes precedence over closing the main panel)
   useEffect(() => {
     if (!isOpen) return;
     const handler = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-        setPreviewUrl(null);
-        setPreviewBlob(null);
-      } else {
-        onClose();
-      }
+      if (previewUrl) closePreview();
+      else onClose();
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [isOpen, onClose, previewUrl]);
+  }, [closePreview, isOpen, onClose, previewUrl]);
 
   // Lock body scroll when open
   useEffect(() => {
@@ -200,17 +210,6 @@ export default function SharePanel({
     } finally {
       setGeneratingImage(false);
     }
-  };
-
-  const closePreview = () => {
-    latestPreviewRequestRef.current += 1;
-    if (previewRenderTimerRef.current) {
-      clearTimeout(previewRenderTimerRef.current);
-      previewRenderTimerRef.current = null;
-    }
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setPreviewUrl(null);
-    setPreviewBlob(null);
   };
 
   const handleArabicScaleChange = (value: string) => {

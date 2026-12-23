@@ -151,8 +151,6 @@
 
 /* Search & Inputs — Soft parchment inset */
 :root[data-theme="light"] .surah-search-wrapper .search,
-:root[data-theme="light"] .mobile-input,
-:root[data-theme="light"] .mobile-select,
 :root[data-theme="light"] .settings-select {
   background: rgba(66, 82, 54, 0.04);
   color: var(--text);
@@ -160,23 +158,17 @@
   transition: all 0.2s ease;
 }
 
-:root[data-theme="light"] .surah-search-wrapper .search:focus,
-:root[data-theme="light"] .mobile-input:focus {
+:root[data-theme="light"] .surah-search-wrapper .search:focus {
   background: #f0e7db;
   border: none;
   box-shadow: 0 2px 8px rgba(45, 52, 40, 0.05);
 }
 
-:root[data-theme="light"] .surah-search-wrapper .search::placeholder,
-:root[data-theme="light"] .mobile-input::placeholder {
+:root[data-theme="light"] .surah-search-wrapper .search::placeholder {
   color: var(--muted);
 }
 
 :root[data-theme="light"] .settings-select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7261' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-}
-
-:root[data-theme="light"] .mobile-select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7261' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
@@ -482,7 +474,6 @@
   background: rgba(225, 212, 192, 0.88);
   color: var(--text);
 }
-
 
 :root[data-theme="light"] .quick-item-action.save:disabled {
   background: rgba(66, 82, 54, 0.08);
@@ -830,38 +821,33 @@
 /* Scrollbar — Olive tinted, scoped to panels only */
 :root[data-theme="light"] .surah-list,
 :root[data-theme="light"] .study-panel,
-:root[data-theme="light"] .page-grid,
-:root[data-theme="light"] .mobile-settings-body {
+:root[data-theme="light"] .page-grid {
   scrollbar-color: rgba(66, 82, 54, 0.15) transparent;
 }
 
 :root[data-theme="light"] .surah-list::-webkit-scrollbar,
 :root[data-theme="light"] .study-panel::-webkit-scrollbar,
-:root[data-theme="light"] .page-grid::-webkit-scrollbar,
-:root[data-theme="light"] .mobile-settings-body::-webkit-scrollbar {
+:root[data-theme="light"] .page-grid::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 :root[data-theme="light"] .surah-list::-webkit-scrollbar-track,
 :root[data-theme="light"] .study-panel::-webkit-scrollbar-track,
-:root[data-theme="light"] .page-grid::-webkit-scrollbar-track,
-:root[data-theme="light"] .mobile-settings-body::-webkit-scrollbar-track {
+:root[data-theme="light"] .page-grid::-webkit-scrollbar-track {
   background: transparent;
 }
 
 :root[data-theme="light"] .surah-list::-webkit-scrollbar-thumb,
 :root[data-theme="light"] .study-panel::-webkit-scrollbar-thumb,
-:root[data-theme="light"] .page-grid::-webkit-scrollbar-thumb,
-:root[data-theme="light"] .mobile-settings-body::-webkit-scrollbar-thumb {
+:root[data-theme="light"] .page-grid::-webkit-scrollbar-thumb {
   background: rgba(66, 82, 54, 0.15);
   border-radius: 4px;
 }
 
 :root[data-theme="light"] .surah-list::-webkit-scrollbar-thumb:hover,
 :root[data-theme="light"] .study-panel::-webkit-scrollbar-thumb:hover,
-:root[data-theme="light"] .page-grid::-webkit-scrollbar-thumb:hover,
-:root[data-theme="light"] .mobile-settings-body::-webkit-scrollbar-thumb:hover {
+:root[data-theme="light"] .page-grid::-webkit-scrollbar-thumb:hover {
   background: rgba(66, 82, 54, 0.25);
 }
 
@@ -1173,8 +1159,7 @@
 }
 
 /* Prayer UI light-mode fixes */
-:root[data-theme="light"] .settings-select,
-:root[data-theme="light"] .mobile-select {
+:root[data-theme="light"] .settings-select {
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 16px 16px;

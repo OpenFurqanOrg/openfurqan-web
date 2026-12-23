@@ -23,12 +23,8 @@ export default function ReaderPanel() {
   const {
     selectedSurah,
     surahData,
-    filteredAyahs,
-    surahs,
-    filteredSurahs,
     wordByAyah,
     wordLoading,
-    wordError,
     loadingSurahData,
     surahDataError: error,
     readerScopeAyahs,
@@ -39,16 +35,8 @@ export default function ReaderPanel() {
     surahByNumber
   } = useQuranData();
   const {
-    query,
-    setQuery,
-    ayahQuery,
-    setAyahQuery,
-    goToAyahInput,
-    setGoToAyahInput,
     showMobileSettings,
     setShowMobileSettings,
-    showMobileSearch,
-    setShowMobileSearch,
     settingsTab,
     setSettingsTab,
     focusedAyahKey,
@@ -101,13 +89,11 @@ export default function ReaderPanel() {
   } = useAudio();
   const { bookmarks, notes, toggleBookmark: onToggleBookmark, openNote: onOpenNote } = useBookmarkContext();
   const {
-    handleGoToAyah,
     jumpToAyah,
     handleSelectPage,
     retryData: onRetry,
     handleCompare: onCompare,
-    copyAyahLink: onCopyLink,
-    handleSelectSurah: onSelectSurah
+    copyAyahLink: onCopyLink
   } = useActions();
   const {
     wordAudioRef,
@@ -165,7 +151,8 @@ export default function ReaderPanel() {
 
   const activeLoading = isScopeMode ? readerScopeLoading : loadingSurahData;
   const activeError = isScopeMode ? readerScopeError : error;
-  const activeAyahCount = isScopeMode ? readerScopeAyahs.length : filteredAyahs.length;
+  const surahAyahs = surahData?.ayahs ?? [];
+  const activeAyahCount = isScopeMode ? readerScopeAyahs.length : surahAyahs.length;
 
   // Reset visible count when surah/scope changes or filter updates.
   // Mobile starts with a chunk; desktop renders all.
@@ -187,9 +174,7 @@ export default function ReaderPanel() {
   }, [selectedSurah?.number, activeAyahCount, focusedAyahKey, isMobileViewport, readerScopeMode, readerScopeMeta?.id]);
 
   const isMobileSettingsOpen = showMobileSettings;
-  const isMobileSearchOpen = showMobileSearch;
   const openMobileSettings = setShowMobileSettings;
-  const openMobileSearch = setShowMobileSearch;
   const currentAyahNumber = useMemo(() => {
     if (isScopeMode) {
       if (!readerScopeAyahs.length) return 0;
@@ -200,7 +185,7 @@ export default function ReaderPanel() {
       return 1;
     }
 
-    if (!selectedSurah || !filteredAyahs?.length) return 0;
+    if (!selectedSurah || !surahAyahs.length) return 0;
 
     if (focusedAyahKey) {
       const parts = String(focusedAyahKey).split(":");
@@ -215,7 +200,7 @@ export default function ReaderPanel() {
     }
 
     return 1;
-  }, [readerScopeAyahs, filteredAyahs?.length, focusedAyahKey, isScopeMode, nowPlaying, selectedSurah]);
+  }, [readerScopeAyahs, surahAyahs.length, focusedAyahKey, isScopeMode, nowPlaying, selectedSurah]);
 
   useEffect(() => {
     if (!isMobileViewport) return;
@@ -248,13 +233,6 @@ export default function ReaderPanel() {
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [activeAyahCount, isMobileViewport, visibleCount]);
-  const mobileSurahResults = useMemo(() => {
-    const effectiveQuery = String(query || "").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").trim();
-    const list = effectiveQuery ? filteredSurahs : surahs;
-    if (!Array.isArray(list)) return [];
-    return list.slice(0, 12);
-  }, [filteredSurahs, query, surahs]);
-  const isAyahSearchDisabled = !selectedSurah;
 
   // Header content based on scope mode
   const headerContent = isScopeMode ? (
@@ -372,113 +350,6 @@ export default function ReaderPanel() {
       />
       <audio ref={wordAudioRef} hidden />
 
-      {/* Mobile Search Modal */}
-      {isMobileSearchOpen && (
-        <div className="mobile-settings-overlay" onClick={() => openMobileSearch(false)}
-          onKeyDown={(e) => e.key === "Escape" && openMobileSearch(false)}>
-          <div className="mobile-settings-panel" role="dialog" aria-modal="true" aria-label="Search"
-            onClick={(e) => e.stopPropagation()}>
-            <div className="mobile-settings-header">
-              <h3>Search</h3>
-              <button className="close-btn" onClick={() => openMobileSearch(false)} aria-label="Close search">
-                ✕
-              </button>
-            </div>
-            <div className="mobile-settings-body">
-              <div className="setting-group">
-                <label className="setting-label">Search Surahs</label>
-                <input
-                  type="text"
-                  className="mobile-input"
-                  placeholder="Type surah name or number"
-                  value={query || ""}
-                  onChange={(event) => setQuery?.(event.target.value)}
-                />
-                <div className="mobile-surah-results">
-                  {mobileSurahResults.length ? (
-                    mobileSurahResults.map((surah) => (
-                      <button
-                        key={surah.number}
-                        className={`surah-item mobile-surah-item${selectedSurah?.number === surah.number ? " active" : ""
-                          }`}
-                        onClick={() => {
-                          onSelectSurah?.(surah);
-                          openMobileSearch(false);
-                        }}
-                      >
-                        <span className="surah-number">{surah.number}</span>
-                        <span className="surah-names">
-                          <span className="surah-english">{surah.englishName}</span>
-                          <span className="surah-translation">{surah.englishNameTranslation}</span>
-                        </span>
-                        <span className="surah-arabic" lang="ar" dir="rtl">
-                          {surah.name}
-                        </span>
-                      </button>
-                    ))
-                  ) : (
-                    <p className="meta">No surahs found.</p>
-                  )}
-                </div>
-              </div>
-              <div className="setting-group">
-                <label className="setting-label">Search Ayahs</label>
-                <input
-                  type="text"
-                  className="mobile-input"
-                  placeholder={
-                    isAyahSearchDisabled
-                      ? "Select a surah first"
-                      : "Ayah number or word in translation"
-                  }
-                  value={ayahQuery || ""}
-                  onChange={(event) => setAyahQuery(event.target.value)}
-                  disabled={isAyahSearchDisabled}
-                />
-              </div>
-              <div className="setting-group">
-                <label className="setting-label">Go to Ayah</label>
-                <div className="mobile-go-ayah">
-                  <input
-                    type="number"
-                    className="mobile-input"
-                    min={1}
-                    max={selectedSurah?.numberOfAyahs || 1}
-                    placeholder={
-                      isAyahSearchDisabled ? "Select a surah first" : "Ayah number"
-                    }
-                    value={goToAyahInput || ""}
-                    onChange={(event) => setGoToAyahInput(event.target.value)}
-                    disabled={isAyahSearchDisabled}
-                  />
-                  <button
-                    className="action-btn"
-                    onClick={() => {
-                      handleGoToAyah();
-                      openMobileSearch(false);
-                    }}
-                    disabled={isAyahSearchDisabled}
-                  >
-                    Go
-                  </button>
-                </div>
-              </div>
-              <div className="setting-group">
-                <label className="setting-label">Word by Word</label>
-                <button
-                  className={`action-btn mobile-toggle-btn${showWordByWord ? " saved" : ""}`}
-                  onClick={() => setShowWordByWord((prev) => !prev)}
-                >
-                  {showWordByWord ? "✓ Enabled" : "Enable"}
-                </button>
-                {showWordByWord && wordLoading && <span className="meta">Loading...</span>}
-                {showWordByWord && wordError && <span className="meta error">Unavailable</span>}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       <AudioPlayer
         reciterId={reciterId}
         reciterLabel={reciterLabel}
@@ -583,7 +454,7 @@ export default function ReaderPanel() {
           {loadingSurahData ? (
             <AyahListSkeleton count={7} />
           ) : surahData && selectedSurah ? (
-            filteredAyahs.length ? (
+            surahAyahs.length ? (
               <>
                 {/* Show Bismillah banner before surahs (except Al-Fatihah and At-Tawbah) */}
                 {!NO_BISMILLAH_SURAHS.includes(selectedSurah.number) && (
@@ -594,7 +465,7 @@ export default function ReaderPanel() {
                 <ProgressBar current={currentAyahNumber} total={selectedSurah.numberOfAyahs || 0} />
 
                 <ol className="ayah-list">
-                  {filteredAyahs.slice(0, visibleCount).map((ayah) => {
+                  {surahAyahs.slice(0, visibleCount).map((ayah) => {
                     const key = verseKey(selectedSurah.number, ayah.number);
                     const isSaved = bookmarks.includes(key);
                     const hasNote = Boolean(notes[key]);
@@ -635,9 +506,9 @@ export default function ReaderPanel() {
                     );
                   })}
                 </ol>
-                {isMobileViewport && visibleCount < filteredAyahs.length ? (
+                {isMobileViewport && visibleCount < surahAyahs.length ? (
                   <div ref={loadMoreSentinelRef} className="ayah-load-sentinel" aria-hidden="true" />
-                ) : ayahQuery ? null : <ReaderPager />}
+                ) : <ReaderPager />}
                 <BackToTop />
               </>
             ) : (

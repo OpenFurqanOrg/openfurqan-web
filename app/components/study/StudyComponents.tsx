@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
+import { useBackToClose } from "../../hooks/useBackToClose";
 
 type ProgressRingProps = {
   progress: number;
@@ -89,34 +90,38 @@ export const QuickPanel = ({
   onClose: () => void;
   title: string;
   children: ReactNode;
-}) => (
-  <>
-    <motion.div
-      className={`quick-panel-backdrop${isOpen ? " is-open" : ""}`}
-      initial={false}
-      animate={{ opacity: isOpen ? 1 : 0 }}
-      transition={{ duration: 0.18, ease: "easeOut" }}
-      onClick={onClose}
-    />
-    <motion.aside
-      className={`quick-panel${isOpen ? " is-open" : ""}`}
-      initial={false}
-      animate={{ x: isOpen ? 0 : "100%", opacity: isOpen ? 1 : 0.98 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-      aria-hidden={!isOpen}
-    >
-      <div className="quick-panel-header">
-        <span className="quick-panel-title">{title}</span>
-        <button className="quick-panel-close" onClick={onClose} type="button" aria-label="Close panel">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <div className="quick-panel-content">{children}</div>
-    </motion.aside>
-  </>
-);
+}) => {
+  useBackToClose(isOpen, onClose);
+
+  return (
+    <>
+      <motion.div
+        className={`quick-panel-backdrop${isOpen ? " is-open" : ""}`}
+        initial={false}
+        animate={{ opacity: isOpen ? 1 : 0 }}
+        transition={{ duration: 0.18, ease: "easeOut" }}
+        onClick={onClose}
+      />
+      <motion.aside
+        className={`quick-panel${isOpen ? " is-open" : ""}`}
+        initial={false}
+        animate={{ x: isOpen ? 0 : "100%", opacity: isOpen ? 1 : 0.98 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        aria-hidden={!isOpen}
+      >
+        <div className="quick-panel-header">
+          <span className="quick-panel-title">{title}</span>
+          <button className="quick-panel-close" onClick={onClose} type="button" aria-label="Close panel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div className="quick-panel-content">{children}</div>
+      </motion.aside>
+    </>
+  );
+};
 
 /**
  * Stats Card Component

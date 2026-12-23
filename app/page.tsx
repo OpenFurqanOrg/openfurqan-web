@@ -213,7 +213,6 @@ function HomeContent() {
               ui.setSettingsTab("display");
               ui.setShowMobileSettings(true);
             }}
-            onOpenSearch={() => ui.setShowMobileSearch(true)}
             isCollapsed={isSurahPanelCollapsed}
             onToggleCollapsed={() => setIsSurahPanelCollapsed((collapsed) => !collapsed)}
           />

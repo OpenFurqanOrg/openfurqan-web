@@ -11,7 +11,6 @@ type ActionsContextValue = {
   handleSelectSurah: (surah: Surah) => void;
   handleSelectJuz: (juz: number) => void;
   handleSelectPage: (page: number) => void;
-  handleGoToAyah: () => void;
   jumpToAyah: (surah: number, ayah: number) => void;
   copyAyahLink: (surah: number, ayah: number) => Promise<void>;
   handleCompare: (ayah: Ayah) => void;
@@ -29,7 +28,6 @@ export function ActionsProvider({ children, ...props }: ActionsProviderProps) {
     handleSelectSurah: props.handleSelectSurah,
     handleSelectJuz: props.handleSelectJuz,
     handleSelectPage: props.handleSelectPage,
-    handleGoToAyah: props.handleGoToAyah,
     jumpToAyah: props.jumpToAyah,
     copyAyahLink: props.copyAyahLink,
     handleCompare: props.handleCompare,
@@ -38,7 +36,7 @@ export function ActionsProvider({ children, ...props }: ActionsProviderProps) {
     formatRangeLabel: props.formatRangeLabel
   }), [
     props.handleSelectSurah, props.handleSelectJuz, props.handleSelectPage,
-    props.handleGoToAyah, props.jumpToAyah,
+    props.jumpToAyah,
     props.copyAyahLink, props.handleCompare, props.retryData,
     props.planSummary, props.formatRangeLabel,
   ]);

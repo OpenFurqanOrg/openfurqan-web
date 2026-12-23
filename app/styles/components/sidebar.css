@@ -148,6 +148,7 @@
 }
 
 .surah-search-wrapper {
+  position: relative;
   margin-bottom: 0;
   overflow: hidden;
   width: 100%;
@@ -179,6 +180,15 @@
 }
 
 .surah-search-wrapper .search::placeholder {
+  color: var(--muted);
+}
+
+.surah-search-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 46px;
+  height: 100%;
   color: var(--muted);
 }
 
@@ -272,15 +282,6 @@
   color: var(--accent-2);
   font-feature-settings: "calt" 1, "ccmp" 1, "liga" 1;
   text-rendering: optimizeLegibility;
-}
-
-.mobile-surah-results .surah-item {
-  padding: 10px 12px;
-}
-
-.mobile-surah-results .surah-item:hover {
-  transform: none;
-  background: rgba(255, 255, 255, 0.06);
 }
 
 .study-panel {
@@ -776,6 +777,26 @@
 
   .surah-search-wrapper {
     display: none;
+  }
+
+  /* Searching: the field stands where the tabs were, and the list keeps its height. */
+  .surah-panel.is-searching {
+    height: 65vh;
+    scroll-margin-top: 8px;
+  }
+
+  .is-searching .scope-mode-switcher {
+    display: none;
+  }
+
+  .is-searching .surah-search-wrapper {
+    display: block;
+  }
+
+  .is-searching .surah-search-wrapper .search {
+    height: 46px;
+    padding: 0 46px 0 14px;
+    font-size: 1rem;
   }
 
   .surah-item {

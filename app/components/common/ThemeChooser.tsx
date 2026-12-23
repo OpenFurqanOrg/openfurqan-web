@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 import { useTheme } from "../../contexts";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { PaletteIcon } from "./Icons";
 import { THEMES } from "../../lib/themes";
 
@@ -9,6 +10,7 @@ function ThemeChooser() {
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  useBackToClose(open, () => setOpen(false));
 
   useEffect(() => {
     if (!open) return;

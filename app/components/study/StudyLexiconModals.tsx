@@ -4,6 +4,7 @@ import { LANE_ABBREVIATION_GUIDE, LexHtmlBlock, parseReference, renderHighlighte
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import type {
 	RootLexiconAyahOccurrence,
 	RootLexiconPayload,
@@ -159,6 +160,10 @@ export default function StudyLexiconModals({
     !rootLexiconError &&
     rootLexicon?.rootExplorerAvailable &&
     !lexSnapshot;
+
+  useBackToClose(Boolean(selectedWordDetails), onCloseWordDetails);
+  useBackToClose(isLaneModalOpen, onCloseLaneModal);
+  useBackToClose(isRootDetailsModalOpen, onCloseRootDetailsModal);
 
   return (
     <>
