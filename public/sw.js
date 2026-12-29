@@ -11,7 +11,6 @@ const FONT_CACHE = `quran-fonts-${CACHE_VERSION}`;
 const ASSET_CACHE = `quran-assets-${CACHE_VERSION}`;
 const ACTIVE_CACHES = [SHELL_CACHE, FONT_CACHE, ASSET_CACHE];
 const AUDIO_HOSTS = new Set(["everyayah.com", "audio.qurancdn.com"]);
-const FONT_HOSTS = new Set(["verses.quran.foundation", "cdn.jsdelivr.net"]);
 const PRECACHE_URLS = [
   "/offline.html",
   "/manifest.json",
@@ -76,7 +75,7 @@ sw.addEventListener("fetch", /** @param {FetchEvent} event */ (event) => {
     return;
   }
 
-  if (FONT_HOSTS.has(url.hostname) || request.destination === "font") {
+  if (url.origin === sw.location.origin && request.destination === "font") {
     event.respondWith(cacheFirst(request, FONT_CACHE));
     return;
   }

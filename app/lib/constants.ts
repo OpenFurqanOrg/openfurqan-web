@@ -97,17 +97,17 @@ export const ARABIC_FONTS = [
   {
     id: "kfgqpc-hafs",
     label: "KFGQPC Uthmanic Hafs",
-    css: '"KFGQPC Hafs","UthmanicHafs","Traditional Arabic","Scheherazade New",serif'
+    css: '"KFGQPC Hafs","Traditional Arabic","Scheherazade New",serif'
   },
   {
     id: "kfgqpc-hafssmart",
     label: "KFGQPC Hafs Smart",
-    css: '"KFGQPC Hafs Smart","UthmanicHafs","Traditional Arabic","Scheherazade New",serif'
+    css: '"KFGQPC Hafs Smart","KFGQPC Hafs","Traditional Arabic","Scheherazade New",serif'
   },
   {
     id: "uthman-naskh",
     label: "Uthman Taha Naskh",
-    css: '"Uthman Naskh","UthmanicHafs","Traditional Arabic","Scheherazade New",serif'
+    css: '"Uthman Naskh","KFGQPC Hafs","Traditional Arabic","Scheherazade New",serif'
   }
 ];
 

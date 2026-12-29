@@ -4,7 +4,7 @@ import { SHARE_IMAGE } from "../lib/seoText";
 
 const TITLE = "Quran Memorization (Hifz) with Flashcards";
 const DESCRIPTION =
-  "Memorize the Quran with flashcards that return just when you need them. Practice by surah, juz or page, with audio and word-by-word meanings. Free, no account.";
+  "Memorize the Quran with flashcards that return just when you need them. Practice by surah or juz, with audio and word-by-word meanings. Free, no account.";
 
 export const metadata: Metadata = {
   title: TITLE,

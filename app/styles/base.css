@@ -79,7 +79,7 @@
 
     --arabic-scale: 1;
     --translation-scale: 1;
-    --font-arabic: "Scheherazade New", "Amiri", "KFGQPC Hafs", "UthmanicHafs",
+    --font-arabic: "Scheherazade New", "Amiri", "KFGQPC Hafs",
         "Noto Naskh Arabic", "Traditional Arabic", serif;
     --font-arabic-unicode: "Uthman Naskh", "Scheherazade New", "Amiri",
         "Noto Naskh Arabic", "Traditional Arabic", serif;
@@ -115,19 +115,19 @@
 }
 
 .arabic-font-kfgqpc-hafs {
-    --font-arabic: "KFGQPC Hafs", "UthmanicHafs", "Traditional Arabic", "Scheherazade New", serif;
+    --font-arabic: "KFGQPC Hafs", "Traditional Arabic", "Scheherazade New", serif;
     --font-arabic-unicode: "Uthman Naskh", "Scheherazade New", "Amiri",
         "Noto Naskh Arabic", "Traditional Arabic", serif;
 }
 
 .arabic-font-kfgqpc-hafssmart {
-    --font-arabic: "KFGQPC Hafs Smart", "UthmanicHafs", "Traditional Arabic", "Scheherazade New", serif;
+    --font-arabic: "KFGQPC Hafs Smart", "KFGQPC Hafs", "Traditional Arabic", "Scheherazade New", serif;
     --font-arabic-unicode: "Uthman Naskh", "Scheherazade New", "Amiri",
         "Noto Naskh Arabic", "Traditional Arabic", serif;
 }
 
 .arabic-font-uthman-naskh {
-    --font-arabic: "Uthman Naskh", "UthmanicHafs", "Traditional Arabic", "Scheherazade New", serif;
+    --font-arabic: "Uthman Naskh", "KFGQPC Hafs", "Traditional Arabic", "Scheherazade New", serif;
     --font-arabic-unicode: "Uthman Naskh", "Scheherazade New", "Amiri",
         "Noto Naskh Arabic", "Traditional Arabic", serif;
 }
@@ -380,19 +380,10 @@
    Font Faces
    ============================================= */
 
-@font-face {
-    font-family: "UthmanicHafs";
-    src: url("https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2") format("woff2");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
+/* Every font comes from this site: a letter must never depend on another server. */
 @font-face {
     font-family: "KFGQPC Hafs";
-    src:
-        url("/fonts/KFGQPC-Hafs.woff2") format("woff2"),
-        url("https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/hafs/font/hafs.18.woff2") format("woff2");
+    src: url("/fonts/KFGQPC-Hafs.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -400,9 +391,7 @@
 
 @font-face {
     font-family: "KFGQPC Hafs Smart";
-    src:
-        url("/fonts/KFGQPC-HafsSmart.woff2") format("woff2"),
-        url("https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/hafs-smart/font/hafssmart.8.woff2") format("woff2");
+    src: url("/fonts/KFGQPC-HafsSmart.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -410,9 +399,7 @@
 
 @font-face {
     font-family: "Uthman Naskh";
-    src:
-        url("/fonts/UthmanNaskh.woff2") format("woff2"),
-        url("https://cdn.jsdelivr.net/gh/quranwbw/qpc-fonts@master/various-woff2/UthmanTN1%20Ver10.woff2") format("woff2");
+    src: url("/fonts/UthmanNaskh.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -420,7 +407,7 @@
 
 @font-face {
     font-family: "Scheherazade New";
-    src: url("https://cdn.jsdelivr.net/fontsource/fonts/scheherazade-new@latest/arabic-400-normal.woff2") format("woff2");
+    src: url("/fonts/ScheherazadeNew.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;

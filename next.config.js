@@ -10,7 +10,7 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
   "form-action 'self'",
   "img-src 'self' data: blob:",
-  "font-src 'self' data: https://verses.quran.foundation https://cdn.jsdelivr.net",
+  "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
   "script-src 'self' 'unsafe-inline'",
   "connect-src 'self' https://vitals.vercel-insights.com https://api.quran.com",
@@ -87,6 +87,11 @@ const nextConfig = {
       {
         source: "/(.*)",
         headers
+      },
+      {
+        // The font files never change under the same name.
+        source: "/fonts/:file",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }]
       },
       {
         // Search engines may read the ayahs the reader shows (robots.ts), but only pages belong in results.

@@ -99,6 +99,8 @@ by the licence: a fork needs its own name and logo. See [TRADEMARK.md](TRADEMARK
 - **The KFGQPC Hafs, Hafs Smart and Uthmanic Naskh fonts** in `public/fonts` are by the King Fahd
   Glorious Quran Printing Complex. Their rights stay with their owners; this licence doesn't cover
   them.
+- **Scheherazade New** in `public/fonts` is by [SIL Global](https://software.sil.org/scheherazade/),
+  under the [SIL Open Font License 1.1](public/fonts/ScheherazadeNew-OFL.txt).
 - **City names, coordinates and time zones** are adapted from [GeoNames](https://www.geonames.org),
   under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Prayer times** are calculated with [adhan-js](https://github.com/batoulapps/adhan-js).

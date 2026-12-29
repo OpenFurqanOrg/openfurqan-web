@@ -165,8 +165,6 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang={DEFAULT_LOCALE} translate="no" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="" />
-        <link rel="preconnect" href="https://verses.quran.foundation" crossOrigin="" />
         <link rel="icon" href="/favicon.ico" sizes="48x48" />
         <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png" />
         <link rel="icon" href="/favicon-48x48.png" sizes="48x48" type="image/png" />
