@@ -13,11 +13,13 @@ import type { Bookmark, Notes, NoteTarget, SetState } from "../lib/types";
 export function useBookmarks() {
   const [bookmarks, setBookmarks] = useLocalStorage(
     STORAGE_KEYS.bookmarks,
-    [] as Bookmark[]
+    [] as Bookmark[],
+    { shared: true }
   ) as [Bookmark[], SetState<Bookmark[]>, boolean];
   const [notes, setNotes] = useLocalStorage(
     STORAGE_KEYS.notes,
-    {} as Notes
+    {} as Notes,
+    { shared: true }
   ) as [Notes, SetState<Notes>, boolean];
 
   const toggleBookmark = useCallback(
@@ -69,14 +71,33 @@ export function useNoteEditor(notes: Notes, setNotes: SetState<Notes>) {
     STORAGE_KEYS.noteDraft,
     ""
   ) as [string, SetState<string>, boolean];
+  // Text left behind by closing the window without saving, by ayah.
+  const [unsavedNotes, setUnsavedNotes] = useLocalStorage(
+    STORAGE_KEYS.unsavedNotes,
+    {} as Notes,
+    { shared: true }
+  ) as [Notes, SetState<Notes>, boolean];
+
+  const keepUnsaved = useCallback(
+    (key: string, text: string) => {
+      setUnsavedNotes((prev) => {
+        if (!text && !(key in prev)) return prev;
+        const next = { ...prev };
+        if (text) next[key] = text;
+        else delete next[key];
+        return next;
+      });
+    },
+    [setUnsavedNotes]
+  );
 
   const openNote = useCallback(
     (surahNumber: number, ayahNumber: number) => {
       const key = verseKey(surahNumber, ayahNumber);
       setNoteTarget({ surah: surahNumber, ayah: ayahNumber, key });
-      setNoteDraft(notes[key] || "");
+      setNoteDraft(unsavedNotes[key] || notes[key] || "");
     },
-    [notes, setNoteTarget, setNoteDraft]
+    [notes, unsavedNotes, setNoteTarget, setNoteDraft]
   );
 
   const saveNote = useCallback(() => {
@@ -88,14 +109,26 @@ export function useNoteEditor(notes: Notes, setNotes: SetState<Notes>) {
       else delete next[noteTarget.key];
       return next;
     });
+    keepUnsaved(noteTarget.key, "");
     setNoteTarget(null);
     setNoteDraft("");
-  }, [noteTarget, noteDraft, setNotes, setNoteTarget, setNoteDraft]);
+  }, [noteTarget, noteDraft, keepUnsaved, setNotes, setNoteTarget, setNoteDraft]);
 
+  /** Closes without saving, as Back does. The text is there again when the note is opened next. */
   const closeNote = useCallback(() => {
+    if (noteTarget) {
+      const text = noteDraft.trim();
+      keepUnsaved(noteTarget.key, text === (notes[noteTarget.key] || "") ? "" : text);
+    }
     setNoteTarget(null);
     setNoteDraft("");
-  }, [setNoteTarget, setNoteDraft]);
+  }, [noteTarget, noteDraft, notes, keepUnsaved, setNoteTarget, setNoteDraft]);
+
+  const discardNote = useCallback(() => {
+    if (noteTarget) keepUnsaved(noteTarget.key, "");
+    setNoteTarget(null);
+    setNoteDraft("");
+  }, [noteTarget, keepUnsaved, setNoteTarget, setNoteDraft]);
 
   return {
     noteTarget,
@@ -103,6 +136,7 @@ export function useNoteEditor(notes: Notes, setNotes: SetState<Notes>) {
     setNoteDraft,
     openNote,
     saveNote,
-    closeNote
+    closeNote,
+    discardNote
   };
 }

@@ -80,4 +80,51 @@ describe("useNoteEditor", () => {
         });
         expect(editorResult.current.noteTarget).toBeNull();
     });
+
+    describe("closing without saving", () => {
+        const setup = () => renderHook(() => {
+            const { notes, setNotes } = useBookmarks();
+            return { notes, ...useNoteEditor(notes, setNotes) };
+        });
+        const write = (result: ReturnType<typeof setup>["result"], text: string) => {
+            act(() => result.current.openNote(2, 255));
+            act(() => result.current.setNoteDraft(text));
+        };
+
+        it("has the text ready when the note is opened again", () => {
+            const { result } = setup();
+            write(result, "Half a thought");
+            act(() => result.current.closeNote());
+            expect(result.current.notes).toEqual({});
+            act(() => result.current.openNote(2, 286));
+            expect(result.current.noteDraft).toBe("");
+            act(() => result.current.closeNote());
+            act(() => result.current.openNote(2, 255));
+            expect(result.current.noteDraft).toBe("Half a thought");
+        });
+
+        it("forgets the text once it is saved or cancelled", () => {
+            const { result } = setup();
+            write(result, "First");
+            act(() => result.current.closeNote());
+            write(result, "Second");
+            act(() => result.current.saveNote());
+            act(() => result.current.openNote(2, 255));
+            expect(result.current.noteDraft).toBe("Second");
+            act(() => result.current.setNoteDraft("Third"));
+            act(() => result.current.discardNote());
+            act(() => result.current.openNote(2, 255));
+            expect(result.current.noteDraft).toBe("Second");
+        });
+
+        it("never hides a saved note behind an emptied window", () => {
+            const { result } = setup();
+            write(result, "Saved");
+            act(() => result.current.saveNote());
+            write(result, "");
+            act(() => result.current.closeNote());
+            act(() => result.current.openNote(2, 255));
+            expect(result.current.noteDraft).toBe("Saved");
+        });
+    });
 });

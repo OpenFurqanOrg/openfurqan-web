@@ -61,6 +61,7 @@ export default function HomeProviders({ children }: HomeProvidersProps) {
                   openNote={bookmarks.openNote}
                   saveNote={bookmarks.saveNote}
                   closeNote={bookmarks.closeNote}
+                  discardNote={bookmarks.discardNote}
                 >
                   <AudioProvider
                     nowPlaying={audio.nowPlaying}
@@ -70,6 +71,7 @@ export default function HomeProviders({ children }: HomeProvidersProps) {
                     readerRepeat={audio.readerRepeat}
                     audioSrc={audioSrc}
                     nextAudioSrc={nextAudioSrc}
+                    playbackFailed={audio.playbackFailed}
                     reciterLabel={audio.selectedReciter.label}
                     reciterBaseUrl={audio.selectedReciter.baseUrl}
                     nowPlayingLabel={audio.nowPlayingLabel}
@@ -85,6 +87,7 @@ export default function HomeProviders({ children }: HomeProvidersProps) {
                     handlePlaySurah={audio.handlePlaySurah}
                     handleStopAutoPlay={audio.handleStopAutoPlay}
                     handleAudioEnded={audio.handleAudioEnded}
+                    handlePlaybackFailed={audio.handlePlaybackFailed}
                     handlePlayAyah={audio.handlePlayAyah}
                     handleToggleAyah={audio.handleToggleAyah}
                     handleCycleReaderRepeat={audio.handleCycleReaderRepeat}

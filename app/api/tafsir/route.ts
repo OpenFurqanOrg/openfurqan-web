@@ -9,6 +9,10 @@ import { dataPath } from "../../lib/dataPath";
 
 export const revalidate = 2592000;
 
+const CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800"
+};
+
 type TafsirSurahResponse = {
   ayahs: Array<{ ayah: number; to?: number; text?: string }>;
 };
@@ -55,7 +59,7 @@ export async function GET(request: NextRequest) {
       surah,
       ayah,
       text
-    });
+    }, { headers: CACHE_HEADERS });
   } catch {
     return NextResponse.json({ error: "Unable to load tafsir." }, { status: 502 });
   }

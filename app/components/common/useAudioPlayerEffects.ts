@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { pad } from "../../lib/utils";
 import { QURAN_API_RECITER_BY_LOCAL_ID } from "./audioTiming";
 import type { AudioPlaybackRuntime } from "./useChapterPlayback";
+
+/** How long one file may wait without receiving anything before it counts as failed. */
+const LOAD_LIMIT_SECONDS = 10;
+const ERROR_LIMIT_SECONDS = 3;
 
 export function useAudioPlayerEffects(runtime: AudioPlaybackRuntime) {
   const {
@@ -17,6 +21,7 @@ export function useAudioPlayerEffects(runtime: AudioPlaybackRuntime) {
     playbackRate,
     onStopAutoPlay,
     onAudioEnded,
+    onPlaybackFailed,
     selectedSurah,
     nowPlaying,
     memorizeActive,
@@ -32,6 +37,7 @@ export function useAudioPlayerEffects(runtime: AudioPlaybackRuntime) {
     chapterTimingIndexRef,
     chapterSwitchingRef,
     chapterCacheRef,
+    failedChapterKeyRef,
     audioSrcRef,
     isAutoPlayingRef,
     memorizeActiveRef,
@@ -43,6 +49,7 @@ export function useAudioPlayerEffects(runtime: AudioPlaybackRuntime) {
     playbackRateRef,
     emitWordTimingChange,
     disableChapterMode,
+    dropChapterPreload,
     getChapterCacheKey,
     fetchChapterAudioData,
     resolveAyahAtTimestamp,
@@ -50,6 +57,46 @@ export function useAudioPlayerEffects(runtime: AudioPlaybackRuntime) {
     activateChapterMode,
     getNextSrcFromCurrent,
   } = runtime;
+
+  const reportFailure = useCallback(() => {
+    retryCountRef.current = 0;
+    audioRef.current?.pause();
+    disableChapterMode();
+    dropChapterPreload();
+    (onPlaybackFailed ?? onStopAutoPlay)();
+  }, [audioRef, disableChapterMode, dropChapterPreload, onPlaybackFailed, onStopAutoPlay, retryCountRef]);
+
+  // A connection that hangs ends in no event at all, so look at the audio itself: when it should be
+  // playing but nothing arrives, stop and say so instead of looking as if it plays.
+  const shouldPlay = Boolean(audioSrc) && !isAudioPaused;
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !shouldPlay) return;
+
+    let lastTime = audio.currentTime;
+    let secondsWaited = 0;
+    const restartWait = () => {
+      secondsWaited = 0;
+    };
+    const timer = window.setInterval(() => {
+      const isWaiting = audio.currentTime === lastTime
+        && !pausedByMediaSessionRef.current
+        && (Boolean(audio.error) || audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA);
+      lastTime = audio.currentTime;
+      secondsWaited = isWaiting ? secondsWaited + 1 : 0;
+      const isHopeless = Boolean(audio.error) || !navigator.onLine;
+      if (secondsWaited >= (isHopeless ? ERROR_LIMIT_SECONDS : LOAD_LIMIT_SECONDS)) reportFailure();
+    }, 1000);
+
+    audio.addEventListener("loadstart", restartWait);
+    audio.addEventListener("progress", restartWait);
+    return () => {
+      window.clearInterval(timer);
+      audio.removeEventListener("loadstart", restartWait);
+      audio.removeEventListener("progress", restartWait);
+    };
+  }, [audioRef, pausedByMediaSessionRef, reportFailure, shouldPlay]);
+
   // Wire up the ended event once — the audio element is never remounted.
   // When backgrounded, React state updates are throttled by the browser, so
   // we CANNOT rely on the audioSrc prop updating after onAudioEnded(). Instead,
@@ -225,34 +272,24 @@ export function useAudioPlayerEffects(runtime: AudioPlaybackRuntime) {
           return;
         }
 
-        const currentSrc = node.currentSrc || node.src;
-        if (!currentSrc) return;
+        if (!node.currentSrc && !node.src) return;
 
-        // One retry for the same verse before skipping to the next one.
+        // One retry, from the same place. On screen, an ayah that still doesn't play is never skipped.
         if (retryCountRef.current < 1) {
           retryCountRef.current += 1;
+          const resumeAt = node.currentTime;
           node.load();
+          node.currentTime = resumeAt;
           node.playbackRate = playbackRateRef.current;
-          node.play().catch(() => {
-            const nextSrc = getNextSrcFromCurrent(currentSrc);
-            if (!nextSrc) return;
-            node.src = nextSrc;
-            node.load();
-            node.playbackRate = playbackRateRef.current;
-            node.play().catch(() => {});
-            onAudioEnded();
+          node.play().catch((error: unknown) => {
+            // Something else was chosen to play meanwhile.
+            if (error instanceof DOMException && error.name === "AbortError") return;
+            reportFailure();
           });
           return;
         }
 
-        const nextSrc = getNextSrcFromCurrent(currentSrc);
-        if (!nextSrc) return;
-        retryCountRef.current = 0;
-        node.src = nextSrc;
-        node.load();
-        node.playbackRate = playbackRateRef.current;
-        node.play().catch(() => {});
-        onAudioEnded();
+        reportFailure();
       }, 420);
     };
 
@@ -287,13 +324,14 @@ export function useAudioPlayerEffects(runtime: AudioPlaybackRuntime) {
       audio.removeEventListener("pause", handlePause);
       audio.removeEventListener("playing", handlePlaying);
     };
-  }, [activateChapterMode, audioRef, chapterSwitchingRef, getNextSrcFromCurrent, isAudioPausedRef, isAutoPlayingRef, onAudioEnded, pausedByMediaSessionRef, playbackRateRef, recoverTimerRef, retryCountRef]);
+  }, [activateChapterMode, audioRef, chapterSwitchingRef, getNextSrcFromCurrent, isAudioPausedRef, isAutoPlayingRef, onAudioEnded, pausedByMediaSessionRef, playbackRateRef, recoverTimerRef, reportFailure, retryCountRef]);
 
   useEffect(() => {
     if (isAutoPlaying) return;
     pausedByMediaSessionRef.current = false;
+    failedChapterKeyRef.current = null;
     disableChapterMode();
-  }, [disableChapterMode, isAutoPlaying, pausedByMediaSessionRef]);
+  }, [disableChapterMode, failedChapterKeyRef, isAutoPlaying, pausedByMediaSessionRef]);
 
   useEffect(() => {
     if (!memorizeActive) return;
@@ -408,6 +446,8 @@ export function useAudioPlayerEffects(runtime: AudioPlaybackRuntime) {
         preloader.src = chapterData.audioUrl;
         chapterPreloadRef.current = preloader;
       }
+    }).catch(() => {
+      // Only a head start: playing asks for it again.
     });
 
     return () => {

@@ -68,7 +68,7 @@ function calcStreak(history: DailyReading[]): { current: number; longest: number
 }
 
 export default function useReadingStats() {
-  const [stats, setStats] = useLocalStorage<ReadingStats>(STORAGE_KEYS.readingStats, DEFAULT_STATS);
+  const [stats, setStats] = useLocalStorage<ReadingStats>(STORAGE_KEYS.readingStats, DEFAULT_STATS, { shared: true });
 
   const recordVerseRead = useCallback(
     (surahNumber: number, ayahNumber: number) => {

@@ -6,6 +6,11 @@ import { pad } from "../../lib/utils";
 import type { ActivateChapterModeOptions, AudioPlayerProps, ChapterAudioData, ChapterRecitationResponse } from "./audioPlayerTypes";
 import { LOCAL_TIMING_RECITER_IDS, normalizeAudioUrl, normalizeStoredWordTimings, normalizeWordSegments, parseAyahFromVerseKey, QURAN_API_RECITER_BY_LOCAL_ID } from "./audioTiming";
 
+/** After this long without its timings, a surah plays from the files of its single ayahs instead. */
+const TIMINGS_TIMEOUT_MS = 8000;
+/** The same when the surah's own file hasn't started by then. */
+const SURAH_START_TIMEOUT_MS = 6000;
+
 export function useChapterPlayback(props: AudioPlayerProps) {
   const {
   reciterId,
@@ -19,6 +24,7 @@ export function useChapterPlayback(props: AudioPlayerProps) {
   onPlaySurah,
   onStopAutoPlay,
   onAudioEnded,
+  onPlaybackFailed,
   selectedSurah,
   nowPlaying,
   showSurahControls = true,
@@ -43,6 +49,8 @@ export function useChapterPlayback(props: AudioPlayerProps) {
   const activeWordPositionRef = useRef<number | null>(null);
   const chapterSwitchingRef = useRef(false);
   const chapterCacheRef = useRef<Map<string, ChapterAudioData>>(new Map());
+  // The surah whose file didn't start. Its single ayahs play instead until playing stops.
+  const failedChapterKeyRef = useRef<string | null>(null);
   const audioSrcRef = useRef<string | null>(audioSrc);
   useEffect(() => {
     audioSrcRef.current = audioSrc;
@@ -102,6 +110,13 @@ export function useChapterPlayback(props: AudioPlayerProps) {
     emitWordTimingChange(null);
   }, [emitWordTimingChange]);
 
+  // A download that hangs is shared with the player, so it would hold up the next try as well.
+  const dropChapterPreload = useCallback(() => {
+    if (!chapterPreloadRef.current) return;
+    chapterPreloadRef.current.src = "";
+    chapterPreloadRef.current = null;
+  }, []);
+
   const getChapterCacheKey = useCallback((localReciterId: string, surahNumber: number) => {
     return `${localReciterId}:${surahNumber}`;
   }, []);
@@ -116,7 +131,10 @@ export function useChapterPlayback(props: AudioPlayerProps) {
       if (cached) return cached;
 
       if (LOCAL_TIMING_RECITER_IDS.has(localReciterId)) {
-        const localResponse = await fetch(`/api/audio-timings/${localReciterId}/${surahNumber}`);
+        const localResponse = await fetch(
+          `/api/audio-timings/${localReciterId}/${surahNumber}`,
+          { signal: AbortSignal.timeout?.(TIMINGS_TIMEOUT_MS) }
+        );
         if (!localResponse.ok) return null;
 
         const localPayload = (await localResponse.json()) as ChapterAudioTimingSnapshot;
@@ -165,7 +183,8 @@ export function useChapterPlayback(props: AudioPlayerProps) {
       }
 
       const response = await fetch(
-        `https://api.quran.com/api/v4/chapter_recitations/${reciterApiId}/${surahNumber}?segments=true`
+        `https://api.quran.com/api/v4/chapter_recitations/${reciterApiId}/${surahNumber}?segments=true`,
+        { signal: AbortSignal.timeout?.(TIMINGS_TIMEOUT_MS) }
       );
       if (!response.ok) return null;
 
@@ -280,6 +299,8 @@ export function useChapterPlayback(props: AudioPlayerProps) {
       const targetAyahNumber = Number.isInteger(targetAyah) && Number(targetAyah) > 0
         ? Number(targetAyah)
         : currentNowPlaying.ayah;
+      const cacheKey = getChapterCacheKey(reciterId, currentNowPlaying.surah);
+      if (failedChapterKeyRef.current === cacheKey) return false;
 
       chapterSwitchingRef.current = true;
       emitWordTimingChange(null);
@@ -287,8 +308,8 @@ export function useChapterPlayback(props: AudioPlayerProps) {
         const chapterData = await fetchChapterAudioData(reciterId, currentNowPlaying.surah);
         if (!chapterData) return false;
         // Repeat/memorization may have been enabled while chapter metadata was
-        // loading. Do not let the completed request replace the ayah audio.
-        if (memorizeActiveRef.current) return false;
+        // loading, or playing stopped. Do not let the completed request replace the ayah audio.
+        if (memorizeActiveRef.current || !isAutoPlayingRef.current) return false;
 
         const currentAyahTiming = chapterData.byAyah.get(targetAyahNumber);
         if (!currentAyahTiming) return false;
@@ -325,13 +346,35 @@ export function useChapterPlayback(props: AudioPlayerProps) {
         }
 
         audio.playbackRate = playbackRateRef.current;
-        await audio.play().catch(() => undefined);
+        let startTimeoutId = 0;
+        const hasStarted = await Promise.race([
+          audio.play().then(() => true, () => !audio.error),
+          new Promise<boolean>((resolve) => {
+            startTimeoutId = window.setTimeout(() => resolve(false), SURAH_START_TIMEOUT_MS);
+          })
+        ]);
+        window.clearTimeout(startTimeoutId);
+        if (!isAutoPlayingRef.current) return false;
+        // The surah's file doesn't load. The ayah's own file is tried next.
+        if (!hasStarted) {
+          failedChapterKeyRef.current = cacheKey;
+          dropChapterPreload();
+          return false;
+        }
 
-        const cacheKey = getChapterCacheKey(reciterId, currentNowPlaying.surah);
+        // Another ayah may have been chosen while the file was loading.
+        const latest = nowPlayingRef.current;
+        if (latest?.surah !== currentNowPlaying.surah) return false;
+        if (latest.ayah !== targetAyahNumber) {
+          const latestTiming = chapterData.byAyah.get(latest.ayah);
+          if (!latestTiming) return false;
+          audio.currentTime = (latestTiming.fromMs + 100) / 1000;
+        }
+
         chapterModeRef.current = true;
         chapterKeyRef.current = cacheKey;
-        chapterCurrentAyahRef.current = targetAyahNumber;
-        const timingIndex = chapterData.timings.findIndex((item) => item.ayah === targetAyahNumber);
+        chapterCurrentAyahRef.current = latest.ayah;
+        const timingIndex = chapterData.timings.findIndex((item) => item.ayah === latest.ayah);
         chapterTimingIndexRef.current = timingIndex >= 0 ? timingIndex : 0;
         retryCountRef.current = 0;
 
@@ -342,7 +385,7 @@ export function useChapterPlayback(props: AudioPlayerProps) {
         chapterSwitchingRef.current = false;
       }
     },
-    [emitWordTimingChange, fetchChapterAudioData, getChapterCacheKey, reciterId]
+    [dropChapterPreload, emitWordTimingChange, fetchChapterAudioData, getChapterCacheKey, reciterId]
   );
 
   const getNextSrcFromCurrent = useCallback((currentSrc: string) => {
@@ -376,6 +419,7 @@ export function useChapterPlayback(props: AudioPlayerProps) {
     onPlaySurah,
     onStopAutoPlay,
     onAudioEnded,
+    onPlaybackFailed,
     selectedSurah,
     nowPlaying,
     showSurahControls,
@@ -399,6 +443,7 @@ export function useChapterPlayback(props: AudioPlayerProps) {
     activeWordPositionRef,
     chapterSwitchingRef,
     chapterCacheRef,
+    failedChapterKeyRef,
     audioSrcRef,
     isAutoPlayingRef,
     memorizeActiveRef,
@@ -412,6 +457,7 @@ export function useChapterPlayback(props: AudioPlayerProps) {
     selectedSurahRef,
     emitWordTimingChange,
     disableChapterMode,
+    dropChapterPreload,
     getChapterCacheKey,
     fetchChapterAudioData,
     resolveAyahAtTimestamp,

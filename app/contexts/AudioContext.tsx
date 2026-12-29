@@ -13,6 +13,7 @@ type AudioContextValue = {
     readerRepeat: ReaderRepeatState | null;
     audioSrc: string | null;
     nextAudioSrc: string | null;
+    playbackFailed: boolean;
     reciterLabel: string;
     reciterBaseUrl: string;
     nowPlayingLabel: string;
@@ -30,6 +31,7 @@ type AudioContextValue = {
     handlePlaySurah: (startAyah: number) => void;
     handleStopAutoPlay: () => void;
     handleAudioEnded: () => void;
+    handlePlaybackFailed: () => void;
     handlePlayAyah: (surah: number, ayah: number) => void;
     handleToggleAyah: (surah: number, ayah: number) => void;
     handleCycleReaderRepeat: (surah: number, ayah: number) => void;
@@ -49,6 +51,7 @@ export function AudioProvider({ children, ...props }: AudioProviderProps) {
         readerRepeat: props.readerRepeat,
         audioSrc: props.audioSrc,
         nextAudioSrc: props.nextAudioSrc,
+        playbackFailed: props.playbackFailed,
         reciterLabel: props.reciterLabel,
         reciterBaseUrl: props.reciterBaseUrl,
         nowPlayingLabel: props.nowPlayingLabel,
@@ -64,6 +67,7 @@ export function AudioProvider({ children, ...props }: AudioProviderProps) {
         handlePlaySurah: props.handlePlaySurah,
         handleStopAutoPlay: props.handleStopAutoPlay,
         handleAudioEnded: props.handleAudioEnded,
+        handlePlaybackFailed: props.handlePlaybackFailed,
         handlePlayAyah: props.handlePlayAyah,
         handleToggleAyah: props.handleToggleAyah,
         handleCycleReaderRepeat: props.handleCycleReaderRepeat,
@@ -75,6 +79,7 @@ export function AudioProvider({ children, ...props }: AudioProviderProps) {
         props.surahPageStart, props.surahPageEnd, props.reciterId,
         props.setReciterId, props.selectedReciter, props.playbackRate,
         props.setPlaybackRate, props.setActiveWordPosition, props.handlePlaySurah, props.handleStopAutoPlay,
+        props.playbackFailed, props.handlePlaybackFailed,
         props.handleAudioEnded, props.handlePlayAyah, props.handleToggleAyah,
         props.handleCycleReaderRepeat, props.handleSetReaderRepeat,
     ]);

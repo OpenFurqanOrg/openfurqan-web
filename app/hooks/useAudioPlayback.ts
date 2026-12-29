@@ -6,6 +6,8 @@ import { isAyahInView } from "../lib/scrollToAyah";
 import { verseKey } from "../lib/utils";
 import type { Surah, MemorizeConfig, NowPlaying, ReaderRepeatMode, ReaderRepeatState } from "../lib/types";
 
+const NOTICE_MS = 6000;
+
 type SurahSummary = Pick<Surah, "number" | "numberOfAyahs">;
 
 const isSameAyah = (target: NowPlaying | null | undefined, surah: number, ayah: number) => (
@@ -39,6 +41,7 @@ export function useAudioPlayback({
   const [activeWordPosition, setActiveWordPosition] = useState<number | null>(null);
   const [singleAyahStopAt, setSingleAyahStopAt] = useState<NowPlaying | null>(null);
   const [readerRepeat, setReaderRepeat] = useState<ReaderRepeatState | null>(null);
+  const [playbackFailed, setPlaybackFailed] = useState(false);
 
   useEffect(() => {
     if (!nowPlaying || !isAutoPlaying) {
@@ -128,6 +131,31 @@ export function useAudioPlayback({
     setNowPlaying(null);
     setIsAudioPaused(false);
   }, [stopMemorize, clearReaderRepeat]);
+
+  const handlePlaybackFailed = useCallback(() => {
+    handleStopAutoPlay();
+    setPlaybackFailed(true);
+  }, [handleStopAutoPlay]);
+
+  // The message goes away by itself, or as soon as something plays. In the background it waits to be seen.
+  useEffect(() => {
+    if (!playbackFailed) return;
+    if (nowPlaying) {
+      setPlaybackFailed(false);
+      return;
+    }
+    let timer: number | undefined;
+    const startTimer = () => {
+      if (document.visibilityState !== "visible" || timer) return;
+      timer = window.setTimeout(() => setPlaybackFailed(false), NOTICE_MS);
+    };
+    startTimer();
+    document.addEventListener("visibilitychange", startTimer);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", startTimer);
+    };
+  }, [nowPlaying, playbackFailed]);
 
   const handleAudioEnded = useCallback(() => {
     // The page moves on with the recitation until the reader scrolls away from it.
@@ -271,10 +299,12 @@ export function useAudioPlayback({
     isAudioPaused,
     activeWordPosition,
     readerRepeat,
+    playbackFailed,
     // Actions
     handlePlaySurah,
     handleStopAutoPlay,
     handleAudioEnded,
+    handlePlaybackFailed,
     handlePlayAyah,
     handleToggleAyah,
     handleCycleReaderRepeat,

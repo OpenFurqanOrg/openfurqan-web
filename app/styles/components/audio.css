@@ -107,3 +107,27 @@
     height: 44px;
   }
 }
+
+/* Shown when a recitation can't be loaded, in the reader and in Study mode */
+.playback-notice {
+  position: fixed;
+  bottom: calc(156px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 1100;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background:
+    linear-gradient(var(--card-strong), var(--card-strong)),
+    var(--bg-deep);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: shareToastIn 0.2s ease-out;
+}

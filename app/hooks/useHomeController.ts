@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { SURAH_LIST, SURAH_LIST_BY_NUMBER } from "../data/surahList";
 import { QURAN_SCOPE_VERSION, fetchQuranScope } from "../lib/fetchQuranScope";
 import { STORAGE_KEYS } from "../lib/constants";
+import { loadErrorMessage } from "../lib/loadError";
 import { TRANSLATIONS_BY_ID } from "../lib/translations";
 import {
 	defaultTranslationForLocale,
@@ -157,7 +158,8 @@ export function useHomeController() {
     setNoteDraft,
     openNote,
     saveNote,
-    closeNote
+    closeNote,
+    discardNote
   } = useNoteEditor(notes as Notes, setNotes);
 
   // Last read
@@ -186,6 +188,8 @@ export function useHomeController() {
     handlePlaySurah,
     handleStopAutoPlay,
     handleAudioEnded,
+    playbackFailed,
+    handlePlaybackFailed,
     handlePlayAyah,
     handleToggleAyah,
     readerRepeat,
@@ -281,7 +285,7 @@ export function useHomeController() {
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
-        setReaderScopeError(err instanceof Error ? err.message : "Failed to load.");
+        setReaderScopeError(loadErrorMessage(err));
         setReaderScopeAyahs([]);
         setReaderScopeMeta(null);
         setReaderScopeLayout(null);
@@ -527,6 +531,8 @@ export function useHomeController() {
       handlePlaySurah,
       handleStopAutoPlay,
       handleAudioEnded,
+      playbackFailed,
+      handlePlaybackFailed,
       handlePlayAyah,
       handleToggleAyah,
       readerRepeat,
@@ -546,6 +552,7 @@ export function useHomeController() {
       openNote,
       saveNote,
       closeNote,
+      discardNote,
       sortedBookmarks,
       sortedNotes,
       noteTarget: noteTarget as NoteTarget,

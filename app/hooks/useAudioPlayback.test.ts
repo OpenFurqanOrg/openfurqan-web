@@ -57,6 +57,24 @@ describe("useAudioPlayback Reader repeat", () => {
   });
 });
 
+describe("useAudioPlayback when a recitation can't load", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("stops, says so for a moment, and is quiet again once something plays", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(useRepeatHarness);
+    act(() => result.current.playback.handlePlaySurah(1));
+    act(() => result.current.playback.handlePlaybackFailed());
+    expect(result.current.playback).toMatchObject({ nowPlaying: null, isAutoPlaying: false, playbackFailed: true });
+    act(() => { vi.advanceTimersByTime(6000); });
+    expect(result.current.playback.playbackFailed).toBe(false);
+
+    act(() => result.current.playback.handlePlaybackFailed());
+    act(() => result.current.playback.handlePlaySurah(1));
+    expect(result.current.playback).toMatchObject({ playbackFailed: false, isAutoPlaying: true });
+  });
+});
+
 describe("useAudioPlayback on the page", () => {
   const setPendingScroll = vi.fn();
   const surahs = new Map([

@@ -82,6 +82,7 @@ export default function ReaderPanel() {
     handlePlaySurah: onPlaySurah,
     handleStopAutoPlay: onStopAutoPlay,
     handleAudioEnded: onAudioEnded,
+    handlePlaybackFailed: onPlaybackFailed,
     handlePlayAyah: onPlay,
     handleToggleAyah: onTogglePlay,
     handleCycleReaderRepeat: onCycleReaderRepeat,
@@ -362,6 +363,7 @@ export default function ReaderPanel() {
         onPlaySurah={onPlaySurah}
         onStopAutoPlay={onStopAutoPlay}
         onAudioEnded={onAudioEnded}
+        onPlaybackFailed={onPlaybackFailed}
         selectedSurah={selectedSurah}
         nowPlaying={nowPlaying}
         nowPlayingPage={nowPlayingPage}

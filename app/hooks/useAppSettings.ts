@@ -6,7 +6,8 @@ import type { ReadingPlan, FontScale, SetState } from "../lib/types";
 export function useReadingPlan() {
   const [storedPlan, setStoredPlan, isLoaded] = useLocalStorage(
     STORAGE_KEYS.plan,
-    DEFAULT_PLAN
+    DEFAULT_PLAN,
+    { shared: true }
   ) as [ReadingPlan, SetState<ReadingPlan>, boolean];
 
   // Merge with defaults and ensure numbers are actually numbers

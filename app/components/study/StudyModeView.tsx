@@ -37,6 +37,8 @@ export default function StudyModeView({
     surahs,
     selectedSurah,
     surahData,
+    loadingSurahData,
+    surahDataError,
     wordByAyah,
     wordLoading,
     surahByNumber
@@ -82,9 +84,10 @@ export default function StudyModeView({
     handlePlaySurah: onPlaySurah,
     handlePlayAyah: onPlayAyah,
     handleAudioEnded: onAudioEnded,
+    handlePlaybackFailed: onPlaybackFailed,
     handleToggleAyah: onTogglePlay
   } = useAudio();
-  const { planSummary, jumpToAyah: onJumpToAyah } = useActions();
+  const { planSummary, jumpToAyah: onJumpToAyah, retryData } = useActions();
   const {
     bookmarks,
     notes,
@@ -418,8 +421,9 @@ export default function StudyModeView({
           selectedSurah={selectedSurah}
           activeScopeLabel={activeScopeLabel}
           activeScopeMeta={activeScopeMeta}
-          scopeLoading={scopeLoading}
-          scopeError={scopeError}
+          scopeLoading={isSurahScope ? loadingSurahData && !surahData : scopeLoading}
+          scopeError={isSurahScope ? surahDataError : scopeError}
+          onRetry={isSurahScope ? retryData : undefined}
           hasMushafLayout={hasMushafLayout}
           scopeLayout={scopeLayout}
           displayAyahs={displayAyahs}
@@ -495,6 +499,7 @@ export default function StudyModeView({
           onPlaySurah={onPlaySurah}
           onStopAutoPlay={onStopAutoPlay}
           onAudioEnded={onAudioEnded}
+          onPlaybackFailed={onPlaybackFailed}
           selectedSurah={selectedSurah}
           nowPlaying={nowPlaying}
           nowPlayingPage={nowPlayingPage}

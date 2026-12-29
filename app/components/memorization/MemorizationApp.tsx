@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import useMemorizationActivity from "./useMemorizationActivity";
 
@@ -11,6 +12,7 @@ import { SURAHS } from "../../data/surahs";
 import { useLocalStorage } from "../../hooks";
 import { fetchJSON } from "../../lib/apiClient";
 import { DEFAULT_RECITER, STORAGE_KEYS } from "../../lib/constants";
+import { loadErrorMessage } from "../../lib/loadError";
 import {
 	resolveBootstrappedReciterId,
 	resolveReciterById
@@ -109,7 +111,7 @@ export function MemorizationApp({
       .catch((err) => {
         if (controller.signal.aborted) return;
         if (err instanceof DOMException && err.name === "AbortError") return;
-        const msg = err instanceof Error ? err.message : String(err);
+        const msg = loadErrorMessage(err);
         if (/abort/i.test(msg)) return;
         setError(msg || "Unable to load memorization deck.");
         setRawDeck(null);
@@ -244,6 +246,12 @@ export function MemorizationApp({
             <button type="button" className="mem-icon-btn" onClick={onBack} aria-label="Back to reader">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
             </button>
+          )}
+          {/* On its own page, reached from a search engine, this is the way to the reader. */}
+          {!embedded && !sessionActive && (
+            <Link className="mem-icon-btn" href="/" prefetch={false} aria-label="Go to the Quran reader" title="Quran reader">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </Link>
           )}
           <h1 className="mem-title">Memorization</h1>
         </div>

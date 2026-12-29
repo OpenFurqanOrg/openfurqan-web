@@ -12,6 +12,7 @@ import {
   SettingsIcon,
   HomeProviders
 } from "./components";
+import { PlaybackNotice } from "./components/common";
 import { FONT_SCALE, STORAGE_KEYS } from "./lib/constants";
 import { useLocalStorage } from "./hooks";
 import { tapHaptics } from "./lib/haptics";
@@ -118,6 +119,7 @@ function HomeContent() {
       <>
         <StudyModeView onExit={() => ui.setReadingMode(false)} />
         <NoteModal />
+        <PlaybackNotice />
       </>
     );
   }
@@ -235,6 +237,8 @@ function HomeContent() {
       {ui.selectedAyah ? <CompareModal /> : null}
 
       <NoteModal />
+
+      <PlaybackNotice />
 
       {isPrayerPanelOpen ? (
         <PrayerPanel

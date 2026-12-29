@@ -2,6 +2,7 @@
 
 import { translationsForReader } from "../../lib/translations";
 import { fetchJSON } from "../../lib/apiClient";
+import { loadErrorMessage } from "../../lib/loadError";
 import {
   cleanTafsirText,
   getTafsirParagraphDirection,
@@ -192,7 +193,7 @@ export default function CompareModal() {
       .then((data) => setPayload(data))
       .catch((err) => {
         if (controller.signal.aborted) return;
-        setError(err instanceof Error ? err.message : String(err));
+        setError(loadErrorMessage(err));
       })
       .finally(() => {
         if (controller.signal.aborted) return;
@@ -243,7 +244,7 @@ export default function CompareModal() {
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
-        setTafsirError(err instanceof Error ? err.message : String(err));
+        setTafsirError(loadErrorMessage(err));
       })
       .finally(() => {
         if (controller.signal.aborted) return;

@@ -90,3 +90,116 @@ describe("AudioPlayer Reader repeat", () => {
   });
 
 });
+
+describe("AudioPlayer when a recitation can't load", () => {
+  const onPlaybackFailed = vi.fn();
+  const define = (audio: HTMLMediaElement, props: Record<string, unknown>) =>
+    Object.entries(props).forEach(([name, value]) => Object.defineProperty(audio, name, { configurable: true, value }));
+  // Repeating plays the ayah's own file, with no timings to load first.
+  const play = (props = {}) => {
+    const { container } = render(
+      <AudioPlayer {...baseProps} memorizeActive onPlaybackFailed={onPlaybackFailed} {...props} />
+    );
+    return container.querySelector("audio")!;
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    onPlaybackFailed.mockClear();
+    baseProps.onAudioEnded.mockClear();
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it("gives up after waiting without receiving anything", () => {
+    const audio = play();
+    vi.advanceTimersByTime(9000);
+    fireEvent.progress(audio);
+    vi.advanceTimersByTime(9000);
+    expect(onPlaybackFailed).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1000);
+    expect(onPlaybackFailed).toHaveBeenCalledTimes(1);
+  });
+
+  it("says so sooner when the device is offline", () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    play();
+    vi.advanceTimersByTime(3000);
+    expect(onPlaybackFailed).toHaveBeenCalledTimes(1);
+  });
+
+  it("plays the single ayahs when the surah's own file doesn't start", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        audioUrl: CHAPTER_AUDIO_URL,
+        timings: [{ ayah: 1, fromMs: 0, toMs: 4000, words: [] }, { ayah: 2, fromMs: 4000, toMs: 8000, words: [] }]
+      })
+    }));
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementation(function (this: HTMLMediaElement) {
+      return this.src === CHAPTER_AUDIO_URL ? new Promise(() => {}) : Promise.resolve();
+    });
+    const props = { ...baseProps, onPlaybackFailed };
+    const { container, rerender } = render(<AudioPlayer {...props} />);
+    const audio = container.querySelector("audio")!;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(audio.src).toBe(CHAPTER_AUDIO_URL);
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(audio.src).toBe(AYAH_AUDIO_URL);
+
+    // The next ayah doesn't wait for the surah's file again.
+    const nextAyahUrl = AYAH_AUDIO_URL.replace("001001", "001002");
+    rerender(<AudioPlayer {...props} audioSrc={nextAyahUrl} nowPlaying={{ surah: 1, ayah: 2 }} />);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(audio.src).toBe(nextAyahUrl);
+    expect(onPlaybackFailed).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("recites the ayah chosen while the surah's file was still loading", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        audioUrl: CHAPTER_AUDIO_URL,
+        timings: [{ ayah: 1, fromMs: 0, toMs: 4000, words: [] }, { ayah: 2, fromMs: 4000, toMs: 8000, words: [] }]
+      })
+    }));
+    let start = () => {};
+    vi.mocked(HTMLMediaElement.prototype.play).mockReturnValue(new Promise((resolve) => { start = resolve; }));
+    const { container, rerender } = render(<AudioPlayer {...baseProps} />);
+    const audio = container.querySelector("audio")!;
+    await vi.advanceTimersByTimeAsync(500);
+    const nextAyahUrl = AYAH_AUDIO_URL.replace("001001", "001002");
+    rerender(<AudioPlayer {...baseProps} audioSrc={nextAyahUrl} nowPlaying={{ surah: 1, ayah: 2 }} />);
+    start();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(audio.src).toBe(CHAPTER_AUDIO_URL);
+    expect(audio.currentTime).toBeCloseTo(4.1);
+    vi.unstubAllGlobals();
+  });
+
+  it("leaves a recitation alone once its audio is there", () => {
+    const audio = play();
+    define(audio, { readyState: 4 });
+    vi.advanceTimersByTime(60_000);
+    expect(onPlaybackFailed).not.toHaveBeenCalled();
+  });
+
+  it("tries once more after an error, then says so without skipping the ayah", async () => {
+    const audio = play();
+    define(audio, { error: { code: 2 }, paused: true });
+    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValue(new DOMException("", "NotSupportedError"));
+    fireEvent.error(audio);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(HTMLMediaElement.prototype.load).toHaveBeenCalled();
+    expect(onPlaybackFailed).toHaveBeenCalledTimes(1);
+    expect(baseProps.onAudioEnded).not.toHaveBeenCalled();
+    expect(audio.src).toBe(AYAH_AUDIO_URL);
+  });
+});

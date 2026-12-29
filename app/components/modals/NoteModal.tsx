@@ -4,7 +4,7 @@ import { useBookmarkContext, useQuranData } from "../../contexts";
 import { useBackToClose } from "../../hooks/useBackToClose";
 
 export default function NoteModal() {
-  const { noteTarget, noteDraft, setNoteDraft, saveNote: onSave, closeNote: onClose } = useBookmarkContext();
+  const { noteTarget, noteDraft, setNoteDraft, saveNote: onSave, closeNote: onClose, discardNote: onDiscard } = useBookmarkContext();
   const { surahByNumber } = useQuranData();
   useBackToClose(Boolean(noteTarget), onClose);
   if (!noteTarget) {
@@ -33,7 +33,7 @@ export default function NoteModal() {
           rows={6}
         />
         <div className="note-actions">
-          <button className="action-btn" onClick={onClose}>
+          <button className="action-btn" onClick={onDiscard}>
             Cancel
           </button>
           <button className="action-btn action-btn--primary" onClick={onSave}>

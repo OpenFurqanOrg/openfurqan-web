@@ -117,7 +117,8 @@ export default function useMemorizationSrs(
   );
   const [progress, setProgress] = useLocalStorage<MemorizationProgressStore>(
     STORAGE_KEYS.memorizationProgress,
-    {}
+    {},
+    { shared: true }
   );
   const [sessionQueue, setSessionQueue] = useState<string[]>([]);
   const [sessionActive, setSessionActive] = useState(false);

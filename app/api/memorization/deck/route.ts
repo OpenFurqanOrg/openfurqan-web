@@ -6,6 +6,10 @@ import type { MemorizationCardMode, MemorizationScopeMode } from "../../../lib/t
 
 export const revalidate = 86400;
 
+const CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800"
+};
+
 const VALID_SCOPE_MODES: MemorizationScopeMode[] = ["surah", "juz", "page"];
 const VALID_CARD_MODES: MemorizationCardMode[] = [
   "arabic-to-meaning",
@@ -43,7 +47,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Memorization deck not found." }, { status: 404 });
     }
 
-    return NextResponse.json(payload);
+    return NextResponse.json(payload, { headers: CACHE_HEADERS });
   } catch {
     return NextResponse.json(
       { error: "Unable to load memorization deck." },

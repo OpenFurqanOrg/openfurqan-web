@@ -187,6 +187,7 @@ export const STORAGE_KEYS = {
   notes: "quran_notes",
   noteTarget: "quran_note_target",
   noteDraft: "quran_note_draft",
+  unsavedNotes: "quran_unsaved_notes",
   plan: "quran_plan",
   fontScale: "quran_font_scale",
   translations: "quran_translations",

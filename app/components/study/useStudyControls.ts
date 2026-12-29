@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocalStorage } from "../../hooks";
 import { fetchJSON } from "../../lib/apiClient";
 import { STORAGE_KEYS } from "../../lib/constants";
+import { loadErrorMessage } from "../../lib/loadError";
 import type { Surah } from "../../lib/types";
 import { getLocalDateString } from "../../lib/utils";
 import type { MemorizeDraft, MemorizeMode } from "./StudyMemorizeModal";
@@ -45,7 +46,8 @@ export default function useStudyControls({
   const [readingTime, setReadingTime] = useState(0);
   const [readingProgress, setReadingProgress] = useLocalStorage<ReadingProgress>(
     STORAGE_KEYS.studyReadingProgress,
-    {}
+    {},
+    { shared: true }
   );
   const [currentAyahIndex, setCurrentAyahIndex] = useState(0);
   const restoredScopeRef = useRef<string>("");
@@ -72,12 +74,12 @@ export default function useStudyControls({
     endAyah: 1,
     loops: 3
   });
-  const [studyMarks, setStudyMarks] = useLocalStorage<StudyMarks>("quran_study_marks", {});
-  const [hifzMarks, setHifzMarks] = useLocalStorage<StudyMarks>("quran_hifz", {});
+  const [studyMarks, setStudyMarks] = useLocalStorage<StudyMarks>("quran_study_marks", {}, { shared: true });
+  const [hifzMarks, setHifzMarks] = useLocalStorage<StudyMarks>("quran_hifz", {}, { shared: true });
   const [studyGoal, setStudyGoal] = useLocalStorage<StudyGoal>("quran_study_goal", {
     perDay: 15,
     date: getLocalDateString()
-  });
+  }, { shared: true });
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const controlsTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -400,8 +402,7 @@ export default function useStudyControls({
         setTafsirText(text);
       })
       .catch((error) => {
-        const message = error instanceof Error ? error.message : "Failed to load tafsir.";
-        setTafsirError(message);
+        setTafsirError(loadErrorMessage(error));
         setTafsirText("");
         lastTafsirKeyRef.current = null;
       })

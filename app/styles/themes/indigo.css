@@ -197,7 +197,8 @@
   .audio-bar,
   .prayer-city-options,
   .share-preview-modal,
-  .hifz-toast
+  .hifz-toast,
+  .playback-notice
 ) {
   background: var(--bg-mid);
 }

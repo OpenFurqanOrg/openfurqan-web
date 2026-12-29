@@ -5,6 +5,7 @@ import type { NowPlaying, Surah } from "../../lib/types";
 import StudyAyahList from "./StudyAyahList";
 import StudyMushafPage from "./StudyMushafPage";
 import { StudyAyahSkeleton } from "../skeletons";
+import InlineError from "../common/InlineError";
 import type { MushafPageLayout, SelectedWordDetails, StudyMarks, Word, WordByAyah } from "./StudyModeTypes";
 import type { StudyScopeAyah } from "./StudyScopeTypes";
 
@@ -19,6 +20,7 @@ type StudyModeReadingAreaProps = {
   activeScopeMeta: string;
   scopeLoading: boolean;
   scopeError: string | null;
+  onRetry?: () => void;
   hasMushafLayout: boolean;
   scopeLayout: MushafPageLayout | null;
   displayAyahs: StudyScopeAyah[];
@@ -71,6 +73,7 @@ export default function StudyModeReadingArea({
   activeScopeMeta,
   scopeLoading,
   scopeError,
+  onRetry,
   hasMushafLayout,
   scopeLayout,
   displayAyahs,
@@ -149,8 +152,8 @@ export default function StudyModeReadingArea({
         </div>
       ) : null}
 
-      {!isSurahScope && scopeLoading && <StudyAyahSkeleton count={5} />}
-      {!isSurahScope && scopeError && <p className="status error">{scopeError}</p>}
+      {scopeLoading && <StudyAyahSkeleton count={5} />}
+      {scopeError && <InlineError title="Reader unavailable" message={scopeError} onRetry={onRetry} />}
 
       {hasMushafLayout && scopeLayout ? (
         <StudyMushafPage

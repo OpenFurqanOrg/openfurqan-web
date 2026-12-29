@@ -34,7 +34,7 @@
     return true;
   };
 
-  window.addEventListener("load", async () => {
+  const register = async () => {
     try {
       const registration = await navigator.serviceWorker.register(serviceWorkerUrl);
 
@@ -46,5 +46,9 @@
     } catch {
       // Ignore service worker registration failures.
     }
-  });
+  };
+
+  // This script can arrive after the page has finished loading, when "load" won't come again.
+  if (document.readyState === "complete") void register();
+  else window.addEventListener("load", register, { once: true });
 })();

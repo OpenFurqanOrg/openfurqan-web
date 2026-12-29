@@ -24,7 +24,8 @@ export default function StudyQuickNotesSection({
 }: StudyQuickNotesSectionProps) {
   const [storedSimpleNotes, setStoredSimpleNotes] = useLocalStorage<SimpleQuickNote[]>(
     STORAGE_KEYS.quickNotes,
-    []
+    [],
+    { shared: true }
   );
   const [activeSimpleNoteId, setActiveSimpleNoteId] = useState<string | null>(null);
   const [isCreatingSimpleNote, setIsCreatingSimpleNote] = useState(false);

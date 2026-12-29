@@ -24,6 +24,7 @@ type BookmarkContextValue = {
     openNote: (surah: number, ayah: number) => void;
     saveNote: () => void;
     closeNote: () => void;
+    discardNote: () => void;
 };
 
 const BookmarkContext = createContext<BookmarkContextValue | null>(null);
@@ -43,11 +44,12 @@ export function BookmarkProvider({ children, ...props }: BookmarkProviderProps) 
         openNote: props.openNote,
         saveNote: props.saveNote,
         closeNote: props.closeNote,
+        discardNote: props.discardNote,
     }), [
         props.bookmarks, props.notes, props.toggleBookmark,
         props.sortedBookmarks, props.sortedNotes, props.noteTarget,
         props.noteDraft, props.setNoteDraft, props.openNote,
-        props.saveNote, props.closeNote,
+        props.saveNote, props.closeNote, props.discardNote,
     ]);
     return (
         <BookmarkContext.Provider value={value}>

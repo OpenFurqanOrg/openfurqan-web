@@ -20,6 +20,8 @@ export type AudioPlayerProps = {
   onPlaySurah: (startAyah: number) => void;
   onStopAutoPlay: () => void;
   onAudioEnded: () => void;
+  /** The recitation can't be loaded. Without this, playing just stops. */
+  onPlaybackFailed?: () => void;
   selectedSurah: SurahSummary | null;
   nowPlaying: NowPlaying | null;
   nowPlayingPage?: number | null;

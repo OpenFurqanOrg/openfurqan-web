@@ -44,10 +44,22 @@ function isStructurallyCompatible(parsed: unknown, reference: unknown): boolean 
   return true;
 }
 
+type LocalStorageOptions = {
+  /** For what the reader saves, such as bookmarks and notes: every open tab adds to the same copy. */
+  shared?: boolean;
+};
+
 // Hook for localStorage with SSR safety and structural validation
-export function useLocalStorage<T>(key: string, initialValue: T): [T, SetState<T>, boolean] {
+export function useLocalStorage<T>(
+  key: string,
+  initialValue: T,
+  { shared = false }: LocalStorageOptions = {}
+): [T, SetState<T>, boolean] {
   const [storedValue, setStoredValue] = useState<T>(initialValue);
   const [isLoaded, setIsLoaded] = useState(false);
+  const initialRef = useRef(initialValue);
+  const valueRef = useRef(initialValue);
+  const rawRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -58,6 +70,8 @@ export function useLocalStorage<T>(key: string, initialValue: T): [T, SetState<T
         const parsed: unknown = JSON.parse(item);
         if (parsed !== null && parsed !== undefined) {
           if (isStructurallyCompatible(parsed, initialValue)) {
+            rawRef.current = item;
+            valueRef.current = parsed as T;
             setStoredValue(parsed as T);
           } else {
             // Data shape doesn't match expected type — discard it
@@ -76,21 +90,51 @@ export function useLocalStorage<T>(key: string, initialValue: T): [T, SetState<T
     setIsLoaded(true);
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps -- initialValue is stable
 
+  // Takes in what another tab has saved since.
+  const readLatest = useCallback(() => {
+    try {
+      const raw = localStorage.getItem(key);
+      // Nothing there: the browser cleared it, so what this tab still has is the only copy.
+      if (raw === null || raw === rawRef.current) return;
+      const latest: unknown = JSON.parse(raw);
+      if (!isStructurallyCompatible(latest, initialRef.current)) return;
+      rawRef.current = raw;
+      valueRef.current = latest as T;
+      setStoredValue(latest as T);
+    } catch {
+      // Unreadable: keep what this tab has.
+    }
+  }, [key]);
+
+  useEffect(() => {
+    if (!shared) return;
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === key || event.key === null) readLatest();
+    };
+    // Phones freeze tabs in the background, so a tab also looks when it comes back.
+    window.addEventListener("storage", handleStorage);
+    document.addEventListener("visibilitychange", readLatest);
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      document.removeEventListener("visibilitychange", readLatest);
+    };
+  }, [key, readLatest, shared]);
+
   const setValue = useCallback<SetState<T>>(
     (value) => {
-      setStoredValue((prevValue) => {
-        try {
-          const valueToStore = value instanceof Function ? value(prevValue) : value;
-          if (typeof window !== "undefined") {
-            localStorage.setItem(key, JSON.stringify(valueToStore));
-          }
-          return valueToStore;
-        } catch {
-          return prevValue;
-        }
-      });
+      if (shared) readLatest();
+      try {
+        const nextValue = value instanceof Function ? value(valueRef.current) : value;
+        const raw = JSON.stringify(nextValue);
+        localStorage.setItem(key, raw);
+        rawRef.current = raw;
+        valueRef.current = nextValue;
+        setStoredValue(nextValue);
+      } catch {
+        // Storage is full or turned off: what is on screen stays as it was.
+      }
     },
-    [key]
+    [key, readLatest, shared]
   );
 
   return [storedValue, setValue, isLoaded];

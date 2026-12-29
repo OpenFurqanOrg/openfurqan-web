@@ -3,6 +3,10 @@ import type { NextRequest } from "next/server";
 import { SURAH_AYAH_COUNTS } from "../../../lib/constants";
 import { getAyahTranslation } from "../../../lib/translationLoader";
 
+const CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800"
+};
+
 const parsePositiveInteger = (value: string | null) => {
   if (!value || !/^\d{1,3}$/.test(value)) return null;
   const parsed = Number(value);
@@ -45,5 +49,5 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  return NextResponse.json({ text });
+  return NextResponse.json({ text }, { headers: CACHE_HEADERS });
 }

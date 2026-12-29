@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { fetchJSON } from "../lib/apiClient";
 import { fetchQuranScope } from "../lib/fetchQuranScope";
+import { loadErrorMessage } from "../lib/loadError";
 import type { Ayah, Surah, WordByAyah, WordBySurah } from "../lib/types";
 
 type SurahDetail = {
@@ -58,10 +59,11 @@ export function useSurahDetails(
   translationIds: string[] = ["en-arberry"],
   includeTransliteration = false
 ) {
-  const [surahData, setSurahData] = useState<SurahDetail | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<{ surahId: number; data: SurahDetail } | null>(null);
+  const [failed, setFailed] = useState<{ surahId: number; message: string } | null>(null);
+  const [isFetching, setIsFetching] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const surahId = Number(surahNumber) >= 1 ? Number(surahNumber) : null;
   const translationKey = useMemo(() => {
     return (translationIds || [])
       .map((value) => String(value || "").trim())
@@ -74,14 +76,12 @@ export function useSurahDetails(
   }, []);
 
   useEffect(() => {
-    if (surahNumber == null || surahNumber === "") return;
-    const surahId = typeof surahNumber === "string" ? Number(surahNumber) : surahNumber;
-    if (!Number.isFinite(surahId) || surahId < 1) return;
+    if (!surahId) return;
 
     const controller = new AbortController();
     const loadSurah = async () => {
-      setLoading(true);
-      setError(null);
+      setIsFetching(true);
+      setFailed(null);
       try {
         const params = new URLSearchParams();
         if (translationKey) {
@@ -107,14 +107,13 @@ export function useSurahDetails(
         if (!parsed) {
           throw new Error("Invalid surah response.");
         }
-        setSurahData(parsed);
+        setLoaded({ surahId, data: parsed });
       } catch (err) {
         if (controller.signal.aborted) return;
-        const message = err instanceof Error ? err.message : String(err);
-        setError(message);
+        setFailed({ surahId, message: loadErrorMessage(err) });
       } finally {
         if (!controller.signal.aborted) {
-          setLoading(false);
+          setIsFetching(false);
         }
       }
     };
@@ -123,7 +122,12 @@ export function useSurahDetails(
     return () => {
       controller.abort();
     };
-  }, [surahNumber, translationKey, includeTransliteration, reloadKey]);
+  }, [surahId, translationKey, includeTransliteration, reloadKey]);
+
+  // Only what belongs to the surah asked for: another surah's ayahs must never stand under its name.
+  const surahData = loaded && loaded.surahId === surahId ? loaded.data : null;
+  const error = failed && failed.surahId === surahId ? failed.message : null;
+  const loading = isFetching || Boolean(surahId && !surahData && !error);
 
   return { surahData, loading, error, refetch };
 }
@@ -173,8 +177,7 @@ export function useWordByWord(selectedSurahNumber?: number | null, showWordByWor
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
-        const message = err instanceof Error ? err.message : String(err);
-        setError(message);
+        setError(loadErrorMessage(err));
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);

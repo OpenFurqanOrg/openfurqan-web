@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { QURAN_SCOPE_VERSION, fetchQuranScope } from "../../lib/fetchQuranScope";
+import { loadErrorMessage } from "../../lib/loadError";
 import type { MushafPageLayout } from "./StudyModeTypes";
 import type { StudyScopeAyah, StudyScopeResponse } from "./StudyScopeTypes";
 
@@ -53,8 +54,7 @@ export default function useStudyScope(studyScopeMode: "surah" | "juz" | "page", 
       })
       .catch((error) => {
         if (controller.signal.aborted) return;
-        const message = error instanceof Error ? error.message : "Failed to load study scope.";
-        setScopeError(message);
+        setScopeError(loadErrorMessage(error));
         setScopedAyahs([]);
         setScopeMeta(null);
         setScopeLayout(null);
