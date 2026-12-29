@@ -3,6 +3,7 @@
 import { useNextPrayer } from "./home/useNextPrayer";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { SURAH_LIST, SURAH_LIST_BY_NUMBER } from "../data/surahList";
 import { QURAN_SCOPE_VERSION, fetchQuranScope } from "../lib/fetchQuranScope";
 import { STORAGE_KEYS } from "../lib/constants";
 import { TRANSLATIONS_BY_ID } from "../lib/translations";
@@ -41,19 +42,13 @@ import { useBookmarks, useNoteEditor } from "./useBookmarks";
 import { useMemorization } from "./useMemorization";
 import {
 	useSurahDetails,
-	useSurahs,
 	useWordByWord
 } from "./useQuranData";
 
 export function useHomeController() {
   // Data hooks
-  const {
-    surahs,
-    loading: loadingSurahs,
-    error: surahsError,
-    surahByNumber,
-    refetch: refetchSurahs
-  } = useSurahs();
+  const surahs = SURAH_LIST;
+  const surahByNumber = SURAH_LIST_BY_NUMBER;
   const [selectedSurah, setSelectedSurah] = useState<Surah | null>(null);
 
 
@@ -470,7 +465,6 @@ export function useHomeController() {
   };
 
   const retryData = useCallback(() => {
-    refetchSurahs();
     if (selectedSurah?.number) {
       refetchSurahDetails();
       if (showWordByWord || showRootDetails || readingMode) {
@@ -478,7 +472,6 @@ export function useHomeController() {
       }
     }
   }, [
-    refetchSurahs,
     refetchSurahDetails,
     refetchWordByWord,
     selectedSurah?.number,
@@ -510,8 +503,6 @@ export function useHomeController() {
   return {
     data: {
       surahs,
-      loadingSurahs,
-      surahsError,
       surahByNumber,
       selectedSurah,
       surahData: surahData as SurahData | null,

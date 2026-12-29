@@ -9,13 +9,15 @@ import { appBannerInitScript } from "./lib/appBanner";
 import { DEFAULT_LOCALE } from "./lib/locales";
 import { TRANSLATION_FEATURE } from "./lib/translations";
 
+const DESCRIPTION =
+  "Read the Quran online for free, with translations, tafsir, color-coded Tajweed, word-by-word meanings, 16 reciters and memorization. No ads, no account.";
+
 export const metadata: Metadata = {
   title: {
     default: "OpenFurqan — Free Quran Reader & Study App",
     template: "%s | OpenFurqan"
   },
-  description:
-    "Free, open-source Quran reader and study app with Tafsir, Tajweed color-coding, word-by-word analysis, Hifz memorization, Lane's Lexicon, reading stats, and prayer times.",
+  description: DESCRIPTION,
   metadataBase: new URL("https://openfurqan.com"),
   alternates: {
     canonical: "/"
@@ -24,7 +26,7 @@ export const metadata: Metadata = {
     "Quran", "Quran online", "read Quran", "Quran English translation",
     "Quran reader", "OpenFurqan", "Sahih International", "Yusuf Ali",
     "Pickthall", "Arberry", "Taqi Usmani", "word by word Quran",
-    "Quran audio", "Quran recitation", "Islamic", "prayer times",
+    "Quran audio", "Quran recitation", "Islamic",
     "কুরআন", "কোরআন", "বাংলা অনুবাদ", "Quran Bangla translation",
     "Quran Bengali", "قرآن", "اردو ترجمہ", "Quran Urdu translation",
     "Bayan-ul-Quran", "Muhiuddin Khan"
@@ -40,14 +42,12 @@ export const metadata: Metadata = {
     url: "https://openfurqan.com/",
     siteName: "OpenFurqan",
     title: "OpenFurqan — Free Quran Reader & Study App",
-    description:
-      "Free, open-source Quran reader and study app with Tafsir, Tajweed color-coding, word-by-word analysis, Hifz memorization, Lane's Lexicon, reading stats, and prayer times.",
+    description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
     title: "OpenFurqan — Free Quran Reader & Study App",
-    description:
-      "Free, open-source Quran reader and study app with Tafsir, Tajweed color-coding, word-by-word analysis, Hifz memorization, Lane's Lexicon, reading stats, and prayer times.",
+    description: DESCRIPTION,
   },
   robots: {
     index: true,
@@ -110,34 +110,55 @@ export default function RootLayout({ children }: RootLayoutProps) {
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: "OpenFurqan",
-    url: "https://openfurqan.com",
-    description:
-      "Free, open-source Quran reader and study app with Tafsir, Tajweed color-coding, word-by-word analysis, Hifz memorization, Lane's Lexicon, reading stats, and prayer times.",
-    applicationCategory: "EducationalApplication",
-    operatingSystem: "Any",
-    inLanguage: ["ar", "en", "bn", "ur"],
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD"
-    },
-    featureList: [
-      TRANSLATION_FEATURE,
-      "16 audio reciters with adjustable playback speed",
-      "Word-by-word Arabic analysis with roots and morphology",
-      "16 color-coded Tajweed pronunciation rules",
-      "12 Tafsir editions",
-      "Study Mode with bookmarks, notes, and reading plans",
-      "Hifz memorization mode with configurable repetition loops",
-      "Arabic root lexicon with Lane's Lexicon definitions",
-      "Prayer times with 11 calculation methods",
-      "Reading statistics and streak tracking",
-      "Surah, Juz, and Mushaf page reading modes",
-      "6 visual themes",
-      "Offline support as a Progressive Web App",
-      "Customizable Arabic fonts and text sizes"
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://openfurqan.com/#website",
+        name: "OpenFurqan",
+        alternateName: ["Open Furqan", "openfurqan.com"],
+        url: "https://openfurqan.com/",
+        publisher: { "@id": "https://openfurqan.com/#organization" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://openfurqan.com/#organization",
+        name: "OpenFurqan",
+        url: "https://openfurqan.com/",
+        logo: "https://openfurqan.com/icons/openfurqan-app-v6-512.png",
+        sameAs: [
+          "https://github.com/OpenFurqanOrg",
+          "https://play.google.com/store/apps/details?id=com.openfurqan.app"
+        ]
+      },
+      {
+        "@type": "WebApplication",
+        name: "OpenFurqan",
+        url: "https://openfurqan.com",
+        description: DESCRIPTION,
+        applicationCategory: "EducationalApplication",
+        operatingSystem: "Any",
+        inLanguage: ["ar", "en", "bn", "ur"],
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD"
+        },
+        featureList: [
+          TRANSLATION_FEATURE,
+          "16 audio reciters with adjustable playback speed",
+          "Word-by-word Arabic analysis with roots and morphology",
+          "16 color-coded Tajweed pronunciation rules",
+          "12 Tafsir editions",
+          "Study Mode with bookmarks, notes, and reading plans",
+          "Hifz memorization mode with configurable repetition loops",
+          "Arabic root lexicon with Lane's Lexicon definitions",
+          "Reading statistics and streak tracking",
+          "Surah, Juz, and Mushaf page reading modes",
+          "7 visual themes",
+          "Offline support as a Progressive Web App",
+          "Customizable Arabic fonts and text sizes"
+        ]
+      }
     ]
   };
 

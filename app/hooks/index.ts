@@ -12,5 +12,5 @@ export { useAudioPlayback } from "./useAudioPlayback";
 export { useMemorization } from "./useMemorization";
 export { useReadingPlan, useFontScale } from "./useAppSettings";
 export { useHomeController } from "./useHomeController";
-export { useSurahs, useSurahDetails, useWordByWord } from "./useQuranData";
+export { useSurahDetails, useWordByWord } from "./useQuranData";
 export { default as useReadingStats } from "./useReadingStats";

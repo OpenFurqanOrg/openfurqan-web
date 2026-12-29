@@ -13,7 +13,7 @@ const DESCRIPTION =
   "OpenFurqan is a free Quran app for Android with no ads, no account and no tracking: the 604-page Mushaf, translations in 92 languages, 48 tafsirs, word-by-word meanings, 16 reciters and memorization.";
 
 export const metadata: Metadata = {
-  title: { absolute: "OpenFurqan for Android — Free Quran App with Tafsir and Word-by-Word Meanings" },
+  title: { absolute: "OpenFurqan for Android — Free Quran App with Tafsir" },
   description: DESCRIPTION,
   alternates: { canonical: "/app" },
   openGraph: {

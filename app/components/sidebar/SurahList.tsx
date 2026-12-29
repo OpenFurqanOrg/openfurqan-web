@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { SurahListSkeleton } from "../skeletons";
-import { InlineError, SettingsIcon, ThemeChooser } from "../common";
+import { SettingsIcon, ThemeChooser } from "../common";
 import { useQuranData, useUIState, useActions } from "../../contexts";
+import { SURAH_BY_NUMBER } from "../../data/surahs";
 import { useBackToClose } from "../../hooks/useBackToClose";
 import { scrollListToActive } from "../../lib/scrollListToActive";
 
@@ -191,9 +191,9 @@ export default function SurahList({
   isCollapsed = false,
   onToggleCollapsed
 }: SurahListProps) {
-  const { surahs, surahMatches, selectedSurah, loadingSurahs: loading, surahsError: error } = useQuranData();
+  const { surahs, surahMatches, selectedSurah } = useQuranData();
   const { query, setQuery, readerScopeMode } = useUIState();
-  const { handleSelectSurah: onSelectSurah, jumpToAyah, retryData: onRetry } = useActions();
+  const { handleSelectSurah: onSelectSurah, jumpToAyah } = useActions();
   const [isSearching, setIsSearching] = useState(false);
   const [isQuickSurahOpen, setIsQuickSurahOpen] = useState(false);
   const [quickSurahQuery, setQuickSurahQuery] = useState("");
@@ -215,7 +215,7 @@ export default function SurahList({
   useEffect(() => {
     if (query) listRef.current?.scrollTo({ top: 0, behavior: "instant" });
     else scrollListToActive(listRef.current);
-  }, [selectedSurah?.number, showsSurahs, query, loading]);
+  }, [selectedSurah?.number, showsSurahs, query]);
 
   useEffect(() => {
     if (!isQuickSurahOpen) return;
@@ -297,36 +297,6 @@ export default function SurahList({
       </div>
     </div>
   ) : null;
-
-  if (loading) {
-    return (
-      <aside
-        className={`panel surah-panel${isCollapsed ? " is-collapsed" : ""}`}
-        aria-label="Surah sidebar"
-      >
-        <div className="surah-panel-header">
-          <h2>Surahs</h2>
-          <div className="surah-panel-header-controls">
-            {!isCollapsed && collapseToggle}
-            {headerActions}
-          </div>
-        </div>
-        {isCollapsed && (
-          <div className="surah-panel-collapsed-toolbar">
-            {collapseToggle}
-            <button className="surah-panel-quick-trigger" type="button" disabled>
-              –
-            </button>
-          </div>
-        )}
-        <ScopeModeSwitcher />
-        <div className="surah-search-wrapper">
-          <input className="search" placeholder="Search surahs…" value="" disabled readOnly />
-        </div>
-        <SurahListSkeleton />
-      </aside>
-    );
-  }
 
   return (
     <aside
@@ -460,16 +430,18 @@ export default function SurahList({
               </button>
             )}
           </div>
-          {error && (
-            <InlineError title="Surahs unavailable" message={error} onRetry={onRetry} compact />
-          )}
           {surahMatches.length ? (
             <ul className="surah-list" ref={listRef}>
               {surahMatches.map(({ surah, ayah }) => (
                 <li key={surah.number}>
-                  <button
+                  {/* A link, so search engines can follow it and it can open in a new tab. A tap opens the surah here. */}
+                  <a
+                    href={`/surah/${SURAH_BY_NUMBER.get(surah.number)?.slug}${ayah ? `/${ayah}` : ""}`}
                     className={`surah-item${selectedSurah?.number === surah.number ? " active" : ""}`}
-                    onClick={() => {
+                    draggable={false}
+                    onClick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
                       if (isSearching) closeSearch();
                       if (ayah) jumpToAyah(surah.number, ayah);
                       else onSelectSurah(surah);
@@ -485,7 +457,7 @@ export default function SurahList({
                     <span className="surah-arabic" lang="ar" dir="rtl">
                       {surah.name}
                     </span>
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>

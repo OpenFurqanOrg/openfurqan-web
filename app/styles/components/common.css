@@ -1723,21 +1723,9 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   background: rgba(0, 0, 0, 0.03);
 }
 
-.skeleton-text-lg {
-  height: 16px;
-  width: 120px;
-  margin-bottom: 6px;
-}
-
 .skeleton-text-sm {
   height: 12px;
   width: 80px;
-}
-
-.skeleton-arabic {
-  height: 24px;
-  width: 60px;
-  margin-left: auto;
 }
 
 .skeleton-btn {

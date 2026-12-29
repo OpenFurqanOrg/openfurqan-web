@@ -87,6 +87,11 @@ const nextConfig = {
       {
         source: "/(.*)",
         headers
+      },
+      {
+        // Search engines may read the ayahs the reader shows (robots.ts), but only pages belong in results.
+        source: "/api/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }]
       }
     ];
   }

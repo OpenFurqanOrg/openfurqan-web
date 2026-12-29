@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "../lib/seoText";
 
 const FAQ_ITEMS = [
   // General
@@ -7,7 +8,7 @@ const FAQ_ITEMS = [
     category: "General",
     question: "What is OpenFurqan?",
     answer:
-      "OpenFurqan is a free web app for reading, studying, memorizing, listening to, and sharing the Quran. It combines a clean reader with a deep Study Mode — 20+ translations, 16 reciters, Surah/Juz/Page views, ayah image sharing, local Quran search, Anki-style spaced repetition memorization, word-by-word Arabic analysis, Tajweed colors, 7+ Tafsir editions, and reading statistics. No account, no ads, no payment."
+      "OpenFurqan is a free web app for reading, studying, memorizing, listening to, and sharing the Quran. It combines a clean reader with a deep Study Mode — 160+ translations, 16 reciters, Surah/Juz/Page views, ayah image sharing, local Quran search, Anki-style spaced repetition memorization, word-by-word Arabic analysis, Tajweed colors, 12 Tafsir editions, and reading statistics. No account, no ads, no payment."
   },
   {
     question: "Is OpenFurqan free?",
@@ -39,7 +40,7 @@ const FAQ_ITEMS = [
   {
     question: "How do I change or add translations?",
     answer:
-      "Click the Settings gear icon in the topbar, go to the Display tab, and select translation chips to enable or disable them. Multiple translations can be shown side by side. 20+ translations are available across English, Bangla, Urdu, Hindi, Turkish, French, German, Spanish, and Sinhala."
+      "Click the Settings gear icon in the topbar, go to the Display tab, and select translation chips to enable or disable them. Multiple translations can be shown side by side. 160+ translations are available in over 90 languages, including English, Bangla, Urdu, Hindi, Turkish, French, German, and Spanish."
   },
   {
     question: "How do I compare translations and Tafsir for one ayah?",
@@ -49,7 +50,7 @@ const FAQ_ITEMS = [
   {
     question: "Which translations are available?",
     answer:
-      "English: Sahih International, Arberry, Pickthall, Yusuf Ali, Taqi Usmani, Haleem, Al-Hilali & Khan, Maarif-ul-Quran, Ahmed Raza. Bangla: Muhiuddin Khan, Zohurul Hoque. Urdu: Kanz al-Iman, Bayan-ul-Quran. Plus Hindi, Turkish, French, German, Spanish, and Sinhala translations."
+      "English: Sahih International, Arberry, Pickthall, Yusuf Ali, Taqi Usmani, Haleem, Al-Hilali & Khan, Maarif-ul-Quran, Ahmed Raza. Bangla: Muhiuddin Khan, Zohurul Hoque. Urdu: Kanz al-Iman, Bayan-ul-Quran. Plus Hindi, Turkish, French, German, Spanish, and more: over 90 languages in all."
   },
   {
     question: "Which Bangla and Urdu translations are available?",
@@ -125,7 +126,7 @@ const FAQ_ITEMS = [
     category: "Study & Learning",
     question: "Does OpenFurqan have Tafsir?",
     answer:
-      "Yes. OpenFurqan includes 7+ Tafsir editions: Maarif-ul-Quran, Maududi, Ahsanul Bayaan, Mokhtasar, Al-Jalalayn, Kashf Al-Asrar, and Hindi Tafseer. Open the Tafsir tab in Study Mode to load commentary for any ayah on demand."
+      "Yes. OpenFurqan includes 12 Tafsir editions, among them Maarif-ul-Quran, Maududi, Al-Jalalayn, Ibn Abbas, Kashf Al-Asrar, and Asbab Al-Nuzul in English, with others in Bangla, Urdu, and Hindi. Open the Tafsir tab in Study Mode to load commentary for any ayah on demand."
   },
   {
     question: "How do I use word-by-word mode?",
@@ -135,7 +136,7 @@ const FAQ_ITEMS = [
   {
     question: "How do I enable Tajweed colors?",
     answer:
-      "Toggle Tajweed Colors from the Tools tab in Study Mode. 15+ pronunciation rules are color-coded including ikhfaa, idgham, ghunnah, qalqalah, madd (4 types), and more. When enabled, a Tajweed Color Key legend appears showing what each color means."
+      "Toggle Tajweed Colors from the Tools tab in Study Mode. 16 pronunciation rules are color-coded including ikhfaa, idgham, ghunnah, qalqalah, madd (4 types), and more. When enabled, a Tajweed Color Key legend appears showing what each color means."
   },
   {
     question: "How do I use Study Mode?",
@@ -160,7 +161,7 @@ const FAQ_ITEMS = [
   {
     question: "How do I read Tafsir?",
     answer:
-      "Click the Tafsir icon on an ayah card in Study Mode. Choose from 7+ editions: Maarif-ul-Quran, Maududi, Ahsanul Bayaan, Mokhtasar, Al-Jalalayn, Kashf Al-Asrar, and Hindi Tafseer. Tafsir loads on-demand for the selected ayah without losing your place."
+      "Click the Tafsir icon on an ayah card in Study Mode. Choose from 12 editions, among them Maarif-ul-Quran, Maududi, Al-Jalalayn, Ibn Abbas, and Kashf Al-Asrar. Tafsir loads on-demand for the selected ayah without losing your place."
   },
   {
     question: "How do I use the Lexicon?",
@@ -253,7 +254,7 @@ const FAQ_ITEMS = [
   {
     question: "Does OpenFurqan collect personal data?",
     answer:
-      "No. OpenFurqan does not collect any personal data. There are no accounts, no tracking pixels, no analytics cookies, and no third-party data collection. The app works entirely on your device."
+      "No. OpenFurqan does not collect any personal data. There are no accounts, no tracking pixels, and no analytics cookies. The website only counts visits and measures page speed, anonymously, and everything you save stays on your device."
   },
   {
     question: "Do bookmarks and notes stay on my device?",
@@ -270,23 +271,24 @@ const FAQ_ITEMS = [
 export const metadata: Metadata = {
   title: "FAQ — How to Use Every Feature",
   description:
-    "Frequently asked questions about OpenFurqan. Learn how to use translations, 16 audio reciters, ayah image sharing, local search, word-by-word analysis, Tajweed, Study Mode, memorization, Tafsir, prayer times, and more.",
+    "Answers about OpenFurqan: how to use translations, reciters, tafsir, word-by-word meanings, Tajweed colors, Study Mode, search and memorization.",
   alternates: {
     canonical: "/faq"
   },
   openGraph: {
     title: "FAQ — OpenFurqan Quran Reader",
     description:
-      "Learn how to use every feature of OpenFurqan: translations, 16 reciters, ayah image sharing, local search, word-by-word, Tajweed, Surah/Juz/Page views, Anki-style memorization, Tafsir, prayer times, and more.",
+      "Learn how to use every feature of OpenFurqan: translations, 16 reciters, ayah image sharing, local search, word-by-word, Tajweed, Surah/Juz/Page views, Anki-style memorization, Tafsir, and more.",
     url: "https://openfurqan.com/faq",
     siteName: "OpenFurqan",
-    type: "website"
+    type: "website",
+    images: [SHARE_IMAGE]
   },
   twitter: {
     card: "summary_large_image",
     title: "FAQ — OpenFurqan Quran Reader",
     description:
-      "Learn how to use every feature of OpenFurqan: translations, 16 reciters, ayah image sharing, local search, word-by-word, Tajweed, Surah/Juz/Page views, Anki-style memorization, Tafsir, prayer times, and more."
+      "Learn how to use every feature of OpenFurqan: translations, 16 reciters, ayah image sharing, local search, word-by-word, Tajweed, Surah/Juz/Page views, Anki-style memorization, Tafsir, and more."
   }
 };
 
@@ -355,6 +357,7 @@ export default function FaqPage() {
         <nav className="info-nav">
           <Link href="/">Home</Link>
           <Link href="/about">About</Link>
+          <Link href="/memorization">Memorization</Link>
         </nav>
 
         <footer className="seo-footer">

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "../lib/seoText";
 import { TRANSLATION_FEATURE } from "../lib/translations";
 
 export const metadata: Metadata = {
-  title: "About OpenFurqan — Free Open-Source Quran Reader with Study Tools & Memorization",
+  title: "About — Free, Open-Source Quran Reader",
   description:
-    "OpenFurqan is a free, open-source Quran reader with a searchable translation catalog, 16 reciters, ayah image sharing, word-synced audio, local Quran search, memorization, tafsir, root lexicon, and prayer times.",
+    "OpenFurqan is a free, open-source Quran reader with 160+ translations, 16 reciters, 12 tafsirs, word-by-word meanings, a root lexicon and memorization.",
   alternates: {
     canonical: "/about"
   },
@@ -15,7 +16,8 @@ export const metadata: Metadata = {
       "A free, open-source Quran reading web app with 16 reciters, ayah image sharing, Anki-style memorization, local Quran search, word-by-word analysis, Tajweed, Tafsir, and more.",
     url: "https://openfurqan.com/about",
     siteName: "OpenFurqan",
-    type: "website"
+    type: "website",
+    images: [SHARE_IMAGE]
   },
   twitter: {
     card: "summary_large_image",
@@ -48,7 +50,7 @@ export default function AboutPage() {
       priceCurrency: "USD"
     },
     description:
-      "A free, open-source Quran reader with a searchable translation catalog, 16 audio reciters, local recitation notes, Surah/Juz/Page views, ayah image sharing, spaced repetition, word-by-word analysis, Tajweed color-coding, tafsir, and prayer times.",
+      "A free, open-source Quran reader with a searchable translation catalog, 16 audio reciters, local recitation notes, Surah/Juz/Page views, ayah image sharing, spaced repetition, word-by-word analysis, Tajweed color-coding, and tafsir.",
     featureList: [
       TRANSLATION_FEATURE,
       "16 audio reciters with adjustable playback speed",
@@ -60,12 +62,11 @@ export default function AboutPage() {
       "Anki-style spaced repetition memorization (SRS) with flashcards",
       "Word-by-word meaning memorization cards",
       "Word-by-word Arabic analysis with root and morphology",
-      "15+ color-coded Tajweed pronunciation rules",
+      "16 color-coded Tajweed pronunciation rules",
       "Study Mode with bookmarks, notes, reading plans, search, and embedded memorization",
       "Hifz memorization mode with repetition loops",
-      "7+ Tafsir editions",
+      "12 Tafsir editions",
       "Local Quran search by Arabic, translation, transliteration, word meaning, root, lemma, and surah name",
-      "Prayer times for 31+ countries",
       "Arabic root lexicon with Lane's Lexicon definitions",
       "Reading statistics and streak tracking",
       "Reading progress persistence per surah, juz, and page",
@@ -102,10 +103,10 @@ export default function AboutPage() {
           <p className="info-text">
             OpenFurqan is a free, open-source web application for reading and deeply studying the
             Quran. It pairs a clean, distraction-free reader with a full-featured Study Mode — giving
-            you 20+ translations, 16 audio reciters, local recitation notes, Surah/Juz/Page views,
+            you 160+ translations, 16 audio reciters, local recitation notes, Surah/Juz/Page views,
             ayah image sharing, Anki-style spaced repetition memorization, word-by-word Arabic
             analysis, word-synced recitation highlights, local Quran search, Tajweed color-coding,
-            7+ Tafsir editions, and daily reading statistics. No account, no ads, no payment — just
+            12 Tafsir editions, and daily reading statistics. No account, no ads, no payment — just
             open and read.
           </p>
         </section>
@@ -167,12 +168,12 @@ export default function AboutPage() {
           <h2 className="info-section-title">Features</h2>
           <div className="info-feature-grid">
             <div className="info-feature-item">
-              <h3 className="info-feature-title">20+ Translations</h3>
+              <h3 className="info-feature-title">160+ Translations</h3>
               <p className="info-feature-desc">
                 English: Sahih International, Arberry, Pickthall, Yusuf Ali, Taqi Usmani, Haleem,
                 Al-Hilali &amp; Khan, Maarif-ul-Quran, Ahmed Raza. Bangla: Muhiuddin Khan,
                 Zohurul Hoque. Urdu: Kanz al-Iman, Bayan-ul-Quran. Plus Hindi, Turkish, French,
-                German, Spanish, and Sinhala. Show multiple translations side by side or open the
+                German, Spanish, and more, over 90 languages in all. Show multiple translations side by side or open the
                 compare panel from any ayah card.
               </p>
             </div>
@@ -236,7 +237,7 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="info-feature-item">
-              <h3 className="info-feature-title">15+ Tajweed Rules</h3>
+              <h3 className="info-feature-title">16 Tajweed Rules</h3>
               <p className="info-feature-desc">
                 Color-coded pronunciation rules including ikhfaa, idgham, ghunnah, qalqalah, four
                 types of madd, hamzat al-wasl, laam shamsiyah/qamariyah, iqlab, and silent letters.
@@ -244,10 +245,10 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="info-feature-item">
-              <h3 className="info-feature-title">7+ Tafsir Editions</h3>
+              <h3 className="info-feature-title">12 Tafsir Editions</h3>
               <p className="info-feature-desc">
-                Maarif-ul-Quran, Maududi, Ahsanul Bayaan, Mokhtasar, Al-Jalalayn, Kashf Al-Asrar,
-                and Hindi Tafseer. Load Tafsir for any ayah on demand without leaving your reading
+                Maarif-ul-Quran, Maududi, Al-Jalalayn, Ibn Abbas, Kashf Al-Asrar, Asbab Al-Nuzul and
+                more in English, with editions in Bangla, Urdu and Hindi. Load Tafsir for any ayah on demand without leaving your reading
                 or use the compare flow to move from translation comparison into commentary.
               </p>
             </div>
@@ -343,6 +344,7 @@ export default function AboutPage() {
         <nav className="info-nav">
           <Link href="/">Home</Link>
           <Link href="/faq">FAQ</Link>
+          <Link href="/memorization">Memorization</Link>
         </nav>
 
         <footer className="seo-footer">

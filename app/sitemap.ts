@@ -2,12 +2,12 @@ import type { MetadataRoute } from "next";
 import { SURAHS } from "./data/surahs";
 
 const BASE = "https://openfurqan.com";
-// Update this only when canonical Quran SEO content changes.
-const LAST_MODIFIED = new Date("2026-03-06");
+// Update this only when the content of these pages changes.
+const LAST_MODIFIED = new Date("2026-12-29");
 
 /**
  * Generates a sitemap index with one sitemap per group:
- *   /sitemap/0.xml — homepage + all 114 surah pages
+ *   /sitemap/0.xml — homepage, information pages + all 114 surah pages
  *   /sitemap/1.xml — ayah pages for surahs 1-38
  *   /sitemap/2.xml — ayah pages for surahs 39-76
  *   /sitemap/3.xml — ayah pages for surahs 77-114
@@ -61,6 +61,18 @@ export default async function sitemap(
         lastModified: LAST_MODIFIED,
         changeFrequency: "monthly" as const,
         priority: 0.7
+      },
+      {
+        url: `${BASE}/memorization`,
+        lastModified: LAST_MODIFIED,
+        changeFrequency: "monthly" as const,
+        priority: 0.7
+      },
+      {
+        url: `${BASE}/privacy`,
+        lastModified: LAST_MODIFIED,
+        changeFrequency: "yearly" as const,
+        priority: 0.3
       },
       ...SURAHS.map((surah) => ({
         url: `${BASE}/surah/${surah.slug}`,

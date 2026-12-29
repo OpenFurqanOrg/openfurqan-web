@@ -7,8 +7,6 @@ import type { Surah, SurahData, WordBySurah, ScopeAyah, ScopeMeta, MushafPageLay
 
 type QuranDataContextValue = {
   surahs: Surah[];
-  loadingSurahs: boolean;
-  surahsError: string | null;
   surahByNumber: Map<number, Surah>;
   selectedSurah: Surah | null;
   surahData: SurahData | null;
@@ -32,8 +30,6 @@ type QuranDataProviderProps = QuranDataContextValue & { children: ReactNode };
 export function QuranDataProvider({ children, ...props }: QuranDataProviderProps) {
   const value = useMemo(() => ({
     surahs: props.surahs,
-    loadingSurahs: props.loadingSurahs,
-    surahsError: props.surahsError,
     surahByNumber: props.surahByNumber,
     selectedSurah: props.selectedSurah,
     surahData: props.surahData,
@@ -49,7 +45,7 @@ export function QuranDataProvider({ children, ...props }: QuranDataProviderProps
     readerScopeMeta: props.readerScopeMeta,
     readerScopeLayout: props.readerScopeLayout,
   }), [
-    props.surahs, props.loadingSurahs, props.surahsError,
+    props.surahs,
     props.surahByNumber, props.selectedSurah, props.surahData,
     props.loadingSurahData, props.surahDataError, props.surahMatches,
     props.wordByAyah, props.wordLoading,

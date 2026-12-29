@@ -53,7 +53,7 @@ Privacy and offline use:
 ## What Makes the Web App Different
 
 - No login, no account, no sign-up required
-- No ads, no tracking, no data collection
+- No ads and no tracking cookies; visits are only counted anonymously
 - Reader + study workflow in one place (no tab-switching)
 - Per-ayah translation comparison and Tafsir access from the reader
 - Ayah image sharing with background palettes and text-size controls
@@ -68,7 +68,7 @@ Privacy and offline use:
 
 - 114 Surahs (chapters) of the Holy Quran
 - 6,236 Ayahs (verses) with full Arabic text
-- Searchable catalog of Quran translation editions
+- 160+ Quran translations in over 90 languages, in a searchable catalog
 - Word-by-word Arabic analysis with root dictionary
 - Quran search support for Arabic, translation, transliteration, gloss, roots, lemmas, and surah names
 
@@ -91,15 +91,15 @@ Reading:
 - Canonical ayah sharing URLs such as https://openfurqan.com/surah/yusuf/53
 - Audio recitation from 16 reciters with adjustable speed
 - Word-synced Arabic highlighting during audio playback for supported reciters
-- 6 themes (Dark, Parchment, Black & White, Dark B&W, Mist, Sky)
+- 7 themes (Dark, Indigo, Parchment, Black & White, Dark B&W, Mist, Sky)
 - 4 Arabic fonts, Scheherazade New default, Uthmani/Naskh script, adjustable text sizes
 - Reading position saved per surah, juz, and page
 - Offline PWA support — installable on any device
 
 Study:
 - Word-by-word Arabic meanings, word audio, root analysis, Root Details, and Lane's Lexicon definitions
-- 15+ color-coded Tajweed pronunciation rules with legend
-- 7+ Tafsir editions on demand (Maarif-ul-Quran, Maududi, Al-Jalalayn, etc.)
+- 16 color-coded Tajweed pronunciation rules with legend
+- 12 Tafsir editions on demand (Maarif-ul-Quran, Maududi, Al-Jalalayn, Ibn Abbas, etc.)
 - Bookmarks, personal notes per ayah, recitation notes, and reading plans
 - Unified local search with Arabic text, translation, transliteration, word meanings, roots, lemmas, surah names, recent history, and Root Details access from root matches
 - Reading statistics: daily verses, time spent, streaks, and history
@@ -114,9 +114,8 @@ Memorization:
 - Memorization progress tracked across surahs
 
 Other:
-- Prayer times for 31+ countries with 11+ calculation methods
 - No account required — notes, progress, and recitation recordings stay on the user's device and are not uploaded to OpenFurqan servers
-- No ads, no tracking, no data collection
+- No ads and no tracking cookies
 
 ## Data Sources
 
@@ -124,7 +123,7 @@ All Quranic text, translations, audio recitations, and linguistic data are sourc
 
 ## Privacy
 
-No accounts, no tracking pixels, no analytics cookies, no third-party data collection. User data such as bookmarks, notes, recitation recordings, progress, and memorization history stays on the user's device and is not uploaded to OpenFurqan servers. Microphone permission is requested only when the user chooses to record a recitation note.
+No accounts, no tracking pixels, no analytics cookies. The website only counts visits and measures page speed, anonymously. User data such as bookmarks, notes, recitation recordings, progress, and memorization history stays on the user's device and is not uploaded to OpenFurqan servers. Microphone permission is requested only when the user chooses to record a recitation note.
 
 ## URL Structure
 

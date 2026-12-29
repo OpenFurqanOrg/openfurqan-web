@@ -2,20 +2,17 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SURAH_BY_SLUG, SURAHS, SURAH_BY_NUMBER } from "../../../data/surahs";
 import type { Metadata } from "next";
-import { loadSurahSeoText, loadVerseSeoText } from "../../../lib/seoQuranText";
+import { loadSurahSeoText, loadVerseSeoText, loadVerseSeoWords, type SeoWord } from "../../../lib/seoQuranText";
+import { verseDescription, verseTitle } from "../../../lib/seoText";
 import SeoPlayLink from "../../../components/common/SeoPlayLink";
 export const dynamicParams = false;
+
+// Longer ayahs start with their words folded away.
+const WORDS_SHOWN_OPEN = 30;
 
 type Props = {
   params: Promise<{ slug: string; ayah: string }>;
 };
-
-function describeVerse(englishName: string, surahNumber: number, ayahNumber: number, english?: string) {
-  const summary = `Surah ${englishName} ${surahNumber}:${ayahNumber} in Arabic with English translation.`;
-  return english
-    ? `"${english.slice(0, 160)}${english.length > 160 ? "..." : ""}" — ${summary}`
-    : summary;
-}
 
 export async function generateStaticParams() {
   return SURAHS.flatMap((surah) =>
@@ -38,8 +35,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   } catch {
     verse = null;
   }
-  const title = `Surah ${surah.englishName} Ayah ${ayahNum} — ${surah.translation} (${surah.number}:${ayahNum})`;
-  const description = describeVerse(surah.englishName, surah.number, ayahNum, verse?.en);
+  const title = verseTitle(surah, ayahNum);
+  const description = verseDescription(surah, ayahNum, verse?.en);
 
   return {
     title,
@@ -56,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${surah.englishName} ${surah.number}:${ayahNum}`,
+      title,
       description
     }
   };
@@ -83,6 +80,13 @@ export default async function AyahPage({ params }: Props) {
     } catch {
       verse = null;
     }
+  }
+
+  let words: SeoWord[] = [];
+  try {
+    words = await loadVerseSeoWords(surah.number, ayahNum);
+  } catch {
+    words = [];
   }
 
   const nearbyVerses: Array<{ num: number; ar: string; en: string }> = [];
@@ -116,7 +120,7 @@ export default async function AyahPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: `Surah ${surah.englishName} Ayah ${ayahNum} (${surah.number}:${ayahNum})`,
-    description: describeVerse(surah.englishName, surah.number, ayahNum, verse?.en),
+    description: verseDescription(surah, ayahNum, verse?.en),
     articleBody: verse ? `${verse.ar}\n\n${verse.en}` : undefined,
     url: `https://openfurqan.com/surah/${slug}/${ayahNum}`,
     isPartOf: {
@@ -161,8 +165,30 @@ export default async function AyahPage({ params }: Props) {
         {verse && (
           <article className="seo-verse">
             <p className="seo-verse-arabic" lang="ar" dir="rtl">{verse.ar}</p>
+            {words.length > 0 && (
+              <p className="seo-verse-transliteration" lang="ar-Latn">
+                {words.map((word) => word.transliteration).join(" ")}
+              </p>
+            )}
             <p className="seo-verse-english">{verse.en}</p>
+            <p className="seo-verse-translator">Saheeh International</p>
           </article>
+        )}
+        {words.length > 0 && (
+          <details className="seo-words" open={words.length <= WORDS_SHOWN_OPEN}>
+            <summary>
+              <h2 className="seo-context-title">Word by word</h2>
+            </summary>
+            <ol className="seo-word-list" dir="rtl">
+              {words.map((word, index) => (
+                <li key={index} className="seo-word">
+                  <span className="seo-word-arabic" lang="ar">{word.arabic}</span>
+                  <span className="seo-word-transliteration" lang="ar-Latn" dir="ltr">{word.transliteration}</span>
+                  <span className="seo-word-meaning" dir="ltr">{word.meaning}</span>
+                </li>
+              ))}
+            </ol>
+          </details>
         )}
         {nearbyVerses.length > 0 && (
           <section className="seo-context-section" aria-labelledby="ayah-context-title">

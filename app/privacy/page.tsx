@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "../lib/seoText";
 
 export const metadata: Metadata = {
   title: "Privacy Policy — OpenFurqan for Android",
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
       "No accounts, no ads, no tracking. Your bookmarks, notes, recordings, and progress stay on your phone.",
     url: "https://openfurqan.com/privacy",
     siteName: "OpenFurqan",
-    type: "website"
+    type: "website",
+    images: [SHARE_IMAGE]
   }
 };
 

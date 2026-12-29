@@ -33,7 +33,7 @@ root, read tafsir beside the ayah, and turn the pages of the Mushaf as they are 
 
 ## Study
 - Tap a word for its grammar, its root and its entry in Lane's Lexicon
-- Eight tafsirs, among them Maarif-ul-Quran, al-Jalalayn and Asbab al-Nuzul
+- Twelve tafsirs, among them Maarif-ul-Quran, al-Jalalayn and Asbab al-Nuzul
 - Search in Arabic or in translation, by root or by ayah number
 - Bookmarks, written and voice notes, and a daily reading plan
 

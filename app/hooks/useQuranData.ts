@@ -10,8 +10,6 @@ type SurahDetail = {
   translationOrder?: string[];
 };
 
-type SurahListPayload = { surahs: Surah[] };
-
 type WordByWordPayload = { wordsByAyah?: WordByAyah };
 
 type TaqiPayload = { text: string };
@@ -30,12 +28,6 @@ const validateSurah = (surah: unknown): surah is Surah =>
   isString(surah.name) &&
   isNumber(surah.numberOfAyahs) &&
   isString(surah.revelationType);
-
-const validateSurahList = (payload: unknown): SurahListPayload | null => {
-  if (!isObject(payload) || !Array.isArray(payload.surahs)) return null;
-  if (!payload.surahs.every(validateSurah)) return null;
-  return payload as SurahListPayload;
-};
 
 const validateSurahDetail = (payload: unknown): SurahDetail | null => {
   if (!isObject(payload)) return null;
@@ -60,59 +52,6 @@ const validateTaqi = (payload: unknown): TaqiPayload | null => {
   if (!isObject(payload) || !isString(payload.text)) return null;
   return payload as TaqiPayload;
 };
-
-export function useSurahs() {
-  const [surahs, setSurahs] = useState<Surah[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
-
-  const refetch = useCallback(() => {
-    setReloadKey((prev) => prev + 1);
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const loadSurahs = async () => {
-      setLoading(true);
-      try {
-        const payload = await fetchJSON<SurahListPayload>("/api/surahs", {
-          ttl: 24 * 60 * 60 * 1000,
-          cacheKey: "/api/surahs?v=2",
-          retries: 2,
-          retryDelay: 300,
-          persist: true,
-          staleWhileRevalidate: true,
-          signal: controller.signal
-        });
-        const parsed = validateSurahList(payload);
-        if (!parsed) {
-          throw new Error("Invalid surah list response.");
-        }
-        setSurahs(parsed.surahs || []);
-      } catch (err) {
-        if (controller.signal.aborted) return;
-        const message = err instanceof Error ? err.message : String(err);
-        setError(message);
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadSurahs();
-    return () => {
-      controller.abort();
-    };
-  }, [reloadKey]);
-
-  const surahByNumber = useMemo(() => {
-    return new Map(surahs.map((surah) => [surah.number, surah]));
-  }, [surahs]);
-
-  return { surahs, loading, error, surahByNumber, refetch };
-}
 
 export function useSurahDetails(
   surahNumber?: number | string | null,

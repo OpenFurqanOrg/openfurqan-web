@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SURAH_BY_SLUG, SURAHS, SURAH_BY_NUMBER } from "../../data/surahs";
 import type { Metadata } from "next";
-import { loadFirstVerseSeoText, loadSurahSeoText } from "../../lib/seoQuranText";
+import { loadSurahSeoText } from "../../lib/seoQuranText";
+import { surahDescription, surahTitle } from "../../lib/seoText";
 import SeoPlayLink from "../../components/common/SeoPlayLink";
 
 export const dynamicParams = false;
@@ -20,18 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const surah = SURAH_BY_SLUG.get(slug);
   if (!surah) return {};
 
-  let firstVerse: { ar: string; en: string } | null = null;
-  try {
-    firstVerse = await loadFirstVerseSeoText(surah.number);
-  } catch {
-    firstVerse = null;
-  }
-  const snippet = firstVerse?.en ? firstVerse.en.slice(0, 120) : "";
-
-  const title = `Surah ${surah.englishName} (${surah.arabicName}) — ${surah.translation}`;
-  const description = snippet
-    ? `"${snippet}${firstVerse!.en.length > 120 ? "..." : ""}" — Surah ${surah.englishName}: all ${surah.ayahCount} ayahs in Arabic with English translation.`
-    : `Read all ${surah.ayahCount} ayahs of Surah ${surah.englishName} (${surah.translation}) in Arabic with English translation.`;
+  const title = surahTitle(surah);
+  const description = surahDescription(surah);
 
   return {
     title,
@@ -48,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: `Surah ${surah.englishName} — ${surah.translation}`,
+      title,
       description
     }
   };

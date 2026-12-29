@@ -187,6 +187,97 @@ html .seo-reading-page .seo-verse-ref a:focus-visible {
   color: #a8b0ba;
 }
 
+.seo-verse-transliteration {
+  margin-bottom: 16px;
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.7;
+  color: #8f97a3;
+}
+
+.seo-verse-translator {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  color: #7a8290;
+}
+
+/* ---- Word by Word ---- */
+.seo-words {
+  margin: -24px 0 32px;
+}
+
+.seo-words summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.seo-words summary::-webkit-details-marker {
+  display: none;
+}
+
+.seo-words summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid #7a8290;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.seo-words[open] summary::after {
+  transform: translateY(1px) rotate(225deg);
+}
+
+.seo-words .seo-context-title {
+  margin: 0;
+}
+
+html .seo-words summary:focus-visible {
+  outline: 2px solid #d8b36a;
+  outline-offset: 2px;
+}
+
+.seo-word-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 28px;
+  margin: 0;
+  padding: 8px 0 0;
+  list-style: none;
+}
+
+.seo-word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 160px;
+  text-align: center;
+}
+
+.seo-word-arabic {
+  font-family: "Scheherazade New", "Traditional Arabic", serif;
+  font-size: 1.5rem;
+  line-height: 2;
+  color: #f2eee6;
+}
+
+.seo-word-transliteration {
+  font-size: 0.8125rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: #7a8290;
+}
+
+.seo-word-meaning {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #a8b0ba;
+}
+
 .seo-context-section {
   margin-top: 8px;
   margin-bottom: 24px;

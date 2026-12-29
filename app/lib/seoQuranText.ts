@@ -67,7 +67,23 @@ export const loadVerseSeoText = async (surahNumber: number, ayahNumber: number) 
   return surah[String(ayahNumber)] || null;
 };
 
-export const loadFirstVerseSeoText = async (surahNumber: number) => {
-  const surah = await loadSurahSeoText(surahNumber);
-  return surah["1"] || null;
+export type SeoWord = {
+  arabic: string;
+  meaning: string;
+  transliteration: string;
+};
+
+type WordRecord = { a: string; t: string; tr: string };
+
+let allWords: Promise<Record<string, Record<string, WordRecord[]>>> | null = null;
+
+/** The words of an ayah with their meanings. Read only while the pages are being built. */
+export const loadVerseSeoWords = async (surahNumber: number, ayahNumber: number): Promise<SeoWord[]> => {
+  allWords ??= readFile(dataPath("quran-words.json"), "utf8").then((raw) => JSON.parse(raw));
+  const words = (await allWords)[String(surahNumber)]?.[String(ayahNumber)] ?? [];
+  return words.map((word) => ({
+    arabic: word.a.trim(),
+    meaning: word.t.trim(),
+    transliteration: word.tr.trim()
+  }));
 };
