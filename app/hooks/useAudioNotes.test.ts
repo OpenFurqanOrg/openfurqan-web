@@ -400,4 +400,83 @@ describe("useAudioNotes", () => {
     expect(result.current.showRecitationStorageNotice).toBe(false);
     expect(localStorage.getItem(STORAGE_KEYS.recitationStorageNoticeDismissed)).toBe("true");
   });
+
+  describe("a recording that is not saved yet", () => {
+    const openPanel = async () => {
+      const panel = renderHook(() => useAudioNotes());
+      await waitFor(() => expect(panel.result.current.isLoaded).toBe(true));
+      return panel;
+    };
+    const record = async ({ result }: Awaited<ReturnType<typeof openPanel>>, samples = 480) => {
+      await act(async () => {
+        await result.current.startRecording();
+      });
+      act(() => latestProcessor?.emit(Array.from({ length: samples }, () => 0.5)));
+    };
+
+    it("is kept when the panel is left while recording, until it is saved", async () => {
+      const first = await openPanel();
+      await record(first);
+      first.unmount();
+
+      const second = await openPanel();
+      expect(second.result.current.isRecording).toBe(false);
+      expect(second.result.current.pendingRecording).toMatchObject({ durationMs: 10, size: 44 + 960 });
+      expect(second.result.current.audioNotes).toEqual([]);
+      expect(second.result.current.totalAudioBytes).toBe(0);
+
+      await act(async () => {
+        await second.result.current.savePendingRecording("Kept");
+      });
+      second.unmount();
+
+      const third = await openPanel();
+      expect(third.result.current.pendingRecording).toBeNull();
+      expect(third.result.current.audioNotes.map((note) => note.title)).toEqual(["Kept"]);
+    });
+
+    it("is kept when the panel is left right after stopping", async () => {
+      const first = await openPanel();
+      await record(first);
+      act(() => first.result.current.stopRecording());
+      first.unmount();
+
+      const second = await openPanel();
+      expect(second.result.current.pendingRecording?.durationMs).toBe(10);
+    });
+
+    it("does not come back once discarded", async () => {
+      const first = await openPanel();
+      await record(first);
+      act(() => first.result.current.stopRecording());
+      await waitFor(() => expect(first.result.current.pendingRecording).not.toBeNull());
+      act(() => first.result.current.discardPendingRecording());
+      first.unmount();
+
+      const second = await openPanel();
+      expect(second.result.current.pendingRecording).toBeNull();
+      expect(second.result.current.audioNotes).toEqual([]);
+    });
+
+    it("gives way to a new recording, but not to a refused microphone", async () => {
+      const panel = await openPanel();
+      await record(panel);
+      act(() => panel.result.current.stopRecording());
+      await waitFor(() => expect(panel.result.current.pendingRecording).not.toBeNull());
+
+      getUserMedia.mockRejectedValueOnce(new DOMException("denied", "NotAllowedError"));
+      await act(async () => {
+        await panel.result.current.startRecording();
+      });
+      expect(panel.result.current.error).toContain("denied");
+      expect(panel.result.current.pendingRecording?.durationMs).toBe(10);
+
+      await record(panel, 960);
+      expect(panel.result.current.pendingRecording).toBeNull();
+      panel.unmount();
+
+      const next = await openPanel();
+      expect(next.result.current.pendingRecording?.durationMs).toBe(20);
+    });
+  });
 });

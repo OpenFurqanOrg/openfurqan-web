@@ -8,6 +8,8 @@ import { useLocalStorage } from "./common";
 const AUDIO_NOTES_DB_NAME = "openfurqan_audio_notes";
 const AUDIO_NOTES_STORE_NAME = "recitation_notes";
 const AUDIO_NOTE_DB_VERSION = 1;
+// The last recording, stored beside the saved ones until it is saved or discarded.
+const UNSAVED_RECORDING_ID = "unsaved-recording";
 const AUDIO_BUFFER_SIZE = 4096;
 const RECORDING_TICK_MS = 250;
 const RECITATION_STORAGE_NOTICE_THRESHOLD_BYTES = 1024 * 1024 * 1024;
@@ -20,12 +22,10 @@ type PersistedAudioNote = AudioNoteMeta & {
   blob: Blob;
 };
 
-type PendingAudioNote = {
-  blob: Blob;
+type RecordedAudio = Pick<PersistedAudioNote, "blob" | "durationMs" | "mimeType" | "size">;
+
+type PendingAudioNote = RecordedAudio & {
   audioUrl: string;
-  durationMs: number;
-  mimeType: string;
-  size: number;
 };
 
 type UseAudioNotesResult = {
@@ -96,28 +96,20 @@ async function listPersistedAudioNotes(): Promise<PersistedAudioNote[]> {
   }
 }
 
-async function putPersistedAudioNote(record: PersistedAudioNote): Promise<void> {
+async function changePersistedAudioNotes(change: (store: IDBObjectStore) => void): Promise<void> {
   const database = await openAudioNotesDb();
 
   try {
     const transaction = database.transaction(AUDIO_NOTES_STORE_NAME, "readwrite");
-    transaction.objectStore(AUDIO_NOTES_STORE_NAME).put(record);
+    change(transaction.objectStore(AUDIO_NOTES_STORE_NAME));
     await transactionToPromise(transaction);
   } finally {
     database.close();
   }
 }
 
-async function deletePersistedAudioNote(id: string): Promise<void> {
-  const database = await openAudioNotesDb();
-
-  try {
-    const transaction = database.transaction(AUDIO_NOTES_STORE_NAME, "readwrite");
-    transaction.objectStore(AUDIO_NOTES_STORE_NAME).delete(id);
-    await transactionToPromise(transaction);
-  } finally {
-    database.close();
-  }
+function deletePersistedAudioNote(id: string): Promise<void> {
+  return changePersistedAudioNotes((store) => store.delete(id));
 }
 
 function getAudioContextConstructor() {
@@ -188,6 +180,34 @@ function deriveAudioNoteTitle(title: string, timestamp: number) {
     hour: "numeric",
     minute: "2-digit"
   })}`;
+}
+
+function createRecordedAudio(pcmChunks: Float32Array[], sampleRate: number): RecordedAudio | null {
+  const samples = concatPcmChunks(pcmChunks);
+  if (!samples.length || sampleRate <= 0) {
+    return null;
+  }
+
+  const blob = encodeWavBlob(samples, sampleRate);
+  return {
+    blob,
+    durationMs: Math.round((samples.length / sampleRate) * 1000),
+    mimeType: blob.type || "audio/wav",
+    size: blob.size
+  };
+}
+
+function keepUnsavedRecording(audio: RecordedAudio): Promise<void> {
+  const now = Date.now();
+  return changePersistedAudioNotes((store) =>
+    store.put({
+      ...audio,
+      id: UNSAVED_RECORDING_ID,
+      title: deriveAudioNoteTitle("", now),
+      createdAt: now,
+      updatedAt: now
+    } satisfies PersistedAudioNote)
+  );
 }
 
 function createAudioNoteId(timestamp: number) {
@@ -305,6 +325,18 @@ export function useAudioNotes(): UseAudioNotesResult {
     isCapturingRef.current = false;
   }, []);
 
+  // Stored at once, so the recording is still there after the panel, Study mode or the page is left.
+  const finishRecording = useCallback(() => {
+    const audio = createRecordedAudio(pcmChunksRef.current, sampleRateRef.current);
+    resetCaptureBuffers();
+    if (audio) {
+      void keepUnsavedRecording(audio).catch(() => {
+        // Not stored: it can still be saved while the panel stays open.
+      });
+    }
+    return audio;
+  }, [resetCaptureBuffers]);
+
   const teardownCapture = useCallback(async () => {
     clearRecordingTimer();
     isCapturingRef.current = false;
@@ -323,7 +355,7 @@ export function useAudioNotes(): UseAudioNotesResult {
     );
   }, []);
 
-  const refreshAudioNotes = useCallback(async () => {
+  const refreshAudioNotes = useCallback(async ({ restoreUnsaved = false } = {}) => {
     if (!isMountedRef.current) {
       return;
     }
@@ -340,7 +372,17 @@ export function useAudioNotes(): UseAudioNotesResult {
       if (!isMountedRef.current) {
         return;
       }
-      replaceAudioNotes(records);
+      replaceAudioNotes(records.filter((record) => record.id !== UNSAVED_RECORDING_ID));
+      const unsaved = records.find((record) => record.id === UNSAVED_RECORDING_ID);
+      if (restoreUnsaved && unsaved) {
+        setPendingRecording({
+          blob: unsaved.blob,
+          durationMs: unsaved.durationMs,
+          mimeType: unsaved.mimeType,
+          size: unsaved.size,
+          audioUrl: URL.createObjectURL(unsaved.blob)
+        });
+      }
       setError(null);
     } catch {
       if (isMountedRef.current) {
@@ -357,6 +399,9 @@ export function useAudioNotes(): UseAudioNotesResult {
     setPendingRecording(null);
     setRecordingDurationMs(0);
     setError(null);
+    void deletePersistedAudioNote(UNSAVED_RECORDING_ID).catch(() => {
+      // Nothing was stored.
+    });
   }, []);
 
   const dismissRecitationStorageNotice = useCallback(() => {
@@ -373,14 +418,17 @@ export function useAudioNotes(): UseAudioNotesResult {
     );
     setIsPersistenceSupported(typeof window !== "undefined" && "indexedDB" in window);
 
-    void refreshAudioNotes();
+    void refreshAudioNotes({ restoreUnsaved: true });
 
     return () => {
       isMountedRef.current = false;
+      if (isCapturingRef.current) {
+        finishRecording();
+      }
       void teardownCapture();
       resetCaptureBuffers();
     };
-  }, [refreshAudioNotes, resetCaptureBuffers, teardownCapture]);
+  }, [finishRecording, refreshAudioNotes, resetCaptureBuffers, teardownCapture]);
 
   useEffect(() => {
     return () => {
@@ -448,7 +496,6 @@ export function useAudioNotes(): UseAudioNotesResult {
 
     setError(null);
     setIsPreparingRecording(true);
-    setPendingRecording(null);
     setRecordingDurationMs(0);
 
     try {
@@ -503,6 +550,7 @@ export function useAudioNotes(): UseAudioNotesResult {
       }
 
       isCapturingRef.current = true;
+      setPendingRecording(null);
       setIsPreparingRecording(false);
       setIsRecording(true);
 
@@ -531,45 +579,33 @@ export function useAudioNotes(): UseAudioNotesResult {
   ]);
 
   const stopRecording = useCallback(() => {
-    if (!isRecording) {
+    if (!isCapturingRef.current) {
       return;
     }
 
-    const pcmChunks = [...pcmChunksRef.current];
-    const sampleRate = sampleRateRef.current;
+    const audio = finishRecording();
 
     void (async () => {
       await teardownCapture();
-      resetCaptureBuffers();
 
       if (!isMountedRef.current) {
         return;
       }
 
-      const mergedSamples = concatPcmChunks(pcmChunks);
-      const durationMs = sampleRate > 0 ? Math.round((mergedSamples.length / sampleRate) * 1000) : 0;
-
       setIsPreparingRecording(false);
       setIsRecording(false);
-      setRecordingDurationMs(durationMs);
+      setRecordingDurationMs(audio?.durationMs ?? 0);
 
-      if (!mergedSamples.length || sampleRate <= 0) {
+      if (!audio) {
         setPendingRecording(null);
         setError("No audio was captured. Please try recording again.");
         return;
       }
 
-      const nextBlob = encodeWavBlob(mergedSamples, sampleRate);
-      setPendingRecording({
-        blob: nextBlob,
-        audioUrl: URL.createObjectURL(nextBlob),
-        durationMs,
-        mimeType: nextBlob.type || "audio/wav",
-        size: nextBlob.size
-      });
+      setPendingRecording({ ...audio, audioUrl: URL.createObjectURL(audio.blob) });
       setError(null);
     })();
-  }, [isRecording, resetCaptureBuffers, teardownCapture]);
+  }, [finishRecording, teardownCapture]);
 
   const savePendingRecording = useCallback(
     async (title: string) => {
@@ -597,7 +633,10 @@ export function useAudioNotes(): UseAudioNotesResult {
       setIsSaving(true);
 
       try {
-        await putPersistedAudioNote(nextRecord);
+        await changePersistedAudioNotes((store) => {
+          store.put(nextRecord);
+          store.delete(UNSAVED_RECORDING_ID);
+        });
         if (!isMountedRef.current) {
           return false;
         }

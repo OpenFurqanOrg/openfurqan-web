@@ -1,6 +1,6 @@
 "use client";
 
-import { createAudioFileName, deriveNoteTitle, formatDuration, formatFileSize, formatRelativeTime, isPlaceholderNoteTitle, type SimpleQuickNote, type SortedNote } from "./studyNoteFormatting";
+import { createAudioFileName, deriveNoteTitle, formatDuration, formatFileSize, formatRelativeTime, isPlaceholderNoteTitle, type QuickNoteDraft, type SimpleQuickNote, type SortedNote } from "./studyNoteFormatting";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAudioNotes, useLocalStorage } from "../../hooks";
@@ -15,6 +15,9 @@ type StudyQuickNotesSectionProps = {
   onOpenNote: (surah: number, ayah: number) => void;
 };
 
+const hasUnsavedText = (note: SimpleQuickNote | null, title: string, body: string) =>
+  note ? note.title !== title || note.body !== body : Boolean(title.trim() || body.trim());
+
 export default function StudyQuickNotesSection({
   sortedNotes,
   surahByNumber,
@@ -27,10 +30,14 @@ export default function StudyQuickNotesSection({
     [],
     { shared: true }
   );
-  const [activeSimpleNoteId, setActiveSimpleNoteId] = useState<string | null>(null);
-  const [isCreatingSimpleNote, setIsCreatingSimpleNote] = useState(false);
-  const [simpleNoteTitleDraft, setSimpleNoteTitleDraft] = useState("");
-  const [simpleNoteBodyDraft, setSimpleNoteBodyDraft] = useState("");
+  // Unsaved text left behind by another panel, leaving Study mode or a reload.
+  const [unsavedDraft, setUnsavedDraft] = useLocalStorage<QuickNoteDraft | null>(
+    STORAGE_KEYS.quickNoteDraft,
+    null
+  );
+  // Undefined until a note is opened, typed in or closed here: until then, the text left behind shows.
+  const [openDraft, setOpenDraft] = useState<QuickNoteDraft | null>();
+  const draft = openDraft === undefined ? unsavedDraft : openDraft;
   const {
     audioNotes,
     pendingRecording,
@@ -53,7 +60,12 @@ export default function StudyQuickNotesSection({
     dismissRecitationStorageNotice
   } = useAudioNotes();
   const [isCreatingAudioNote, setIsCreatingAudioNote] = useState(false);
-  const [audioNoteTitleDraft, setAudioNoteTitleDraft] = useState("");
+  const [audioNoteTitleDraft, setAudioNoteTitleDraft] = useLocalStorage(
+    STORAGE_KEYS.recitationTitleDraft,
+    ""
+  );
+  // An unsaved recording left behind opens the recorder again.
+  const isAudioComposerOpen = isCreatingAudioNote || pendingRecording !== null;
 
   const simpleNotes = useMemo(() => {
     const source = Array.isArray(storedSimpleNotes) ? storedSimpleNotes : [];
@@ -97,42 +109,31 @@ export default function StudyQuickNotesSection({
     }
   }, [storedSimpleNotes, simpleNotes, setStoredSimpleNotes]);
 
-  useEffect(() => {
-    if (orderedSimpleNotes.length === 0) {
-      if (activeSimpleNoteId !== null) {
-        setActiveSimpleNoteId(null);
-      }
-      return;
-    }
-    if (activeSimpleNoteId && !orderedSimpleNotes.some((note) => note.id === activeSimpleNoteId)) {
-      setActiveSimpleNoteId(orderedSimpleNotes[0]?.id || null);
-    }
-  }, [activeSimpleNoteId, orderedSimpleNotes]);
-
   const activeSimpleNote = useMemo(
-    () => orderedSimpleNotes.find((note) => note.id === activeSimpleNoteId) || null,
-    [orderedSimpleNotes, activeSimpleNoteId]
+    () => orderedSimpleNotes.find((note) => note.id === draft?.noteId) || null,
+    [orderedSimpleNotes, draft?.noteId]
+  );
+  const simpleNoteTitleDraft = draft?.title ?? activeSimpleNote?.title ?? "";
+  const simpleNoteBodyDraft = draft?.body ?? activeSimpleNote?.body ?? "";
+  // Text typed into a note that another tab has deleted since is kept as a new note.
+  const isCreatingSimpleNote = Boolean(
+    draft && !activeSimpleNote && (draft.noteId === null || draft.body !== undefined)
   );
 
-  useEffect(() => {
-    if (isCreatingSimpleNote) {
-      return;
-    }
-    if (!activeSimpleNote) {
-      setSimpleNoteTitleDraft("");
-      setSimpleNoteBodyDraft("");
-      return;
-    }
-    setSimpleNoteTitleDraft(activeSimpleNote.title || "");
-    setSimpleNoteBodyDraft(activeSimpleNote.body || "");
-  }, [activeSimpleNote, isCreatingSimpleNote]);
+  const createSimpleNote = useCallback(() => setOpenDraft({ noteId: null }), []);
 
-  const createSimpleNote = useCallback(() => {
-    setIsCreatingSimpleNote(true);
-    setActiveSimpleNoteId(null);
-    setSimpleNoteTitleDraft("");
-    setSimpleNoteBodyDraft("");
-  }, []);
+  const closeSimpleNote = useCallback(() => {
+    setOpenDraft(null);
+    setUnsavedDraft(null);
+  }, [setUnsavedDraft]);
+
+  const typeSimpleNote = (patch: { title?: string; body?: string }) => {
+    const title = patch.title ?? simpleNoteTitleDraft;
+    const body = patch.body ?? simpleNoteBodyDraft;
+    const nextDraft = { noteId: activeSimpleNote?.id ?? null, title, body };
+    setOpenDraft(nextDraft);
+    setUnsavedDraft(hasUnsavedText(activeSimpleNote, title, body) ? nextDraft : null);
+  };
 
   const updateSimpleNote = useCallback(
     (noteId: string, patch: Partial<Pick<SimpleQuickNote, "title" | "body">>) => {
@@ -174,10 +175,10 @@ export default function StudyQuickNotesSection({
       });
     }
 
-    setIsCreatingSimpleNote(false);
-    setActiveSimpleNoteId(null);
+    closeSimpleNote();
   }, [
     activeSimpleNote,
+    closeSimpleNote,
     isCreatingSimpleNote,
     simpleNoteTitleDraft,
     simpleNoteBodyDraft,
@@ -190,35 +191,24 @@ export default function StudyQuickNotesSection({
     setStoredSimpleNotes((prev) =>
       (Array.isArray(prev) ? prev : []).filter((note) => note.id !== activeSimpleNote.id)
     );
-    setActiveSimpleNoteId(null);
-    setSimpleNoteTitleDraft("");
-    setSimpleNoteBodyDraft("");
-  }, [activeSimpleNote, isCreatingSimpleNote, setStoredSimpleNotes]);
+    closeSimpleNote();
+  }, [activeSimpleNote, closeSimpleNote, isCreatingSimpleNote, setStoredSimpleNotes]);
 
-  const cancelEditing = useCallback(() => {
-    setIsCreatingSimpleNote(false);
-    setActiveSimpleNoteId(null);
-    setSimpleNoteTitleDraft("");
-    setSimpleNoteBodyDraft("");
-  }, []);
-
-  const quickNoteHasDraftChanges = isCreatingSimpleNote
-    ? Boolean((simpleNoteTitleDraft || "").trim() || (simpleNoteBodyDraft || "").trim())
-    : Boolean(
-        activeSimpleNote &&
-          (activeSimpleNote.title !== simpleNoteTitleDraft ||
-            activeSimpleNote.body !== simpleNoteBodyDraft)
-      );
+  const quickNoteHasDraftChanges = hasUnsavedText(
+    activeSimpleNote,
+    simpleNoteTitleDraft,
+    simpleNoteBodyDraft
+  );
 
   const isEditing = activeSimpleNote || isCreatingSimpleNote;
   const isSecureRecordingContext = typeof window !== "undefined" ? window.isSecureContext : true;
   const canCreateAudioNotes = isAudioNotesLoaded && isRecordingSupported && isPersistenceSupported && isSecureRecordingContext;
   const audioComposerStatus = isRecording
     ? `Recording ${formatDuration(recordingDurationMs)}`
-    : pendingRecording
-      ? `Ready to save • ${formatDuration(pendingRecording.durationMs)} • ${formatFileSize(pendingRecording.size)}`
-      : isPreparingRecording
-        ? "Waiting for microphone access"
+    : isPreparingRecording
+      ? "Waiting for microphone access"
+      : pendingRecording
+        ? `Ready to save • ${formatDuration(pendingRecording.durationMs)} • ${formatFileSize(pendingRecording.size)}`
         : "Record your recitation and save it on this device";
   const audioCapabilityMessage = !isAudioNotesLoaded
     ? ""
@@ -233,23 +223,24 @@ export default function StudyQuickNotesSection({
   const createAudioNote = useCallback(() => {
     setIsCreatingAudioNote(true);
     setAudioNoteTitleDraft("");
-  }, []);
+  }, [setAudioNoteTitleDraft]);
 
   const cancelAudioNote = useCallback(() => {
     if (isRecording || isPreparingRecording) return;
     discardPendingRecording();
     setAudioNoteTitleDraft("");
     setIsCreatingAudioNote(false);
-  }, [discardPendingRecording, isPreparingRecording, isRecording]);
+  }, [discardPendingRecording, isPreparingRecording, isRecording, setAudioNoteTitleDraft]);
 
   const saveAudioNote = useCallback(async () => {
     const didSave = await savePendingRecording(audioNoteTitleDraft);
     if (!didSave) return;
     setAudioNoteTitleDraft("");
     setIsCreatingAudioNote(false);
-  }, [audioNoteTitleDraft, savePendingRecording]);
+  }, [audioNoteTitleDraft, savePendingRecording, setAudioNoteTitleDraft]);
 
   const handleStartAudioRecording = useCallback(() => {
+    setIsCreatingAudioNote(true);
     void startRecording();
   }, [startRecording]);
 
@@ -298,14 +289,14 @@ export default function StudyQuickNotesSection({
             <input
               className="notes-editor-title"
               value={simpleNoteTitleDraft}
-              onChange={(event) => setSimpleNoteTitleDraft(event.target.value)}
+              onChange={(event) => typeSimpleNote({ title: event.target.value })}
               placeholder="Title (optional)"
-              autoFocus
+              autoFocus={openDraft !== undefined}
             />
             <textarea
               className="notes-editor-body"
               value={simpleNoteBodyDraft}
-              onChange={(event) => setSimpleNoteBodyDraft(event.target.value)}
+              onChange={(event) => typeSimpleNote({ body: event.target.value })}
               placeholder="Write your note..."
               rows={6}
             />
@@ -331,7 +322,7 @@ export default function StudyQuickNotesSection({
                 )}
                 <button
                   className="notes-btn notes-btn--ghost"
-                  onClick={cancelEditing}
+                  onClick={closeSimpleNote}
                   type="button"
                 >
                   Cancel
@@ -358,10 +349,7 @@ export default function StudyQuickNotesSection({
                 <button
                   key={note.id}
                   className="notes-list-item"
-                  onClick={() => {
-                    setIsCreatingSimpleNote(false);
-                    setActiveSimpleNoteId(note.id);
-                  }}
+                  onClick={() => setOpenDraft({ noteId: note.id })}
                   type="button"
                 >
                   <div className="notes-list-item-icon">
@@ -419,7 +407,7 @@ export default function StudyQuickNotesSection({
           </span>
           <div className="notes-section-header-actions">
             {audioNotes.length > 0 && <span className="notes-count-badge">{audioNotes.length}</span>}
-            {!isCreatingAudioNote && (
+            {!isAudioComposerOpen && (
               <button
                 className="notes-section-action notes-new-btn"
                 onClick={createAudioNote}
@@ -459,7 +447,7 @@ export default function StudyQuickNotesSection({
           </div>
         )}
 
-        {isCreatingAudioNote && (
+        {isAudioComposerOpen && (
           <div className="notes-editor notes-editor--audio">
             <input
               className="notes-editor-title"
@@ -546,7 +534,7 @@ export default function StudyQuickNotesSection({
                     void saveAudioNote();
                   }}
                   type="button"
-                  disabled={!pendingRecording || isSavingAudioNote}
+                  disabled={!pendingRecording || isPreparingRecording || isSavingAudioNote}
                 >
                   {isSavingAudioNote ? "Saving..." : "Save"}
                 </button>
@@ -555,7 +543,7 @@ export default function StudyQuickNotesSection({
           </div>
         )}
 
-        {!isCreatingAudioNote && audioNoteError ? <span className="notes-audio-error" role="alert">{audioNoteError}</span> : null}
+        {!isAudioComposerOpen && audioNoteError ? <span className="notes-audio-error" role="alert">{audioNoteError}</span> : null}
 
         {isAudioNotesLoaded && audioNotes.length > 0 && (
           <div className="notes-list notes-list--audio">
@@ -599,7 +587,7 @@ export default function StudyQuickNotesSection({
           </div>
         )}
 
-        {!isCreatingAudioNote && isAudioNotesLoaded && audioNotes.length === 0 && (
+        {!isAudioComposerOpen && isAudioNotesLoaded && audioNotes.length === 0 && (
           <div className="notes-empty notes-empty--compact">
             <div className="notes-empty-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">

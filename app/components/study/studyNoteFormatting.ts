@@ -13,6 +13,13 @@ export type SimpleQuickNote = {
   updatedAt: number;
 };
 
+/** The quick note open for writing: a new one has no id, and there is no text until something is typed. */
+export type QuickNoteDraft = {
+  noteId: string | null;
+  title?: string;
+  body?: string;
+};
+
 export const formatRelativeTime = (timestamp: number) => {
   const elapsedSeconds = Math.floor((Date.now() - timestamp) / 1000);
   if (elapsedSeconds < 60) return "just now";
