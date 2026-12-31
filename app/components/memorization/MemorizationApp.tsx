@@ -435,8 +435,6 @@ export function MemorizationApp({
               <svg className="mem-select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </div>
           </div>
-
-          {/* Mode cards */}
           <div className="mem-mode-grid">
             {CARD_MODES.map((m) => (
               <button
@@ -513,12 +511,10 @@ export function MemorizationApp({
                   ))}
                 </div>
               ) : (
-                <p className="mem-activity-empty-text">No activity yet — complete a session to track your progress</p>
+                <p className="mem-activity-empty-text">No activity yet. Finish a session to see it here.</p>
               )}
             </div>
           </div>
-
-          {/* Start session */}
           <button
             type="button"
             className="mem-btn mem-btn--primary mem-btn--full mem-btn--start"
@@ -609,8 +605,6 @@ export function MemorizationApp({
                 <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--accent-2)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
               </div>
               <h2 className="mem-complete-title">Session complete</h2>
-
-              {/* Stats grid */}
               <div className="mem-complete-stats">
                 <div className="mem-complete-stat">
                   <span className="mem-complete-stat-value">{sessionStats.reviewed}</span>
@@ -641,8 +635,6 @@ export function MemorizationApp({
                   <span className="mem-complete-stat-label">Per card</span>
                 </div>
               </div>
-
-              {/* Rating breakdown bar */}
               {sessionStats.reviewed > 0 && (
                 <div className="mem-complete-breakdown">
                   <div className="mem-complete-breakdown-bar">

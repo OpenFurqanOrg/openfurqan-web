@@ -147,7 +147,6 @@ export default async function AyahPage({ params }: Props) {
         <Link href="/" className="seo-wordmark" aria-label="OpenFurqan home">
           Open<span>Furqan</span>
         </Link>
-        {/* Header */}
         <header className="seo-header">
           <p className="seo-arabic-title" lang="ar" dir="rtl">{surah.arabicName}</p>
           <h1 className="seo-english-title">Surah {surah.englishName} — Ayah {ayahNum}</h1>
@@ -160,8 +159,6 @@ export default async function AyahPage({ params }: Props) {
             <span>{surah.ayahCount} ayahs</span>
           </div>
         </header>
-
-        {/* Verse Content */}
         {verse && (
           <article className="seo-verse">
             <p className="seo-verse-arabic" lang="ar" dir="rtl">{verse.ar}</p>
@@ -206,16 +203,12 @@ export default async function AyahPage({ params }: Props) {
             ))}
           </section>
         )}
-
-        {/* CTA */}
         <div className="seo-cta-section">
           <Link href={`/?surah=${surah.number}&ayah=${ayahNum}`} className="seo-cta">
             Open in Reader &rarr;
           </Link>
           <SeoPlayLink />
         </div>
-
-        {/* Navigation */}
         <nav className="seo-nav">
           {prevAyah ? (
             <Link href={`/surah/${slug}/${prevAyah}`}>
@@ -245,11 +238,9 @@ export default async function AyahPage({ params }: Props) {
             <span className="seo-nav-disabled">&nbsp;</span>
           )}
         </nav>
-
-        {/* Footer */}
         <footer className="seo-footer">
           <p>
-            <Link href="/">OpenFurqan</Link> — Read the Quran with translations, audio & study tools.
+            <Link href="/">OpenFurqan</Link>: read the Quran with translations, audio and study tools.
             {" | "}<Link href="/about">About</Link>{" | "}<Link href="/faq">FAQ</Link>
           </p>
         </footer>

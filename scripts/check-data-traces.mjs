@@ -8,7 +8,6 @@ const required = {
   "fonts/qcf-v2/[file]/route": ["fonts/qcf-v2/p1.woff2", "fonts/qcf-v2/p604.woff2"],
   "api/surah/[id]/route": ["quran-text.json", "translations.sqlite"],
   "api/ayah/translations/route": ["translations.sqlite"],
-  "api/ayah/taqi-usmani/route": ["translations.sqlite"],
   "api/page/[id]/route": ["quran-metadata-ayah.json", "quran-metadata-page.json", "quran-page-layouts/page-001.json", "translations.sqlite"],
   "api/juz/[id]/route": ["quran-metadata-ayah.json", "quran-metadata-page.json", "quran-metadata-juz.json", "translations.sqlite"],
   "api/words/[id]/route": ["quran-words.json", "quran-morphology.mustafa.txt"],

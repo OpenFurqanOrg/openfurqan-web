@@ -10,6 +10,15 @@ const SHELL_CACHE = `quran-shell-${CACHE_VERSION}`;
 const FONT_CACHE = `quran-fonts-${CACHE_VERSION}`;
 const ASSET_CACHE = `quran-assets-${CACHE_VERSION}`;
 const ACTIVE_CACHES = [SHELL_CACHE, FONT_CACHE, ASSET_CACHE];
+// These open without internet, with the surahs the reader has opened before.
+const APP_PAGES = ["/", "/memorization"];
+// Taken only if the page has loaded them already, so a first visit downloads nothing more.
+const TEXT_FONTS = [
+  "/fonts/KFGQPC-Hafs.woff2",
+  "/fonts/KFGQPC-HafsSmart.woff2",
+  "/fonts/ScheherazadeNew.woff2",
+  "/fonts/UthmanNaskh.woff2"
+];
 const AUDIO_HOSTS = new Set(["everyayah.com", "audio.qurancdn.com"]);
 const PRECACHE_URLS = [
   "/offline.html",
@@ -34,12 +43,10 @@ sw.addEventListener("install", /** @param {ExtendableEvent} event */ (event) => 
 
 sw.addEventListener("activate", /** @param {ExtendableEvent} event */ (event) => {
   event.waitUntil((async () => {
-    const cacheNames = await caches.keys();
-    await Promise.all(
-      cacheNames
-        .filter((name) => name.startsWith("quran-") && !ACTIVE_CACHES.includes(name))
-        .map((name) => caches.delete(name))
-    );
+    const old = await oldCaches();
+    // Page fonts follow the data, so they never outlive an update.
+    const outdated = (await savedPages(old)).length ? old.filter((name) => name.startsWith("quran-fonts-")) : old;
+    await Promise.all(outdated.map((name) => caches.delete(name)));
     await sw.clients.claim();
   })());
 });
@@ -48,7 +55,52 @@ sw.addEventListener("message", /** @param {ExtendableMessageEvent} event */ (eve
   if (event.data?.type === "SKIP_WAITING") {
     void sw.skipWaiting();
   }
+  if (event.data?.type === "KEEP_PAGE" && APP_PAGES.includes(event.data.path)) {
+    // Without internet the pages kept before stay as they are.
+    event.waitUntil(keepPage(event.data.path).catch(() => {}));
+  }
 });
+
+async function oldCaches() {
+  return (await caches.keys()).filter((name) => name.startsWith("quran-") && !ACTIVE_CACHES.includes(name));
+}
+
+/** @param {string[]} cacheNames */
+async function savedPages(cacheNames) {
+  const saved = await Promise.all(APP_PAGES.map(async (path) => {
+    const copies = await Promise.all(cacheNames.map((cacheName) => caches.match(path, { cacheName, ignoreVary: true })));
+    return copies.some(Boolean) ? path : "";
+  }));
+  return saved.filter(Boolean);
+}
+
+/**
+ * Keeps the page and what it needs to start, and renews the other pages kept before an update.
+ * The old copies go only once the new ones are complete.
+ * @param {string} path
+ */
+async function keepPage(path) {
+  const [shell, assets, fonts] = await Promise.all([SHELL_CACHE, ASSET_CACHE, FONT_CACHE].map((name) => caches.open(name)));
+  const old = await oldCaches();
+  const paths = new Set([path, ...(await savedPages(old))]);
+
+  await Promise.all([...paths].map(async (page) => {
+    if (await shell.match(page, { ignoreVary: true })) return;
+    const response = await fetch(page);
+    if (!response.ok || response.redirected) throw new Error(`${page} can't be kept.`);
+    const files = new Set((await response.clone().text()).match(/\/_next\/static\/[\w./~-]+\.(?:js|css)/g));
+    await Promise.all([...files].map(async (file) => {
+      if (!(await assets.match(file))) await assets.add(file);
+    }));
+    await shell.put(page, response);
+  }));
+
+  await Promise.all(TEXT_FONTS.map(async (font) => {
+    if (await fonts.match(font)) return;
+    await fonts.add(new Request(font, { cache: "only-if-cached", mode: "same-origin" })).catch(() => {});
+  }));
+  await Promise.all(old.map((name) => caches.delete(name)));
+}
 
 sw.addEventListener("fetch", /** @param {FetchEvent} event */ (event) => {
   const { request } = event;
@@ -95,12 +147,9 @@ async function handleNavigationRequest(request) {
   try {
     return await fetch(request);
   } catch {
-    const offlineResponse = await caches.match("/offline.html");
-    if (offlineResponse) {
-      return offlineResponse;
-    }
-
-    return new Response("Offline", {
+    const { pathname } = new URL(request.url);
+    const page = APP_PAGES.includes(pathname) && await caches.match(pathname, { ignoreVary: true });
+    return page || await caches.match("/offline.html") || new Response("Offline", {
       status: 503,
       statusText: "Offline"
     });
@@ -118,7 +167,12 @@ async function cacheFirst(request, cacheName) {
     return cachedResponse;
   }
 
-  const networkResponse = await fetch(request);
+  // A page kept before an update still finds its own files.
+  const networkResponse = await fetch(request).catch(async (error) => {
+    const olderCopy = await caches.match(request);
+    if (olderCopy) return olderCopy;
+    throw error;
+  });
   if (networkResponse.ok || networkResponse.type === "opaque") {
     await cache.put(request, networkResponse.clone());
   }

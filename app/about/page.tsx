@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "About OpenFurqan — Free Open-Source Quran Reader",
     description:
-      "A free, open-source Quran reading web app with 16 reciters, ayah image sharing, Anki-style memorization, local Quran search, word-by-word analysis, Tajweed, Tafsir, and more.",
+      "A free, open-source Quran reader with 160+ translations, 16 reciters, 12 tafsirs, word-by-word meanings, Tajweed colors, search and memorization.",
     url: "https://openfurqan.com/about",
     siteName: "OpenFurqan",
     type: "website",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "About OpenFurqan — Free Open-Source Quran Reader",
     description:
-      "A free, open-source Quran reading web app with 16 reciters, ayah image sharing, Anki-style memorization, local Quran search, word-by-word analysis, Tajweed, Tafsir, and more."
+      "A free, open-source Quran reader with 160+ translations, 16 reciters, 12 tafsirs, word-by-word meanings, Tajweed colors, search and memorization."
   }
 };
 
@@ -34,7 +34,7 @@ export default function AboutPage() {
     name: "OpenFurqan",
     url: "https://openfurqan.com",
     description:
-      "OpenFurqan is a free, open-source Quran reading web application with translations, audio, local recitation notes, study tools, and more."
+      "OpenFurqan is a free, open-source Quran reader with translations, recitation, tafsir and study tools."
   };
 
   const appJsonLd = {
@@ -50,30 +50,30 @@ export default function AboutPage() {
       priceCurrency: "USD"
     },
     description:
-      "A free, open-source Quran reader with a searchable translation catalog, 16 audio reciters, local recitation notes, Surah/Juz/Page views, ayah image sharing, spaced repetition, word-by-word analysis, Tajweed color-coding, and tafsir.",
+      "A free, open-source Quran reader with 160+ translations, 16 reciters, 12 tafsirs, word-by-word meanings, Tajweed colors, search and memorization.",
     featureList: [
       TRANSLATION_FEATURE,
       "16 audio reciters with adjustable playback speed",
       "Word-synced audio highlighting for supported reciters",
-      "Recitation notes with local WAV recording, replay, download, and delete",
-      "Surah, Juz, and Page reading views",
-      "Compare translations from each ayah card",
-      "Share ayahs as generated images with background palettes and text-size controls",
-      "Anki-style spaced repetition memorization (SRS) with flashcards",
-      "Word-by-word meaning memorization cards",
-      "Word-by-word Arabic analysis with root and morphology",
+      "Recitation notes: record, replay, download and delete your own recitation",
+      "Surah, Juz, and Page views",
+      "Compare translations of an ayah",
+      "Share an ayah as an image",
+      "Spaced repetition flashcards for memorization, in the style of Anki",
+      "Flashcards for word meanings",
+      "Root and grammar of each Arabic word",
       "16 color-coded Tajweed pronunciation rules",
-      "Study Mode with bookmarks, notes, reading plans, search, and embedded memorization",
-      "Hifz memorization mode with repetition loops",
+      "Study Mode with bookmarks, notes, reading plans, search, and memorization",
+      "Hifz mode with repetition loops",
       "12 Tafsir editions",
-      "Local Quran search by Arabic, translation, transliteration, word meaning, root, lemma, and surah name",
+      "Quran search by Arabic, translation, transliteration, word meaning, root, lemma, and surah name",
       "Arabic root lexicon with Lane's Lexicon definitions",
-      "Reading statistics and streak tracking",
-      "Reading progress persistence per surah, juz, and page",
-      "7 visual themes with smooth transitions",
-      "Full keyboard shortcuts",
-      "Offline support as Progressive Web App",
-      "Customizable Arabic fonts and text sizes"
+      "Reading statistics and streaks",
+      "Your place is saved in each surah, juz, and page",
+      "7 themes",
+      "Keyboard shortcuts",
+      "Surahs you have opened can be read without internet",
+      "4 Arabic fonts and adjustable text sizes"
     ],
     inLanguage: ["ar", "en", "bn", "ur"]
   };
@@ -93,77 +93,66 @@ export default function AboutPage() {
         <header className="seo-header">
           <h1 className="seo-english-title">About OpenFurqan</h1>
           <p className="seo-translation">
-            Read, study, memorize, and listen — one free Quran app
+            Read, study, memorize and listen in one free Quran app
           </p>
         </header>
-
-        {/* What is OpenFurqan */}
         <section className="info-section">
           <h2 className="info-section-title">What is OpenFurqan</h2>
           <p className="info-text">
-            OpenFurqan is a free, open-source web application for reading and deeply studying the
-            Quran. It pairs a clean, distraction-free reader with a full-featured Study Mode — giving
-            you 160+ translations, 16 audio reciters, local recitation notes, Surah/Juz/Page views,
-            ayah image sharing, Anki-style spaced repetition memorization, word-by-word Arabic
-            analysis, word-synced recitation highlights, local Quran search, Tajweed color-coding,
-            12 Tafsir editions, and daily reading statistics. No account, no ads, no payment — just
-            open and read.
+            OpenFurqan is a free, open-source website for reading and studying the Quran. It has 160+
+            translations, 16 reciters, 12 Tafsir editions, word-by-word meanings, Tajweed colors,
+            search, and flashcards for memorizing. There is no account, no ads and nothing to pay.
+            Open it and read.
           </p>
         </section>
 
-        {/* Why OpenFurqan Exists */}
         <section className="info-section">
           <h2 className="info-section-title">Why OpenFurqan Exists</h2>
           <p className="info-text">
-            Most Quran websites do one thing: display Arabic text with a translation. If you want to
-            study a word&#39;s root, you open another tab. If you want to memorize, you download a
-            separate app. If you want Tafsir, that&#39;s yet another website.
+            On most Quran websites you read the text and a translation. To look up a word&#39;s root
+            you open another tab. To memorize you install another app. For Tafsir you go to another
+            website.
           </p>
           <p className="info-text">
-            OpenFurqan was built to end that tab-switching. Reading, studying, memorizing, and
-            listening live in a single fast interface. Tap a word and see its root in Lane&#39;s
-            Lexicon. Compare translations from the ayah card. Flip to Tafsir without losing your
-            place. Review flashcards with spaced repetition. Share an ayah as a clean image. Track
-            your streak across days and weeks. All in one place, all free, all without signing up.
+            OpenFurqan puts these in one place. Tap a word to see its root in Lane&#39;s Lexicon.
+            Compare translations of an ayah. Open its Tafsir without losing your place. Review what
+            you have memorized. Share an ayah as an image.
           </p>
           <p className="info-text">
-            The project is independently developed and will always remain free and open source.
+            It is independently developed, and it will always be free and open source.
           </p>
         </section>
 
-        {/* What Makes OpenFurqan Different */}
         <section className="info-section">
           <h2 className="info-section-title">What Makes OpenFurqan Different</h2>
           <ul className="info-audience-list">
-            <li><strong>No login required.</strong> Your notes, progress, and recitation recordings stay on your device and are not uploaded to our servers.</li>
-            <li><strong>No ads, ever.</strong> No banners, no pop-ups, no sponsored content.</li>
-            <li><strong>Reader + study in one place.</strong> Switch between a simple reader and a deep study workspace without leaving the app.</li>
-            <li><strong>Compare without leaving the ayah.</strong> Use the compare icon to review translations and continue into Tafsir from the same reading flow.</li>
-            <li><strong>Share ayahs beautifully.</strong> Generate ayah images with background palettes, Arabic and English text-size controls, save, and native share.</li>
-            <li><strong>Recitation notes built in.</strong> Record your own recitation, replay it, download it, or delete it from the Notes rail.</li>
-            <li><strong>Memorize with spaced repetition.</strong> Anki-style flashcards that schedule reviews based on your recall — not just audio loops.</li>
-            <li><strong>Word-level Arabic study.</strong> Click any word to see its meaning, root, morphology, Lane&#39;s Lexicon definition, word audio, and every occurrence in the Quran.</li>
-            <li><strong>Powerful Quran search.</strong> Search Arabic text, translation, transliteration, word meanings, roots, lemmas, and surah names.</li>
-            <li><strong>Three reading views.</strong> Read by Surah, by Juz (all 30), or by Mushaf page (all 604 pages).</li>
-            <li><strong>Fast and installable.</strong> Works offline as a Progressive Web App. Install it on your phone like a native app.</li>
+            <li><strong>No account.</strong> Your notes, progress and recordings stay on your device and are not uploaded to our servers.</li>
+            <li><strong>No ads.</strong> No banners from advertisers, no pop-ups, no sponsored content.</li>
+            <li><strong>Reading and study together.</strong> Move between the reader and Study Mode without leaving the page.</li>
+            <li><strong>Compare from the ayah.</strong> Open the translations of an ayah side by side, then its Tafsir.</li>
+            <li><strong>Share an ayah.</strong> Send it as text or as an image, with your choice of background and text size.</li>
+            <li><strong>Record your recitation.</strong> Replay it, download it or delete it from the Notes tab.</li>
+            <li><strong>Memorize with flashcards.</strong> You say how well you remembered an ayah, and that decides when it comes back.</li>
+            <li><strong>Study each word.</strong> See its meaning, root, grammar and Lane&#39;s Lexicon entry, hear it, and find where else it appears in the Quran.</li>
+            <li><strong>Search the Quran.</strong> Search Arabic text, translations, transliteration, word meanings, roots, lemmas and surah names.</li>
+            <li><strong>Three ways to read.</strong> By Surah, by Juz (all 30) or by Mushaf page (all 604).</li>
+            <li><strong>Read without internet.</strong> The surahs you have opened stay readable offline. You can also add the site to your home screen.</li>
           </ul>
         </section>
 
-        {/* Who Should Use OpenFurqan */}
         <section className="info-section">
           <h2 className="info-section-title">Who Should Use OpenFurqan</h2>
           <ul className="info-audience-list">
-            <li>Muslims who want a clean, distraction-free Quran reading experience online</li>
-            <li>Students learning Quranic Arabic through word-by-word analysis and root dictionaries</li>
-            <li>Anyone memorizing the Quran (Hifz) — with spaced repetition flashcards or audio repetition loops</li>
-            <li>Readers who prefer Juz or Page-based reading alongside traditional Surah view</li>
-            <li>Researchers comparing Quran translations across multiple languages</li>
-            <li>Creators who want to share Quran ayahs as polished images with canonical ayah links</li>
-            <li>Teachers looking for a free tool to share with students — no accounts to manage</li>
+            <li>Anyone who wants to read the Quran online in a calm, simple page</li>
+            <li>Students learning Quranic Arabic through words and their roots</li>
+            <li>Anyone memorizing the Quran (Hifz), with flashcards or by repeating the audio</li>
+            <li>Readers who follow the Juz or the Mushaf page</li>
+            <li>Anyone comparing translations, in one language or several</li>
+            <li>Anyone who wants to share an ayah as an image, with a link to it</li>
+            <li>Teachers who need a free tool for their students, with no accounts to manage</li>
           </ul>
         </section>
 
-        {/* Features */}
         <section className="info-section">
           <h2 className="info-section-title">Features</h2>
           <div className="info-feature-grid">
@@ -172,16 +161,15 @@ export default function AboutPage() {
               <p className="info-feature-desc">
                 English: Sahih International, Arberry, Pickthall, Yusuf Ali, Taqi Usmani, Haleem,
                 Al-Hilali &amp; Khan, Maarif-ul-Quran, Ahmed Raza. Bangla: Muhiuddin Khan,
-                Zohurul Hoque. Urdu: Kanz al-Iman, Bayan-ul-Quran. Plus Hindi, Turkish, French,
-                German, Spanish, and more, over 90 languages in all. Show multiple translations side by side or open the
-                compare panel from any ayah card.
+                Zohurul Hoque. Urdu: Kanz al-Iman, Bayan-ul-Quran. Also Hindi, Turkish, French,
+                German, Spanish and more: over 90 languages in all. Show several at once.
               </p>
             </div>
             <div className="info-feature-item">
               <h3 className="info-feature-title">Translation Compare</h3>
               <p className="info-feature-desc">
-                Use the compare icon on a reader ayah card to review available translations for that
-                verse, then continue into Tafsir when you want deeper commentary.
+                Tap the compare icon on an ayah to see its translations together, then open its
+                Tafsir from the same place.
               </p>
             </div>
             <div className="info-feature-item">
@@ -189,167 +177,152 @@ export default function AboutPage() {
               <p className="info-feature-desc">
                 Alafasy, As-Sudais, Ash-Shuraym, Ash-Shaatree, Al-Muaiqly, Hani Rifai, Abdul Basit
                 (Murattal &amp; Mujawwad), Al-Husary (Standard &amp; Muallim), Al-Minshawi,
-                Al-Ghamdi, al-Ajmy, Ali Jabir, Al Tunaiji, and Ad-Dussary. Adjustable playback speed
-                and continuous surah playback. Supported reciters include word-synced Arabic
-                highlighting during playback.
+                Al-Ghamdi, al-Ajmy, Ali Jabir, Al Tunaiji, and Ad-Dussary. Play a whole surah and
+                change the speed. With Alafasy and Al-Husary, each word lights up as it is recited.
               </p>
             </div>
             <div className="info-feature-item">
               <h3 className="info-feature-title">Recitation Notes</h3>
               <p className="info-feature-desc">
-                Record your own recitation in the Notes rail, preview it with a custom player, and
-                save it for replay, download, or deletion later. Your recordings stay on your device
-                and are not uploaded to our servers. Microphone permission is requested only when you
-                choose to record.
+                Record your own recitation in the Notes tab, listen to it, and keep it, download it
+                or delete it. Recordings stay on your device and are not uploaded to our servers.
+                Your browser asks for the microphone only when you start recording.
               </p>
             </div>
             <div className="info-feature-item">
               <h3 className="info-feature-title">Surah, Juz &amp; Page Views</h3>
               <p className="info-feature-desc">
-                Read by Surah (chapter), Juz (para — all 30), or Mushaf Page (all 604). Switch
-                between views instantly. Juz and Page support swipe navigation on mobile.
+                Read by Surah, by Juz (all 30) or by Mushaf page (all 604). On a phone, swipe to
+                move between juz and pages.
               </p>
             </div>
             <div className="info-feature-item">
               <h3 className="info-feature-title">Anki-Style Memorization</h3>
               <p className="info-feature-desc">
-                Spaced repetition flashcards for long-term Quran memorization. See an ayah, rate your
-                recall (Again / Hard / Good / Easy), and the algorithm schedules the next review.
-                Audio autoplay, session stats, streak tracking, word-by-word meaning cards, embedded
-                Study Mode access, and session sharing included.
+                Flashcards for ayahs and for word meanings. Rate how well you remembered (Again,
+                Hard, Good or Easy), and the card comes back when it is due. Cards can play the
+                recitation, and each session ends with your results.
               </p>
             </div>
             <div className="info-feature-item">
               <h3 className="info-feature-title">Hifz Repetition Mode</h3>
               <p className="info-feature-desc">
-                Select an ayah range, set repetition loops, and practice with audio. Mark ayahs as
-                memorized and track progress across surahs. Complements the SRS flashcards for
-                audio-based drilling.
+                Choose a range of ayahs and how many times to repeat it, and recite along with the
+                audio. Mark the ayahs you have memorized to follow your progress in each surah.
               </p>
             </div>
             <div className="info-feature-item">
               <h3 className="info-feature-title">Word-by-Word &amp; Lexicon</h3>
               <p className="info-feature-desc">
-                Morphological breakdown of every word: root, lemma, part-of-speech, and individual
-                word audio. Tap any word to open Word Details, then continue into Root Details and
-                Lane&#39;s Lexicon with definitions, Buckwalter transliteration, forms, statistics, and
-                Quran occurrences of that root.
+                Tap a word for its meaning, root, lemma, part of speech and audio. From there, open
+                the root to see its entry in Lane&#39;s Lexicon, its forms, and where it appears in the
+                Quran.
               </p>
             </div>
             <div className="info-feature-item">
               <h3 className="info-feature-title">16 Tajweed Rules</h3>
               <p className="info-feature-desc">
-                Color-coded pronunciation rules including ikhfaa, idgham, ghunnah, qalqalah, four
-                types of madd, hamzat al-wasl, laam shamsiyah/qamariyah, iqlab, and silent letters.
-                A legend shows what each color means.
+                Colors for the rules of recitation, including ikhfaa, idgham, ghunnah, qalqalah, four
+                types of madd, hamzat al-wasl, laam shamsiyah/qamariyah, iqlab and silent letters.
+                A key shows what each color means.
               </p>
             </div>
             <div className="info-feature-item">
               <h3 className="info-feature-title">12 Tafsir Editions</h3>
               <p className="info-feature-desc">
                 Maarif-ul-Quran, Maududi, Al-Jalalayn, Ibn Abbas, Kashf Al-Asrar, Asbab Al-Nuzul and
-                more in English, with editions in Bangla, Urdu and Hindi. Load Tafsir for any ayah on demand without leaving your reading
-                or use the compare flow to move from translation comparison into commentary.
+                more in English, with editions in Bangla, Urdu and Hindi. Open it from any ayah.
               </p>
             </div>
             <div className="info-feature-item">
               <h3 className="info-feature-title">Study Mode</h3>
               <p className="info-feature-desc">
-                Bookmarks, personal notes per ayah, customizable reading plans with daily goals,
-                reading statistics with streaks, embedded memorization, local Quran search, and
-                long-term reading history — all in one workspace.
+                Bookmarks, notes on each ayah, reading plans with a daily goal, reading statistics,
+                search and memorization, next to the text.
               </p>
             </div>
             <div className="info-feature-item">
-              <h3 className="info-feature-title">Local Quran Search</h3>
+              <h3 className="info-feature-title">Quran Search</h3>
               <p className="info-feature-desc">
-                Search Arabic text, translation, transliteration, word meanings, roots, lemmas, and
-                surah names. Root-match results can open Root Details directly for deeper study.
+                Search Arabic text, translations, transliteration, word meanings, roots, lemmas and
+                surah names. When a root matches, you can open its details from the results.
               </p>
             </div>
             <div className="info-feature-item">
               <h3 className="info-feature-title">Share Ayahs as Images</h3>
               <p className="info-feature-desc">
-                Generate a clean ayah image with Arabic, translation, surah reference, background
-                palettes, and Arabic/English text-size controls. Save the image or share it from
-                your device. Text sharing uses canonical ayah links like /surah/yusuf/53.
+                Make an image of an ayah with its translation and reference. Choose the background
+                and the text sizes, then save it or share it. Shared text carries a link to the ayah,
+                like /surah/yusuf/53.
               </p>
             </div>
             <div className="info-feature-item">
               <h3 className="info-feature-title">Reading Progress</h3>
               <p className="info-feature-desc">
-                Your position is saved per surah, juz, and page — you always resume where you left
-                off. Track daily verses, time spent, current streak, and longest streak automatically.
+                Your place is saved in each surah, juz and page. You can also see how many ayahs you
+                read each day, the time you spent, and your current and longest streaks.
               </p>
             </div>
             <div className="info-feature-item">
               <h3 className="info-feature-title">Prayer Times</h3>
               <p className="info-feature-desc">
-                Accurate prayer times for 31+ countries with 11+ calculation methods. Hanafi and Shafi
-                madhab support. See the next prayer at a glance.
+                Prayer times for 31+ countries with 11+ calculation methods, for the Hanafi and Shafi
+                madhabs.
               </p>
             </div>
             <div className="info-feature-item">
               <h3 className="info-feature-title">Customization</h3>
               <p className="info-feature-desc">
-                7 themes (Dark, Indigo, Parchment, Black &amp; White, Dark B&amp;W, Mist, and Sky), 4 Arabic fonts including
-                Scheherazade New as the default, Uthmani or Naskh script, adjustable text sizes,
-                full keyboard shortcuts, and offline PWA support.
+                7 themes (Dark, Indigo, Parchment, Black &amp; White, Dark B&amp;W, Mist and Sky), 4
+                Arabic fonts with Scheherazade New as the default, Uthmani or Naskh script, text
+                sizes, and keyboard shortcuts.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Data Sources */}
         <section className="info-section">
           <h2 className="info-section-title">Data Sources</h2>
           <p className="info-text">
-            All Quranic text, translations, audio recitations, and linguistic data used in OpenFurqan
-            are sourced from well-established, widely trusted Islamic and academic datasets. Every
-            piece of data has been carefully cross-checked, analyzed, and verified for accuracy before
-            being included in the application.
+            The Quran text, translations, recitations and word data come from established Islamic and
+            academic sources, and are checked before they are added. If you find a mistake, please
+            report it.
           </p>
         </section>
 
-        {/* Privacy */}
         <section className="info-section">
           <h2 className="info-section-title">Privacy</h2>
           <p className="info-text">
-            OpenFurqan does not collect personal data. There are no accounts, no tracking pixels, and
-            no analytics cookies. Your bookmarks, notes, recitation recordings, reading progress, and
-            memorization data stay on your device and are not uploaded to our servers. Microphone
-            permission is requested only when you choose to record a recitation note. If you clear
-            your browser data, your saved data may be removed — because it was never stored anywhere
-            else.
+            There are no accounts, no tracking pixels and no analytics cookies. The website only counts
+            visits and measures page speed, anonymously. Your bookmarks, notes, recordings and progress
+            stay on your device. Clearing your browser data removes them, so save a copy in Settings if
+            you want to keep them. <Link href="/privacy">Read the privacy policy</Link>.
           </p>
         </section>
 
-        {/* Open Source */}
         <section className="info-section">
           <h2 className="info-section-title">Open Source</h2>
           <p className="info-text">
-            OpenFurqan is open source and independently developed. The project is completely free and
-            will remain so. Contributions, feedback, and issue reports are welcome from the community.
+            OpenFurqan is open source and independently developed. Contributions, feedback and reports
+            of problems are welcome.
           </p>
         </section>
 
-        {/* CTA */}
         <div className="seo-cta-section">
           <Link href="/" className="seo-cta">
             Start Reading the Quran &rarr;
           </Link>
         </div>
-
-        {/* Footer Nav */}
         <nav className="info-nav">
           <Link href="/">Home</Link>
           <Link href="/faq">FAQ</Link>
           <Link href="/memorization">Memorization</Link>
+          <Link href="/privacy">Privacy</Link>
         </nav>
 
         <footer className="seo-footer">
           <p>
-            <Link href="/">OpenFurqan</Link> — Read the Quran with translations, audio &amp; study
+            <Link href="/">OpenFurqan</Link>: read the Quran with translations, audio and study
             tools.
           </p>
         </footer>

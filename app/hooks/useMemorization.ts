@@ -23,10 +23,6 @@ type UseMemorizationOptions = {
   setPendingScroll?: Dispatch<SetStateAction<number | null>>;
 };
 
-/**
- * Hook for managing memorization state and controls
- * Extracted from page.js to improve code organization
- */
 export function useMemorization({
   selectedSurah,
   setMemorizeConfig,

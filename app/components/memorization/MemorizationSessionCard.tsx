@@ -242,8 +242,6 @@ export default function MemorizationSessionCard({
     <div className="mem-flashcard">
       <audio ref={audioRef} src={card.audioUrl} preload="none" />
       <audio ref={wordAudioRef} hidden />
-
-      {/* Header row */}
       <div className="mem-card-header">
         <div className="mem-card-header-left">
           <span className={`mem-status-dot ${status}`} />
@@ -268,8 +266,6 @@ export default function MemorizationSessionCard({
           )}
         </div>
       </div>
-
-      {/* Card surface */}
       <div
         className={`mem-card-body${!showAnswer ? " mem-card-body--front" : ""}`}
         onClick={!showAnswer ? onReveal : undefined}
@@ -359,8 +355,6 @@ export default function MemorizationSessionCard({
           </div>
         )}
       </div>
-
-      {/* Actions */}
       {!showAnswer ? (
         <div className="mem-card-actions">
           <button

@@ -25,7 +25,7 @@ export default function HomeProviders({ children }: HomeProvidersProps) {
     ? getAudioUrl(audio.selectedReciter.baseUrl, audio.nowPlaying.surah, audio.nowPlaying.ayah)
     : null;
 
-  // Preload next verse while current plays for seamless background playback
+  // Fetch the next ayah while this one plays, so there is no gap between them.
   const nextAudioSrc = audio.nowPlaying && audio.isAutoPlaying && audio.readerRepeat?.mode == null
     ? getAudioUrl(audio.selectedReciter.baseUrl, audio.nowPlaying.surah, audio.nowPlaying.ayah + 1)
     : null;

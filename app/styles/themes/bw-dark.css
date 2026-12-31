@@ -115,15 +115,6 @@
 }
 
 /* Logo */
-:root[data-theme="bw-dark"] .logo-mark {
-  background: #111;
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.4);
-}
-
-:root[data-theme="bw-dark"] .logo:hover .logo-mark {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.5);
-}
 
 :root[data-theme="bw-dark"] .logo-highlight {
   color: #ccc;
@@ -134,8 +125,10 @@
   color: var(--text);
 }
 
-:root[data-theme="bw-dark"] .header-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.06);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .header-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
 }
 
 /* Topbar */
@@ -154,8 +147,10 @@
   border-radius: 0;
 }
 
-:root[data-theme="bw-dark"] .surah-item:hover {
-  background: rgba(255, 255, 255, 0.04);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .surah-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
 }
 
 :root[data-theme="bw-dark"] .surah-item.active {
@@ -176,7 +171,8 @@
   background: rgba(255, 255, 255, 0.06);
   color: var(--text);
   border: none;
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
 }
 
 :root[data-theme="bw-dark"] .surah-search-wrapper .search:focus {
@@ -195,8 +191,10 @@
   border-color: rgba(255, 255, 255, 0.06);
 }
 
-:root[data-theme="bw-dark"] .ayah-card:hover {
-  background: var(--reader-card-bg-hover);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .ayah-card:hover {
+    background: var(--reader-card-bg-hover);
+  }
 }
 
 :root[data-theme="bw-dark"] .ayah-card.active {
@@ -217,10 +215,12 @@
   transform: none;
 }
 
-:root[data-theme="bw-dark"] .action-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: none;
-  transform: none;
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .action-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+    transform: none;
+  }
 }
 
 :root[data-theme="bw-dark"] .action-btn:active {
@@ -234,16 +234,20 @@
   color: #eee;
 }
 
-:root[data-theme="bw-dark"] .action-btn--primary:hover {
-  background: rgba(255, 255, 255, 0.15);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .action-btn--primary:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
 }
 
 :root[data-theme="bw-dark"] .action-btn--danger {
   color: #ff6b6b;
 }
 
-:root[data-theme="bw-dark"] .action-btn--danger:hover {
-  background: rgba(255, 107, 107, 0.1);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .action-btn--danger:hover {
+    background: rgba(255, 107, 107, 0.1);
+  }
 }
 
 /* Quick controls stop/play buttons */
@@ -254,8 +258,10 @@
   transform: none;
 }
 
-:root[data-theme="bw-dark"] .quick-controls-row .action-btn.stop-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .quick-controls-row .action-btn.stop-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
 }
 
 :root[data-theme="bw-dark"] .quick-controls-row .action-btn.play-btn {
@@ -265,8 +271,10 @@
   transform: none;
 }
 
-:root[data-theme="bw-dark"] .quick-controls-row .action-btn.play-btn:hover {
-  background: rgba(255, 255, 255, 0.14);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .quick-controls-row .action-btn.play-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
 }
 
 /* Compare / note modals */
@@ -275,31 +283,6 @@
   background: #0a0a0a;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: var(--shadow-elevated);
-}
-
-:root[data-theme="bw-dark"] .compare-block {
-  background: rgba(0, 0, 0, 0.6);
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-/* Settings modal container */
-:root[data-theme="bw-dark"] .settings-modal-container {
-  background: #0a0a0a;
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-:root[data-theme="bw-dark"] .settings-tab-btn {
-  color: var(--muted);
-}
-
-:root[data-theme="bw-dark"] .settings-tab-btn.active {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.06);
-}
-
-:root[data-theme="bw-dark"] .settings-group {
-  background: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.06);
 }
 
 /* Scrollbar — scoped to panels only */
@@ -321,10 +304,12 @@
   background-color: rgba(255, 255, 255, 0.15);
 }
 
-:root[data-theme="bw-dark"] .surah-list::-webkit-scrollbar-thumb:hover,
-:root[data-theme="bw-dark"] .study-panel::-webkit-scrollbar-thumb:hover,
-:root[data-theme="bw-dark"] .page-grid::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.25);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .surah-list::-webkit-scrollbar-thumb:hover,
+  :root[data-theme="bw-dark"] .study-panel::-webkit-scrollbar-thumb:hover,
+  :root[data-theme="bw-dark"] .page-grid::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.25);
+  }
 }
 
 /* Quick panel */
@@ -357,8 +342,10 @@
   border-color: rgba(255, 255, 255, 0.06);
 }
 
-:root[data-theme="bw-dark"] .study-card:hover {
-  border-color: rgba(255, 255, 255, 0.12);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .study-card:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+  }
 }
 
 /* Audio bar */
@@ -371,22 +358,21 @@
 
 /* Chips & tags */
 :root[data-theme="bw-dark"] .translation-chip,
-:root[data-theme="bw-dark"] .reciter-card,
-:root[data-theme="bw-dark"] .study-reciter-chip {
+:root[data-theme="bw-dark"] .reciter-card {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.08);
   color: var(--text);
 }
 
-:root[data-theme="bw-dark"] .translation-chip:hover,
-:root[data-theme="bw-dark"] .reciter-card:hover,
-:root[data-theme="bw-dark"] .study-reciter-chip:hover {
-  background: rgba(255, 255, 255, 0.08);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .translation-chip:hover,
+  :root[data-theme="bw-dark"] .reciter-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
 }
 
 :root[data-theme="bw-dark"] .translation-chip.selected,
-:root[data-theme="bw-dark"] .reciter-card.selected,
-:root[data-theme="bw-dark"] .study-reciter-chip.active {
+:root[data-theme="bw-dark"] .reciter-card.selected {
   background: rgba(255, 255, 255, 0.12) !important;
   border-color: rgba(255, 255, 255, 0.2);
 }
@@ -414,46 +400,15 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-:root[data-theme="bw-dark"] .back-to-top:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-/* Bookmark active */
-:root[data-theme="bw-dark"] .bookmark-active {
-  color: #eee;
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .back-to-top:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
 }
 
 /* Bismillah */
 :root[data-theme="bw-dark"] .bismillah-banner {
   color: #ccc;
-}
-
-/* Prayer panel */
-:root[data-theme="bw-dark"] .prayer-panel-container {
-  background: #0a0a0a;
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-:root[data-theme="bw-dark"] .prayer-time-row {
-  border-color: rgba(255, 255, 255, 0.05);
-}
-
-:root[data-theme="bw-dark"] .prayer-time-row.active {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-/* Toggle switch */
-:root[data-theme="bw-dark"] .toggle-track {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-:root[data-theme="bw-dark"] .toggle-track.active {
-  background: #ccc;
-}
-
-:root[data-theme="bw-dark"] .toggle-thumb {
-  background: #000;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 /* Inputs / textarea */
@@ -477,9 +432,11 @@
   color: var(--muted);
 }
 
-:root[data-theme="bw-dark"] .close-btn:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.06);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .close-btn:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+  }
 }
 
 /* Eyebrow label */
@@ -521,9 +478,11 @@
   color: #888;
 }
 
-:root[data-theme="bw-dark"] .prayer-floating-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #eee;
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .prayer-floating-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #eee;
+  }
 }
 
 /* Hero card */
@@ -614,10 +573,6 @@
   color: #ccc;
 }
 
-:root[data-theme="bw-dark"] .prayer-settings-select {
-  color: #888;
-}
-
 :root[data-theme="bw-dark"] .prayer-settings-input {
   color: #888;
 }
@@ -636,8 +591,10 @@
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-:root[data-theme="bw-dark"] .prayer-custom-trigger:hover {
-  background: rgba(255, 255, 255, 0.06);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .prayer-custom-trigger:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
 }
 
 :root[data-theme="bw-dark"] .prayer-custom-dropdown {
@@ -661,9 +618,14 @@
   color: #ccc;
 }
 
-:root[data-theme="bw-dark"] .prayer-custom-option:hover,
 :root[data-theme="bw-dark"] .prayer-custom-option.highlighted {
   background: rgba(255, 255, 255, 0.04);
+}
+
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .prayer-custom-option:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
 }
 
 :root[data-theme="bw-dark"] .prayer-custom-option.selected {
@@ -697,9 +659,11 @@
   color: #888;
 }
 
-:root[data-theme="bw-dark"] .prayer-city-clear-btn:hover {
-  color: #eee;
-  background: rgba(255, 255, 255, 0.06);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .prayer-city-clear-btn:hover {
+    color: #eee;
+    background: rgba(255, 255, 255, 0.06);
+  }
 }
 
 :root[data-theme="bw-dark"] .prayer-city-selected-pill {
@@ -729,9 +693,14 @@
   color: #ccc;
 }
 
-:root[data-theme="bw-dark"] .prayer-city-option:hover,
 :root[data-theme="bw-dark"] .prayer-city-option.active {
   background: rgba(255, 255, 255, 0.04);
+}
+
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .prayer-city-option:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
 }
 
 :root[data-theme="bw-dark"] .prayer-city-option-main {
@@ -767,9 +736,11 @@
   color: #888;
 }
 
-:root[data-theme="bw-dark"] .study-rail-btn:hover {
-  background: var(--study-rail-button-bg-hover);
-  color: #eee;
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .study-rail-btn:hover {
+    background: var(--study-rail-button-bg-hover);
+    color: #eee;
+  }
 }
 
 :root[data-theme="bw-dark"] .study-rail-btn.active {
@@ -808,9 +779,11 @@
   color: #888;
 }
 
-:root[data-theme="bw-dark"] .settings-close-btn:hover {
-  color: #eee;
-  background: rgba(255, 255, 255, 0.05);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .settings-close-btn:hover {
+    color: #eee;
+    background: rgba(255, 255, 255, 0.05);
+  }
 }
 
 :root[data-theme="bw-dark"] .settings-tabs {
@@ -821,8 +794,10 @@
   color: #888;
 }
 
-:root[data-theme="bw-dark"] .settings-tab:hover {
-  color: #ccc;
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .settings-tab:hover {
+    color: #ccc;
+  }
 }
 
 :root[data-theme="bw-dark"] .settings-tab.active {
@@ -880,8 +855,7 @@
   box-shadow: none;
 }
 
-:root[data-theme="bw-dark"] .study-card,
-:root[data-theme="bw-dark"] .study-settings-group {
+:root[data-theme="bw-dark"] .study-card {
   background: rgba(255, 255, 255, 0.03);
   border-color: rgba(255, 255, 255, 0.08);
 }
@@ -911,9 +885,11 @@
   color: #888;
 }
 
-:root[data-theme="bw-dark"] .study-lexicon-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #eee;
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .study-lexicon-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #eee;
+  }
 }
 
 :root[data-theme="bw-dark"] .study-lexicon-word {
@@ -981,8 +957,7 @@
   color: #ccc;
 }
 
-:root[data-theme="bw-dark"] .study-word-audio-icon,
-:root[data-theme="bw-dark"] .study-word-audio-btn {
+:root[data-theme="bw-dark"] .study-word-audio-icon {
   background: rgba(255, 255, 255, 0.08);
   color: #ccc;
 }
@@ -1005,8 +980,10 @@
   background: var(--study-ayah-card-marked-bg) !important;
 }
 
-:root[data-theme="bw-dark"] .study-ayah-card.marked:hover {
-  background: var(--study-ayah-card-marked-hover-bg) !important;
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .study-ayah-card.marked:hover {
+    background: var(--study-ayah-card-marked-hover-bg) !important;
+  }
 }
 
 :root[data-theme="bw-dark"] .study-ayah-card.marked.playing {
@@ -1014,9 +991,11 @@
 }
 
 /* Translation/Reciter Chips detailed states */
-:root[data-theme="bw-dark"] .translation-chip:hover,
-:root[data-theme="bw-dark"] .reciter-card:hover {
-  background: rgba(255, 255, 255, 0.06);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .translation-chip:hover,
+  :root[data-theme="bw-dark"] .reciter-card:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
 }
 
 :root[data-theme="bw-dark"] .translation-chip.selected,
@@ -1052,30 +1031,12 @@
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-:root[data-theme="bw-dark"] .last-read-title {
-  color: #eee;
-}
-
-:root[data-theme="bw-dark"] .last-read-surah {
-  color: #ccc;
-}
-
-:root[data-theme="bw-dark"] .last-read-meta {
-  color: #666;
-}
-
 :root[data-theme="bw-dark"] .audio-bar.playing {
   border-color: rgba(255, 255, 255, 0.15);
 }
 
 :root[data-theme="bw-dark"] .audio-progress-fill {
   background: #eee;
-}
-
-:root[data-theme="bw-dark"] .prayer-hint {
-  background: #0a0a0a;
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
 }
 
 /* Memorize Modal */
@@ -1102,9 +1063,11 @@
   color: #888;
 }
 
-:root[data-theme="bw-dark"] .memorize-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #eee;
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .memorize-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #eee;
+  }
 }
 
 :root[data-theme="bw-dark"] .memorize-segmented {
@@ -1115,8 +1078,10 @@
   color: #888;
 }
 
-:root[data-theme="bw-dark"] .memorize-segment:hover {
-  color: #ccc;
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .memorize-segment:hover {
+    color: #ccc;
+  }
 }
 
 :root[data-theme="bw-dark"] .memorize-segment.active {
@@ -1142,8 +1107,10 @@
   color: #ccc;
 }
 
-:root[data-theme="bw-dark"] .memorize-stepper button:hover {
-  background: rgba(255, 255, 255, 0.12);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .memorize-stepper button:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
 }
 
 :root[data-theme="bw-dark"] .memorize-hint {
@@ -1155,8 +1122,10 @@
   color: #ccc;
 }
 
-:root[data-theme="bw-dark"] .memorize-ghost:hover {
-  background: rgba(255, 255, 255, 0.1);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .memorize-ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
 }
 
 :root[data-theme="bw-dark"] .memorize-primary {
@@ -1180,19 +1149,17 @@
   color: #eee;
 }
 
-:root[data-theme="bw-dark"] .action-btn--primary:hover {
-  background: rgba(255, 255, 255, 0.15);
-}
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .action-btn--primary:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
 
-:root[data-theme="bw-dark"] .action-btn.saved:hover {
-  background: rgba(255, 255, 255, 0.15);
+  :root[data-theme="bw-dark"] .action-btn.saved:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
 }
 
 /* Study Mode Ayah Actions */
-:root[data-theme="bw-dark"] .study-ayah-action.active {
-  background: rgba(255, 255, 255, 0.1);
-  color: #eee;
-}
 
 :root[data-theme="bw-dark"] .study-ayah-word-trigger.active {
   background: rgba(255, 255, 255, 0.08);
@@ -1207,8 +1174,7 @@
 }
 
 :root[data-theme="bw-dark"] .ayah-translation,
-:root[data-theme="bw-dark"] .study-ayah-translation,
-:root[data-theme="bw-dark"] .compare-text {
+:root[data-theme="bw-dark"] .study-ayah-translation {
   color: rgba(238, 238, 238, 0.86);
 }
 
@@ -1219,22 +1185,13 @@
 /* Neutralize all green/teal/gold hardcoded accent colors */
 
 /* Search & input focus rings */
-:root[data-theme="bw-dark"] .search:focus,
-:root[data-theme="bw-dark"] .reader-search input:focus,
-:root[data-theme="bw-dark"] .go-ayah input:focus {
+:root[data-theme="bw-dark"] .search:focus {
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
 }
 
 :root[data-theme="bw-dark"] .settings-select:focus,
 :root[data-theme="bw-dark"] .settings-input:focus {
   border-color: rgba(255, 255, 255, 0.3);
-}
-
-/* Translation toggle active */
-:root[data-theme="bw-dark"] .translation-toggle button.active,
-:root[data-theme="bw-dark"] .translation-toggle-mobile button.active {
-  background: rgba(255, 255, 255, 0.12);
-  color: #eee;
 }
 
 /* Ayah card focused state */
@@ -1247,20 +1204,7 @@
   background: rgba(255, 255, 255, 0.06);
 }
 
-/* Compare button */
-:root[data-theme="bw-dark"] .compare-btn {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-:root[data-theme="bw-dark"] .compare-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
 /* Last read card / continue banner */
-:root[data-theme="bw-dark"] .last-read-banner {
-  background: rgba(255, 255, 255, 0.04);
-  border: none;
-}
 
 :root[data-theme="bw-dark"] .last-read-icon {
   background: rgba(255, 255, 255, 0.08);
@@ -1298,8 +1242,10 @@
   color: #eee;
 }
 
-:root[data-theme="bw-dark"] .audio-bar .play-surah-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .audio-bar .play-surah-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
 }
 
 /* Audio bar stop button */
@@ -1308,8 +1254,10 @@
   color: #ccc;
 }
 
-:root[data-theme="bw-dark"] .audio-bar .stop-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .audio-bar .stop-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
 }
 
 /* Surah prayer hint tooltip */
@@ -1324,12 +1272,6 @@
   background: rgba(10, 10, 10, 0.96);
 }
 
-/* Study mode active action (gold) */
-:root[data-theme="bw-dark"] .study-ayah-action.active {
-  background: rgba(255, 255, 255, 0.1);
-  color: #eee;
-}
-
 /* Audio bar playing animation border */
 :root[data-theme="bw-dark"] .audio-bar.playing {
   border-color: rgba(255, 255, 255, 0.15);
@@ -1341,17 +1283,17 @@
 
 /* Dark B&W overrides (from common.css) */
 /* Dark B&W — Bookmark ribbon */
-:root[data-theme="bw-dark"] .bookmark-ribbon,
 :root[data-theme="bw-dark"] .ayah-bookmark-btn.saved,
 :root[data-theme="bw-dark"] .action-icon-btn.saved {
   background: rgba(255, 255, 255, 0.12);
   color: #eee;
 }
 
-:root[data-theme="bw-dark"] .bookmark-ribbon:hover,
-:root[data-theme="bw-dark"] .ayah-bookmark-btn.saved:hover,
-:root[data-theme="bw-dark"] .action-icon-btn.saved:hover {
-  background: rgba(255, 255, 255, 0.18);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .ayah-bookmark-btn.saved:hover,
+  :root[data-theme="bw-dark"] .action-icon-btn.saved:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
 }
 
 :root[data-theme="bw-dark"] .action-icon-btn.hifz-icon.memorized {
@@ -1369,12 +1311,13 @@
   color: #ddd;
 }
 
-:root[data-theme="bw-dark"] .hifz-action-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .hifz-action-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
 }
 
 /* Note button active */
-:root[data-theme="bw-dark"] .note-btn.active,
 :root[data-theme="bw-dark"] .ayah-note-btn.active,
 :root[data-theme="bw-dark"] .action-icon-btn.active {
   background: rgba(255, 255, 255, 0.1);
@@ -1388,7 +1331,7 @@
 }
 
 /* =============================================
-   Theme token bridge for legacy hardcoded color escapes
+   Colours that components set themselves
    ============================================= */
 
 /* Play button in quick controls */
@@ -1397,8 +1340,10 @@
   color: var(--reader-control-play-text);
 }
 
-:root[data-theme="bw-dark"] .quick-controls-row .action-btn.play-btn:hover {
-  background: var(--reader-control-play-bg-hover);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .quick-controls-row .action-btn.play-btn:hover {
+    background: var(--reader-control-play-bg-hover);
+  }
 }
 
 /* Audio bar play button */
@@ -1407,18 +1352,10 @@
   color: var(--audio-bar-play-text);
 }
 
-:root[data-theme="bw-dark"] .audio-bar .play-surah-btn:hover {
-  background: var(--audio-bar-play-bg-hover);
-}
-
-/* Audio bar stop button */
-:root[data-theme="bw-dark"] .quick-play .stop-btn {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ccc;
-}
-
-:root[data-theme="bw-dark"] .quick-play .stop-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .audio-bar .play-surah-btn:hover {
+    background: var(--audio-bar-play-bg-hover);
+  }
 }
 
 /* Study primary controls */
@@ -1427,8 +1364,10 @@
   color: var(--study-primary-control-text);
 }
 
-:root[data-theme="bw-dark"] .control-btn.primary:hover {
-  background: var(--study-primary-control-bg-hover);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .control-btn.primary:hover {
+    background: var(--study-primary-control-bg-hover);
+  }
 }
 
 /* Study rail active button */
@@ -1443,19 +1382,6 @@
   color: var(--study-primary-control-text);
 }
 
-/* Reader search focus ring */
-:root[data-theme="bw-dark"] .reader-search input:focus,
-:root[data-theme="bw-dark"] .go-ayah input:focus {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
-}
-
-/* Translation toggle active */
-:root[data-theme="bw-dark"] .translation-toggle button.active,
-:root[data-theme="bw-dark"] .translation-toggle-mobile button.active {
-  background: rgba(255, 255, 255, 0.12);
-  color: #eee;
-}
-
 /* Ayah card focused */
 :root[data-theme="bw-dark"] .ayah-card.focused {
   background: var(--reader-card-bg-focused);
@@ -1468,8 +1394,10 @@
   color: var(--reader-action-primary-text);
 }
 
-:root[data-theme="bw-dark"] .action-btn--primary:hover {
-  background: rgba(255, 255, 255, 0.15);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .action-btn--primary:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
 }
 
 /* Search focus ring */
@@ -1495,8 +1423,10 @@
   color: var(--reader-action-danger-text);
 }
 
-:root[data-theme="bw-dark"] .action-btn--danger:hover {
-  background: var(--reader-action-danger-bg-hover);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .action-btn--danger:hover {
+    background: var(--reader-action-danger-bg-hover);
+  }
 }
 
 /* =============================================
@@ -1523,8 +1453,10 @@
   color: #eee;
 }
 
-:root[data-theme="bw-dark"] .quick-item-action:hover {
-  background: rgba(255, 255, 255, 0.15);
+@media (hover: hover) {
+  :root[data-theme="bw-dark"] .quick-item-action:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
 }
 
 :root[data-theme="bw-dark"] .tafsir-text {

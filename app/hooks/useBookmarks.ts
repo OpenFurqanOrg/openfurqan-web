@@ -6,10 +6,6 @@ import { STORAGE_KEYS } from "../lib/constants";
 import { verseKey, parseVerseKey } from "../lib/utils";
 import type { Bookmark, Notes, NoteTarget, SetState } from "../lib/types";
 
-/**
- * Hook for managing bookmarks and notes
- * Extracted from page.js to improve code organization
- */
 export function useBookmarks() {
   const [bookmarks, setBookmarks] = useLocalStorage(
     STORAGE_KEYS.bookmarks,
@@ -59,9 +55,6 @@ export function useBookmarks() {
   };
 }
 
-/**
- * Hook for managing note editing state
- */
 export function useNoteEditor(notes: Notes, setNotes: SetState<Notes>) {
   const [noteTarget, setNoteTarget] = useLocalStorage(
     STORAGE_KEYS.noteTarget,

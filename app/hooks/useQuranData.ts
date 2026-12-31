@@ -13,7 +13,6 @@ type SurahDetail = {
 
 type WordByWordPayload = { wordsByAyah?: WordByAyah };
 
-type TaqiPayload = { text: string };
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
@@ -47,11 +46,6 @@ const validateWordByWord = (payload: unknown): WordByWordPayload | null => {
   if (!isObject(payload)) return null;
   if (payload.wordsByAyah && !isObject(payload.wordsByAyah)) return null;
   return payload as WordByWordPayload;
-};
-
-const validateTaqi = (payload: unknown): TaqiPayload | null => {
-  if (!isObject(payload) || !isString(payload.text)) return null;
-  return payload as TaqiPayload;
 };
 
 export function useSurahDetails(
@@ -189,36 +183,4 @@ export function useWordByWord(selectedSurahNumber?: number | null, showWordByWor
   }, [selectedSurahNumber, wordByAyah, showWordByWord]);
 
   return { wordByAyah, loading, error, refetch };
-}
-
-export function useTaqiTranslation() {
-  const [cache, setCache] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState<Record<string, boolean>>({});
-
-  const fetchTranslation = async (surahNumber: number, ayahNumber: number) => {
-    const key = `${surahNumber}:${ayahNumber}`;
-    if (cache[key] || loading[key]) return;
-
-    setLoading((prev) => ({ ...prev, [key]: true }));
-    try {
-      const payload = await fetchJSON<TaqiPayload>(
-        `/api/ayah/taqi-usmani?surah=${surahNumber}&ayah=${ayahNumber}`,
-        { ttl: 10 * 60 * 1000, retries: 1, retryDelay: 300 }
-      );
-      const parsed = validateTaqi(payload);
-      if (!parsed) {
-        throw new Error("Invalid translation response.");
-      }
-      setCache((prev) => ({ ...prev, [key]: parsed.text }));
-    } catch {
-      setCache((prev) => ({
-        ...prev,
-        [key]: "Unable to load Mufti Taqi Usmani translation."
-      }));
-    } finally {
-      setLoading((prev) => ({ ...prev, [key]: false }));
-    }
-  };
-
-  return { cache, loading, fetchTranslation };
 }

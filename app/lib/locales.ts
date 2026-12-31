@@ -6,22 +6,8 @@ export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
 export const DEFAULT_LOCALE: AppLocale = "en";
 export const LOCALE_COOKIE = "of_locale";
 
-const isEnglishLike = (value: string) => value.startsWith("en");
-const isBanglaLike = (value: string) => value.startsWith("bn");
-const isUrduLike = (value: string) => value.startsWith("ur");
-
 export const isSupportedLocale = (value: string): value is AppLocale =>
   SUPPORTED_LOCALES.includes(value as AppLocale);
-
-export const normalizeLocale = (value?: string | null): AppLocale | null => {
-  const normalized = String(value || "").trim().toLowerCase();
-  if (!normalized) return null;
-  if (isBanglaLike(normalized)) return "bn";
-  if (isUrduLike(normalized)) return "ur";
-  if (isEnglishLike(normalized)) return "en";
-  return null;
-};
-
 
 export const translationIdToLocale = (translationId: string): AppLocale | null => {
   const normalized = String(translationId || "").trim().toLowerCase();

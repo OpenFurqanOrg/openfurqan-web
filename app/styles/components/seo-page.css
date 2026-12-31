@@ -1,6 +1,6 @@
 /* ============================================
    SEO Landing Pages — Surah & Ayah
-   Clean, fast, crawlable verse pages
+   Surah and verse pages
    ============================================ */
 
 .seo-page {
@@ -86,8 +86,10 @@
   font-weight: 700;
 }
 
-.seo-wordmark:hover {
-  color: #d8b36a;
+@media (hover: hover) {
+  .seo-wordmark:hover {
+    color: #d8b36a;
+  }
 }
 
 .seo-reading-page .seo-header {
@@ -161,8 +163,10 @@
   border-radius: 4px;
 }
 
-.seo-verse-ref a:hover {
-  background: rgba(216, 179, 106, 0.1);
+@media (hover: hover) {
+  .seo-verse-ref a:hover {
+    background: rgba(216, 179, 106, 0.1);
+  }
 }
 
 html .seo-reading-page .seo-wordmark:focus-visible,
@@ -312,9 +316,11 @@ html .seo-words summary:focus-visible {
   transition: background 0.2s, border-color 0.2s;
 }
 
-.seo-cta:hover {
-  background: linear-gradient(135deg, rgba(216, 179, 106, 0.22), rgba(216, 179, 106, 0.12));
-  border-color: rgba(216, 179, 106, 0.35);
+@media (hover: hover) {
+  .seo-cta:hover {
+    background: linear-gradient(135deg, rgba(216, 179, 106, 0.22), rgba(216, 179, 106, 0.12));
+    border-color: rgba(216, 179, 106, 0.35);
+  }
 }
 
 .seo-cta-section {
@@ -357,8 +363,10 @@ html[data-android] .seo-play-link {
   transition: opacity 0.15s;
 }
 
-.seo-nav a:hover {
-  opacity: 0.7;
+@media (hover: hover) {
+  .seo-nav a:hover {
+    opacity: 0.7;
+  }
 }
 
 .seo-nav-disabled {
@@ -402,9 +410,11 @@ html[data-android] .seo-play-link {
   transition: background 0.15s;
 }
 
-.seo-ayah-link:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #f2eee6;
+@media (hover: hover) {
+  .seo-ayah-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f2eee6;
+  }
 }
 
 /* ---- Footer ---- */

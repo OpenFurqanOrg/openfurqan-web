@@ -1,7 +1,7 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  /* Warm cream/parchment backgrounds — Rich Soft Cream */
+  /* Parchment backgrounds */
   --bg-deep: #e8ded1;
   --bg-mid: #e0d4c5;
   --bg-light: #f0e7db;
@@ -102,7 +102,7 @@
   --quick-panel-shadow: var(--shadow-elevated);
 }
 
-/* Body — Soft parchment gradient */
+/* Body */
 :root[data-theme="light"] body {
   background: linear-gradient(180deg, #e8ded1 0%, #e0d4c5 50%, #e0d4c5 100%);
   color: var(--text);
@@ -112,7 +112,7 @@
   background-color: #e8ded1;
 }
 
-/* Ambient glow — Soft olive wash */
+/* Glow */
 :root[data-theme="light"] body::before {
   background:
     radial-gradient(ellipse 100% 60% at 50% -10%, rgba(66, 82, 54, 0.04), transparent 70%),
@@ -120,21 +120,6 @@
 }
 
 /* Logo — Warm parchment elevation */
-:root[data-theme="light"] .logo-mark {
-  background:
-    radial-gradient(120% 120% at 20% 10%, rgba(255, 255, 255, 0.9), transparent 60%),
-    linear-gradient(180deg, #f0e7db 0%, #e0d4c5 100%);
-  border-color: rgba(66, 82, 54, 0.08);
-  box-shadow:
-    0 0 0 1px rgba(66, 82, 54, 0.06),
-    0 4px 16px rgba(45, 52, 40, 0.08);
-}
-
-:root[data-theme="light"] .logo:hover .logo-mark {
-  box-shadow:
-    0 0 0 1px rgba(66, 82, 54, 0.08),
-    0 6px 20px rgba(45, 52, 40, 0.1);
-}
 
 :root[data-theme="light"] .logo-highlight {
   color: var(--accent);
@@ -145,17 +130,20 @@
   color: var(--text);
 }
 
-:root[data-theme="light"] .header-icon-btn:hover {
-  background: rgba(66, 82, 54, 0.08);
+@media (hover: hover) {
+  :root[data-theme="light"] .header-icon-btn:hover {
+    background: rgba(66, 82, 54, 0.08);
+  }
 }
 
-/* Search & Inputs — Soft parchment inset */
+/* Search and inputs */
 :root[data-theme="light"] .surah-search-wrapper .search,
 :root[data-theme="light"] .settings-select {
   background: rgba(66, 82, 54, 0.04);
   color: var(--text);
   border: none;
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
 }
 
 :root[data-theme="light"] .surah-search-wrapper .search:focus {
@@ -184,10 +172,12 @@
   transition: background 0.2s ease;
 }
 
-:root[data-theme="light"] .surah-item:hover {
-  background: rgba(236, 226, 211, 0.72);
-  box-shadow: none !important;
-  transform: none;
+@media (hover: hover) {
+  :root[data-theme="light"] .surah-item:hover {
+    background: rgba(236, 226, 211, 0.72);
+    box-shadow: none !important;
+    transform: none;
+  }
 }
 
 :root[data-theme="light"] .surah-item.active {
@@ -229,8 +219,7 @@
 :root[data-theme="light"] .surah-translation,
 :root[data-theme="light"] .study-sub,
 :root[data-theme="light"] .plan-range,
-:root[data-theme="light"] .ayah-translation,
-:root[data-theme="light"] .compare-text {
+:root[data-theme="light"] .ayah-translation {
   color: rgba(60, 72, 54, 0.82);
 }
 
@@ -253,7 +242,7 @@
   letter-spacing: 0.09em;
 }
 
-/* Ayah Cards — Pure soft parchment, no boxy feel */
+/* Ayah cards */
 :root[data-theme="light"] .ayah-card {
   background: var(--reader-card-bg);
   border: none;
@@ -261,9 +250,11 @@
   transition: background 0.2s ease;
 }
 
-:root[data-theme="light"] .ayah-card:hover {
-  background: var(--reader-card-bg-hover);
-  box-shadow: var(--reader-card-shadow-hover);
+@media (hover: hover) {
+  :root[data-theme="light"] .ayah-card:hover {
+    background: var(--reader-card-bg-hover);
+    box-shadow: var(--reader-card-shadow-hover);
+  }
 }
 
 :root[data-theme="light"] .ayah-card.focused {
@@ -274,32 +265,19 @@
   background: rgba(66, 82, 54, 0.04);
 }
 
-/* Translation Toggle — Soft olive pills */
-:root[data-theme="light"] .translation-toggle button {
-  background: rgba(66, 82, 54, 0.06);
-  color: var(--text);
-  transition: all 0.2s ease;
-}
-
-:root[data-theme="light"] .translation-toggle button:hover {
-  background: rgba(66, 82, 54, 0.1);
-}
-
-:root[data-theme="light"] .translation-toggle button.active {
-  background: rgba(66, 82, 54, 0.15);
-  color: var(--accent);
-}
-
 /* Action Buttons — Olive ghost */
 :root[data-theme="light"] .action-btn {
   background: rgba(66, 82, 54, 0.06);
   border: 1px solid transparent;
   color: var(--text);
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
 }
 
-:root[data-theme="light"] .action-btn:hover {
-  background: rgba(66, 82, 54, 0.1);
+@media (hover: hover) {
+  :root[data-theme="light"] .action-btn:hover {
+    background: rgba(66, 82, 54, 0.1);
+  }
 }
 
 /* Settings Modal — Light theme: parchment surface */
@@ -348,8 +326,10 @@
 }
 
 /* Translation Chips */
-:root[data-theme="light"] .translation-chip:hover {
-  background: rgba(66, 82, 54, 0.04);
+@media (hover: hover) {
+  :root[data-theme="light"] .translation-chip:hover {
+    background: rgba(66, 82, 54, 0.04);
+  }
 }
 
 :root[data-theme="light"] .translation-chip.selected {
@@ -364,8 +344,10 @@
   background: rgba(66, 82, 54, 0.08);
 }
 
-:root[data-theme="light"] .reciter-card:hover {
-  background: rgba(66, 82, 54, 0.04);
+@media (hover: hover) {
+  :root[data-theme="light"] .reciter-card:hover {
+    background: rgba(66, 82, 54, 0.04);
+  }
 }
 
 :root[data-theme="light"] .reciter-card.selected {
@@ -382,11 +364,6 @@
   background: rgb(240, 231, 219);
   border: 1px solid rgba(66, 82, 54, 0.1);
   box-shadow: var(--shadow-elevated);
-}
-
-:root[data-theme="light"] .compare-block {
-  background: rgba(250, 248, 245, 0.75);
-  border: 1px solid rgba(66, 82, 54, 0.08);
 }
 
 :root[data-theme="light"] .note-body textarea {
@@ -429,9 +406,11 @@
   transition: background 0.15s ease;
 }
 
-:root[data-theme="light"] .study-back-btn:hover {
-  background: rgba(66, 82, 54, 0.1);
-  color: var(--text);
+@media (hover: hover) {
+  :root[data-theme="light"] .study-back-btn:hover {
+    background: rgba(66, 82, 54, 0.1);
+    color: var(--text);
+  }
 }
 
 :root[data-theme="light"] .study-ayah-card {
@@ -440,8 +419,10 @@
   box-shadow: var(--study-ayah-card-shadow);
 }
 
-:root[data-theme="light"] .study-ayah-card:hover {
-  background: var(--study-ayah-card-bg-hover);
+@media (hover: hover) {
+  :root[data-theme="light"] .study-ayah-card:hover {
+    background: var(--study-ayah-card-bg-hover);
+  }
 }
 
 :root[data-theme="light"] .study-ayah-card.playing {
@@ -453,21 +434,20 @@
   box-shadow: var(--study-ayah-card-marked-shadow);
 }
 
-:root[data-theme="light"] .study-ayah-card.marked:hover {
-  background: var(--study-ayah-card-marked-hover-bg);
+@media (hover: hover) {
+  :root[data-theme="light"] .study-ayah-card.marked:hover {
+    background: var(--study-ayah-card-marked-hover-bg);
+  }
 }
 
 :root[data-theme="light"] .study-ayah-card.marked.playing {
   background: var(--study-ayah-card-marked-playing-bg);
 }
 
-:root[data-theme="light"] .study-ayah-number {
-  background: rgba(66, 82, 54, 0.1);
-  color: var(--accent);
-}
-
-:root[data-theme="light"] .study-ayah-word-trigger:hover {
-  background: rgba(66, 82, 54, 0.08);
+@media (hover: hover) {
+  :root[data-theme="light"] .study-ayah-word-trigger:hover {
+    background: rgba(66, 82, 54, 0.08);
+  }
 }
 
 :root[data-theme="light"] .study-ayah-word-trigger.active {
@@ -485,8 +465,10 @@
   color: #9b493d;
 }
 
-:root[data-theme="light"] .quick-item-action.danger:hover {
-  background: rgba(176, 78, 64, 0.16);
+@media (hover: hover) {
+  :root[data-theme="light"] .quick-item-action.danger:hover {
+    background: rgba(176, 78, 64, 0.16);
+  }
 }
 
 :root[data-theme="light"] .study-lexicon-backdrop {
@@ -577,8 +559,7 @@
   color: #496734;
 }
 
-:root[data-theme="light"] .study-word-audio-icon,
-:root[data-theme="light"] .study-word-audio-btn {
+:root[data-theme="light"] .study-word-audio-icon {
   background: rgba(66, 82, 54, 0.14);
   color: var(--accent);
 }
@@ -607,8 +588,10 @@
   background: transparent;
 }
 
-:root[data-theme="light"] .reciter-card:hover {
-  background: rgba(66, 82, 54, 0.04);
+@media (hover: hover) {
+  :root[data-theme="light"] .reciter-card:hover {
+    background: rgba(66, 82, 54, 0.04);
+  }
 }
 
 :root[data-theme="light"] .reciter-card.selected {
@@ -638,15 +621,12 @@
 }
 
 /* Quick panel surfaces */
-:root[data-theme="light"] .study-card,
-:root[data-theme="light"] .study-settings-group,
-:root[data-theme="light"] .search-results li {
+:root[data-theme="light"] .study-card {
   background: rgba(250, 248, 245, 0.75);
   border: 1px solid rgba(66, 82, 54, 0.12);
 }
 
-:root[data-theme="light"] .study-card h4,
-:root[data-theme="light"] .study-settings-title {
+:root[data-theme="light"] .study-card h4 {
   color: var(--accent);
 }
 
@@ -668,9 +648,11 @@
   color: var(--muted);
 }
 
-:root[data-theme="light"] .study-rail-btn:hover {
-  background: var(--study-rail-button-bg-hover);
-  color: var(--text);
+@media (hover: hover) {
+  :root[data-theme="light"] .study-rail-btn:hover {
+    background: var(--study-rail-button-bg-hover);
+    color: var(--text);
+  }
 }
 
 :root[data-theme="light"] .study-rail-btn.active {
@@ -845,10 +827,12 @@
   border-radius: 4px;
 }
 
-:root[data-theme="light"] .surah-list::-webkit-scrollbar-thumb:hover,
-:root[data-theme="light"] .study-panel::-webkit-scrollbar-thumb:hover,
-:root[data-theme="light"] .page-grid::-webkit-scrollbar-thumb:hover {
-  background: rgba(66, 82, 54, 0.25);
+@media (hover: hover) {
+  :root[data-theme="light"] .surah-list::-webkit-scrollbar-thumb:hover,
+  :root[data-theme="light"] .study-panel::-webkit-scrollbar-thumb:hover,
+  :root[data-theme="light"] .page-grid::-webkit-scrollbar-thumb:hover {
+    background: rgba(66, 82, 54, 0.25);
+  }
 }
 
 /* =============================================
@@ -859,8 +843,6 @@
 /* Override tap highlight for all interactive elements */
 :root[data-theme="light"] button,
 :root[data-theme="light"] [role="button"],
-:root[data-theme="light"] .btn,
-:root[data-theme="light"] a.btn,
 :root[data-theme="light"] .surah-item,
 :root[data-theme="light"] .ayah-card,
 :root[data-theme="light"] .translation-chip,
@@ -869,7 +851,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Surah item active/pressed state — soft paper press */
+/* Surah item, chosen or pressed */
 :root[data-theme="light"] .surah-item:active {
   background: rgba(66, 82, 54, 0.08);
   transition: background 0.15s ease-out;
@@ -886,8 +868,7 @@
 
 /* Action button press — subtle darkening only */
 :root[data-theme="light"] .ayah-action:active,
-:root[data-theme="light"] .action-btn:active,
-:root[data-theme="light"] .study-ayah-action:active {
+:root[data-theme="light"] .action-btn:active {
   background: rgba(66, 82, 54, 0.12);
   transition: background 0.1s ease-out;
 }
@@ -947,7 +928,7 @@
   }
 }
 
-/* Back to top button — soft olive floating */
+/* Back to top button */
 :root[data-theme="light"] .back-to-top {
   background: rgba(240, 231, 219, 0.9);
   border: none;
@@ -955,15 +936,15 @@
   color: var(--accent);
 }
 
-:root[data-theme="light"] .back-to-top:hover {
-  background: #f0e7db;
-  box-shadow: 0 6px 20px rgba(45, 52, 40, 0.12);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  :root[data-theme="light"] .back-to-top:hover {
+    background: #f0e7db;
+    box-shadow: 0 6px 20px rgba(45, 52, 40, 0.12);
+    transform: translateY(-2px);
+  }
 }
 
 /* Chip and card selected states */
-:root[data-theme="light"] .chip.selected,
-:root[data-theme="light"] .chip.active,
 :root[data-theme="light"] [class*="chip"].selected {
   background: rgba(66, 82, 54, 0.1) !important;
   border-color: rgba(66, 82, 54, 0.25) !important;
@@ -976,15 +957,8 @@
   border-color: rgba(66, 82, 54, 0.15) !important;
 }
 
-/* Segmented control active */
-:root[data-theme="light"] .segmented-btn.active,
-:root[data-theme="light"] .segment-btn.active {
-  background: rgba(66, 82, 54, 0.12) !important;
-}
-
 /* Progress and fill elements */
-:root[data-theme="light"] .progress-fill,
-:root[data-theme="light"] .slider-progress {
+:root[data-theme="light"] .progress-fill {
   background: var(--accent) !important;
 }
 
@@ -1015,12 +989,11 @@
 }
 
 /* Any element with box-shadow focus ring */
-:root[data-theme="light"] .has-focus-ring:focus,
 :root[data-theme="light"] [tabindex]:focus {
   box-shadow: 0 0 0 2px rgba(66, 82, 54, 0.2);
 }
 
-/* Last Read Card — Soft Parchment Style */
+/* Last read card */
 :root[data-theme="light"] .last-read-card {
   background: linear-gradient(135deg, rgba(240, 231, 219, 0.8) 0%, rgba(235, 225, 210, 0.6) 100%);
   border: none;
@@ -1060,8 +1033,10 @@
   color: var(--accent);
 }
 
-:root[data-theme="light"] .hifz-action-btn:hover {
-  background: rgba(66, 82, 54, 0.14);
+@media (hover: hover) {
+  :root[data-theme="light"] .hifz-action-btn:hover {
+    background: rgba(66, 82, 54, 0.14);
+  }
 }
 
 /* Audio visualizer bars (if present) */
@@ -1079,35 +1054,32 @@
 
 /* =============================================
    Ayah Card Actions — Comprehensive Refinement
-   Consolidated Soft Parchment Styles
+   Parchment theme
    ============================================= */
 
 /* Ghost icon buttons (copy, play, etc.) */
 :root[data-theme="light"] .ayah-action,
-:root[data-theme="light"] .study-ayah-action,
-:root[data-theme="light"] .action-icon-btn,
-:root[data-theme="light"] .icon-btn {
+:root[data-theme="light"] .action-icon-btn {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   color: var(--muted) !important;
-  transition: all 0.2s ease !important;
+  transition: 0.2s ease !important;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter !important;
   transform: none !important;
 }
 
-:root[data-theme="light"] .ayah-action:hover,
-:root[data-theme="light"] .study-ayah-action:hover,
-:root[data-theme="light"] .action-icon-btn:hover,
-:root[data-theme="light"] .icon-btn:hover {
-  background: rgba(66, 82, 54, 0.08) !important;
-  color: var(--accent) !important;
-  transform: translateY(-1px) !important;
+@media (hover: hover) {
+  :root[data-theme="light"] .ayah-action:hover,
+  :root[data-theme="light"] .action-icon-btn:hover {
+    background: rgba(66, 82, 54, 0.08) !important;
+    color: var(--accent) !important;
+    transform: translateY(-1px) !important;
+  }
 }
 
 :root[data-theme="light"] .ayah-action:active,
-:root[data-theme="light"] .study-ayah-action:active,
-:root[data-theme="light"] .action-icon-btn:active,
-:root[data-theme="light"] .icon-btn:active {
+:root[data-theme="light"] .action-icon-btn:active {
   background: rgba(66, 82, 54, 0.12) !important;
   transform: translateY(0) !important;
   transition: none !important;
@@ -1115,7 +1087,6 @@
 
 /* Ensure icons inherit color properly */
 :root[data-theme="light"] .ayah-action svg,
-:root[data-theme="light"] .study-ayah-action svg,
 :root[data-theme="light"] .action-icon-btn svg {
   stroke: currentColor;
   stroke-width: 1.5;
@@ -1129,14 +1100,17 @@
   color: var(--reader-action-text);
   border: none;
   font-weight: 500;
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
 }
 
-:root[data-theme="light"] .action-btn:hover {
-  background: var(--reader-action-bg-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(66, 82, 54, 0.08);
-  /* Soft shadow on hover */
+@media (hover: hover) {
+  :root[data-theme="light"] .action-btn:hover {
+    background: var(--reader-action-bg-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(66, 82, 54, 0.08);
+    /* Soft shadow on hover */
+  }
 }
 
 :root[data-theme="light"] .action-btn:active {
@@ -1152,10 +1126,12 @@
   transform: none;
 }
 
-:root[data-theme="light"] .quick-controls-row .action-btn.stop-btn:hover,
-:root[data-theme="light"] .quick-controls-row .action-btn.play-btn:hover {
-  box-shadow: none;
-  transform: none;
+@media (hover: hover) {
+  :root[data-theme="light"] .quick-controls-row .action-btn.stop-btn:hover,
+  :root[data-theme="light"] .quick-controls-row .action-btn.play-btn:hover {
+    box-shadow: none;
+    transform: none;
+  }
 }
 
 /* Prayer UI light-mode fixes */
@@ -1185,8 +1161,10 @@
   color: var(--accent);
 }
 
-:root[data-theme="light"] .surah-prayer-hint-dismiss:hover {
-  color: #334127;
+@media (hover: hover) {
+  :root[data-theme="light"] .surah-prayer-hint-dismiss:hover {
+    color: #334127;
+  }
 }
 
 /* ── Prayer Panel — Light Mode ── */
@@ -1219,9 +1197,11 @@
   color: #6b7562;
 }
 
-:root[data-theme="light"] .prayer-floating-close:hover {
-  background: rgba(66, 82, 54, 0.13);
-  color: #2b3728;
+@media (hover: hover) {
+  :root[data-theme="light"] .prayer-floating-close:hover {
+    background: rgba(66, 82, 54, 0.13);
+    color: #2b3728;
+  }
 }
 
 /* Hero card - light */
@@ -1302,10 +1282,6 @@
   color: #2f3a2a;
 }
 
-:root[data-theme="light"] .prayer-settings-select {
-  color: #6b7562;
-}
-
 :root[data-theme="light"] .prayer-settings-input {
   color: #6b7562;
 }
@@ -1319,9 +1295,14 @@
   color: #6b7562;
 }
 
-:root[data-theme="light"] .prayer-custom-trigger:hover,
 :root[data-theme="light"] .prayer-custom-trigger.open {
   color: #2f3a2a;
+}
+
+@media (hover: hover) {
+  :root[data-theme="light"] .prayer-custom-trigger:hover {
+    color: #2f3a2a;
+  }
 }
 
 :root[data-theme="light"] .prayer-custom-chevron {
@@ -1353,9 +1334,14 @@
   color: #2f3a2a;
 }
 
-:root[data-theme="light"] .prayer-custom-option:hover,
 :root[data-theme="light"] .prayer-custom-option.highlighted {
   background: rgba(66, 82, 54, 0.06);
+}
+
+@media (hover: hover) {
+  :root[data-theme="light"] .prayer-custom-option:hover {
+    background: rgba(66, 82, 54, 0.06);
+  }
 }
 
 :root[data-theme="light"] .prayer-custom-option.selected {
@@ -1389,8 +1375,10 @@
   box-shadow: 0 12px 32px rgba(45, 52, 40, 0.1);
 }
 
-:root[data-theme="light"] .prayer-city-option:hover {
-  background: rgba(66, 82, 54, 0.06);
+@media (hover: hover) {
+  :root[data-theme="light"] .prayer-city-option:hover {
+    background: rgba(66, 82, 54, 0.06);
+  }
 }
 
 :root[data-theme="light"] .prayer-city-option.active {
@@ -1406,7 +1394,9 @@
   color: #6b7562;
 }
 
-:root[data-theme="light"] .prayer-city-clear-btn:hover {
-  background: rgba(66, 82, 54, 0.14);
-  color: #2f3a2a;
+@media (hover: hover) {
+  :root[data-theme="light"] .prayer-city-clear-btn:hover {
+    background: rgba(66, 82, 54, 0.14);
+    color: #2f3a2a;
+  }
 }

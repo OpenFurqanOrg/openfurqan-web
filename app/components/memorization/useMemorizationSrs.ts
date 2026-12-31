@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocalStorage } from "../../hooks";
+import { saveItem } from "../../lib/browserStorage";
 import { STORAGE_KEYS } from "../../lib/constants";
 import {
   applyMemorizationReview,
@@ -78,7 +79,7 @@ const saveSessionToHistory = (stats: SessionStats) => {
     }
     // Keep last 30 days
     const cutoff = history.length > 30 ? history.slice(-30) : history;
-    localStorage.setItem(STORAGE_KEYS.memorizationSessionHistory, JSON.stringify(cutoff));
+    saveItem(STORAGE_KEYS.memorizationSessionHistory, JSON.stringify(cutoff));
   } catch { /* ignore */ }
 };
 

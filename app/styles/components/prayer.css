@@ -1,4 +1,4 @@
-/* ─── City Search — Modern Spotlight Style ─── */
+/* City search */
 
 .prayer-city-input-shell {
   position: relative;
@@ -13,7 +13,8 @@
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
   font-size: 0.92rem;
 }
 
@@ -73,13 +74,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: 0.15s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
 }
 
-.prayer-city-clear-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  color: var(--text);
-  transform: translateY(-50%) scale(1.05);
+@media (hover: hover) {
+  .prayer-city-clear-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--text);
+    transform: translateY(-50%) scale(1.05);
+  }
 }
 
 /* Selected city chip */
@@ -221,8 +225,10 @@
   flex-shrink: 0;
 }
 
-.prayer-city-option:hover {
-  background: rgba(255, 255, 255, 0.08);
+@media (hover: hover) {
+  .prayer-city-option:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
 }
 
 .prayer-city-option.active {
@@ -259,7 +265,7 @@
 }
 
 /* =============================================
-   Prayer Panel — Apple-Style Redesign
+   Prayer panel
    ============================================= */
 
 .prayer-floating-backdrop {
@@ -339,13 +345,16 @@
   background: rgba(255, 255, 255, 0.08);
   color: var(--muted);
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: 0.18s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
   flex-shrink: 0;
 }
 
-.prayer-floating-close:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: var(--text);
+@media (hover: hover) {
+  .prayer-floating-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--text);
+  }
 }
 
 /* ── Body ── */
@@ -532,31 +541,6 @@
   flex-shrink: 0;
 }
 
-.prayer-settings-select {
-  appearance: none;
-  -webkit-appearance: none;
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  font-size: 0.86rem;
-  font-weight: 400;
-  text-align: right;
-  cursor: pointer;
-  padding: 0;
-  min-width: 0;
-  flex: 1;
-  outline: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0 center;
-  padding-right: 16px;
-}
-
-.prayer-settings-select option {
-  background: var(--bg);
-  color: var(--text);
-}
-
 /* ── Custom Select Dropdown ── */
 .prayer-custom-select {
   position: relative;
@@ -581,9 +565,14 @@
   transition: color 0.15s ease;
 }
 
-.prayer-custom-trigger:hover,
 .prayer-custom-trigger.open {
   color: var(--text);
+}
+
+@media (hover: hover) {
+  .prayer-custom-trigger:hover {
+    color: var(--text);
+  }
 }
 
 .prayer-custom-trigger-text {
@@ -697,9 +686,14 @@
   transition: background 0.1s ease;
 }
 
-.prayer-custom-option:hover,
 .prayer-custom-option.highlighted {
   background: rgba(255, 255, 255, 0.07);
+}
+
+@media (hover: hover) {
+  .prayer-custom-option:hover {
+    background: rgba(255, 255, 255, 0.07);
+  }
 }
 
 .prayer-custom-option.selected {
@@ -788,10 +782,6 @@
     width: 100%;
     max-height: 88vh;
     border-radius: 18px 18px 0 0;
-  }
-
-  .prayer-floating-grid {
-    grid-template-columns: 1fr;
   }
 
   /* Inputs are 16px on phones so iOS does not zoom in; the other rows match them. */
@@ -899,9 +889,11 @@
   color: #666;
 }
 
-:root[data-theme="bw"] .prayer-city-clear-btn:hover {
-  color: #111;
-  background: rgba(0, 0, 0, 0.06);
+@media (hover: hover) {
+  :root[data-theme="bw"] .prayer-city-clear-btn:hover {
+    color: #111;
+    background: rgba(0, 0, 0, 0.06);
+  }
 }
 
 /* Prayer city selected pill */
@@ -925,9 +917,14 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-:root[data-theme="bw"] .prayer-city-option:hover,
 :root[data-theme="bw"] .prayer-city-option.active {
   background: rgba(0, 0, 0, 0.04);
+}
+
+@media (hover: hover) {
+  :root[data-theme="bw"] .prayer-city-option:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
 }
 
 :root[data-theme="bw"] .prayer-city-option-main {

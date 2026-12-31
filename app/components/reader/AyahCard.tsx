@@ -354,8 +354,6 @@ const AyahCard = memo(function AyahCard({
           {ayah.transliteration}
         </p>
       ) : null}
-
-      {/* Multiple translations display */}
       <div className="ayah-translations">
         {translationIds.map((translationId) => {
           const translation = ayah.translations?.[translationId];

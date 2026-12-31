@@ -40,8 +40,10 @@
   font-size: 0.9rem;
 }
 
-.theme-option:hover {
-  background: rgba(255, 255, 255, 0.06);
+@media (hover: hover) {
+  .theme-option:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
 }
 
 .theme-option.active {

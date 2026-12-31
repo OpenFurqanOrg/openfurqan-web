@@ -8,6 +8,7 @@ export { default as ProgressBar } from "./ProgressBar";
 export { default as BackToTop } from "./BackToTop";
 export { default as AudioPlayer } from "./AudioPlayer";
 export { default as PlaybackNotice } from "./PlaybackNotice";
+export { default as SaveNotice } from "./SaveNotice";
 export { default as SectionErrorBoundary } from "./SectionErrorBoundary";
 export { default as InlineError } from "./InlineError";
 export { SearchIcon, SettingsIcon, ClockIcon, PaletteIcon, CloseIcon, CopyIcon, CheckIcon } from "./Icons";

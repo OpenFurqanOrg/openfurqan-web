@@ -7,10 +7,6 @@ export const getLocalDateString = (date: Date = new Date()): string => {
 
 export const parseLocalDate = (value: string): Date => new Date(`${value}T00:00:00`);
 
-export const getDaysBetween = (date1: Date | number, date2: Date | number): number => {
-  return Math.floor((Number(date2) - Number(date1)) / 86400000);
-};
-
 // Verse key utilities
 export const verseKey = (surahNumber: number, ayahNumber: number): string =>
   `${surahNumber}:${ayahNumber}`;
@@ -38,19 +34,6 @@ export const normalizeQuranDisplayArabic = (text: string): string =>
 // Audio URL generator
 export const getAudioUrl = (baseUrl: string, surahNumber: number, ayahNumber: number): string =>
   `${baseUrl}/${pad(surahNumber)}${pad(ayahNumber)}.mp3`;
-
-
-
-// Debounce utility
-export const debounce = <T extends (...args: unknown[]) => void>(fn: T, delay: number) => {
-  let timeoutId: ReturnType<typeof setTimeout> | null = null;
-  return (...args: Parameters<T>) => {
-    if (timeoutId) {
-      clearTimeout(timeoutId);
-    }
-    timeoutId = setTimeout(() => fn(...args), delay);
-  };
-};
 
 // Throttle utility
 export const throttle = <T extends (...args: unknown[]) => void>(fn: T, limit: number) => {
@@ -96,10 +79,4 @@ export const copyToClipboard = async (text: string): Promise<boolean> => {
   } finally {
     document.body.removeChild(textarea);
   }
-};
-
-// Format reading progress
-export const formatProgress = (current: number, total: number) => {
-  const percentage = total > 0 ? Math.round((current / total) * 100) : 0;
-  return { current, total, percentage };
 };

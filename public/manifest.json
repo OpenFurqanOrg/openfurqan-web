@@ -1,7 +1,7 @@
 {
   "name": "OpenFurqan",
   "short_name": "OpenFurqan",
-  "description": "A modern Quran reader with translations in English, Bangla & Urdu. Word-by-word analysis, audio recitation, tafsir & memorization.",
+  "description": "Read the Quran with 160+ translations, word-by-word meanings, recitation, tafsir and memorization.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0e1418",

@@ -283,10 +283,7 @@ export default function SharePanel({
         aria-label="Share ayah"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Handle bar */}
         <div className="share-handle" />
-
-        {/* Ayah reference header */}
         <div className="share-header">
           <span className="share-reference">{reference}</span>
           <button className="share-close-btn" onClick={onClose} aria-label="Close">
@@ -295,8 +292,6 @@ export default function SharePanel({
             </svg>
           </button>
         </div>
-
-        {/* Social icons row */}
         <div className="share-socials">
           {SOCIAL_LINKS.map((social) => (
             <button
@@ -328,8 +323,6 @@ export default function SharePanel({
             <span className="share-social-label">More</span>
           </button>
         </div>
-
-        {/* Action buttons */}
         <div className="share-actions">
           <button className="share-action-btn" onClick={handleCopyText}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -351,8 +344,6 @@ export default function SharePanel({
             <span>{generatingImage ? "Generating..." : "Share as Image"}</span>
           </button>
         </div>
-
-        {/* Toast */}
         {toast && <span className="share-toast">{toast}</span>}
       </div>
 

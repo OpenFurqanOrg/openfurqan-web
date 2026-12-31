@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useLocalStorage } from "../../hooks";
 import { PRAYER_COUNTRIES, PRAYER_MADHABS, PRAYER_METHODS, STORAGE_KEYS } from "../../lib/constants";
 import { supportsHaptics } from "../../lib/haptics";
+import SettingsDataSection from "./SettingsDataSection";
 import type {
   NextPrayerPreview,
   PrayerLocationOption,
@@ -103,7 +104,6 @@ function SettingsModal({
     setActiveTab(initialTab === "prayer" ? "display" : initialTab);
   }, [initialTab]);
 
-  // Detect mobile device
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth <= 768);
@@ -115,7 +115,6 @@ function SettingsModal({
 
   useBackToClose(isOpen, onClose);
 
-  // Handle ESC key to close
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -188,7 +187,7 @@ function SettingsModal({
   const handleTabSelect = useCallback(
     (tab: SettingsTabId) => {
       setActiveTab(tab);
-      contentRef.current?.scrollTo(0, 0);
+      contentRef.current?.scrollTo({ top: 0, behavior: "instant" });
       onTabChange?.(tab);
     },
     [onTabChange]
@@ -205,15 +204,14 @@ function SettingsModal({
       ? { opacity: 1, y: 0 }
       : { opacity: 1 },
     exit: isMobile
-      ? { opacity: 0, y: "100%" }
-      : { opacity: 0 }
+      ? { opacity: 0, y: "100%", transition: { duration: 0.2, ease: "easeIn" as const } }
+      : { opacity: 0, transition: { duration: 0.12 } }
   };
 
   return (
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Backdrop */}
           <motion.div
             className="settings-backdrop"
             initial={{ opacity: 0 }}
@@ -222,8 +220,6 @@ function SettingsModal({
             transition={{ duration: 0.25 }}
             onClick={onClose}
           />
-
-          {/* Modal */}
           <motion.div
             className="settings-modal"
             role="dialog"
@@ -240,7 +236,6 @@ function SettingsModal({
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
             <div className="settings-header">
               <h3 className="settings-title">Settings</h3>
               <motion.button
@@ -255,8 +250,6 @@ function SettingsModal({
                 </svg>
               </motion.button>
             </div>
-
-            {/* Tab Switcher */}
             <div className="settings-tabs">
               {SETTINGS_TABS.map((tab) => (
                 <button
@@ -276,348 +269,310 @@ function SettingsModal({
                 </button>
               ))}
             </div>
-
-            {/* Content */}
-            <motion.div className="settings-content" ref={contentRef}>
-              <AnimatePresence mode="wait">
-                {activeTab === "display" && (
-                  <motion.div
-                    key="display"
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 20 }}
-                    transition={{ duration: 0.25 }}
-                    className="settings-tab-content"
-                  >
-                    <SettingsSection title="Reading" delay={0}>
-                      <label className="study-premium-toggle reader-preference-toggle">
-                        <span className="toggle-info">
-                          <span className="toggle-icon reader-preference-icon" aria-hidden="true">
-                            W
-                          </span>
-                          <span className="reader-preference-copy">
-                            <span className="toggle-label">Word-by-word meanings</span>
-                          </span>
+            <div className="settings-content" ref={contentRef}>
+              {activeTab === "display" && (
+                <div key="display" className="settings-tab-content">
+                  <SettingsSection title="Reading">
+                    <label className="study-premium-toggle reader-preference-toggle">
+                      <span className="toggle-info">
+                        <span className="toggle-icon reader-preference-icon" aria-hidden="true">
+                          W
                         </span>
-                        <span className={`toggle-switch ${showWordByWord ? "active" : ""}`}>
-                          <input
-                            type="checkbox"
-                            checked={showWordByWord}
-                            onChange={(event) => setShowWordByWord(event.target.checked)}
-                            aria-label="Show word-by-word meanings in Reader"
-                          />
-                          <span className="toggle-slider" aria-hidden="true" />
+                        <span className="reader-preference-copy">
+                          <span className="toggle-label">Word-by-word meanings</span>
                         </span>
-                      </label>
-                      <label className="study-premium-toggle reader-preference-toggle">
-                        <span className="toggle-info">
-                          <span className="toggle-icon reader-preference-icon" aria-hidden="true">
-                            ج
-                          </span>
-                          <span className="reader-preference-copy">
-                            <span className="toggle-label">Root details</span>
-                            <span className="reader-preference-description">
-                              Tap a word in the main Arabic ayah to open its meaning, root, and lexicon.
-                            </span>
+                      </span>
+                      <span className={`toggle-switch ${showWordByWord ? "active" : ""}`}>
+                        <input
+                          type="checkbox"
+                          checked={showWordByWord}
+                          onChange={(event) => setShowWordByWord(event.target.checked)}
+                          aria-label="Show word-by-word meanings in Reader"
+                        />
+                        <span className="toggle-slider" aria-hidden="true" />
+                      </span>
+                    </label>
+                    <label className="study-premium-toggle reader-preference-toggle">
+                      <span className="toggle-info">
+                        <span className="toggle-icon reader-preference-icon" aria-hidden="true">
+                          ج
+                        </span>
+                        <span className="reader-preference-copy">
+                          <span className="toggle-label">Root details</span>
+                          <span className="reader-preference-description">
+                            Tap a word in the main Arabic ayah to open its meaning, root, and lexicon.
                           </span>
                         </span>
-                        <span className={`toggle-switch ${showRootDetails ? "active" : ""}`}>
-                          <input
-                            type="checkbox"
-                            checked={showRootDetails}
-                            onChange={(event) => setShowRootDetails(event.target.checked)}
-                            aria-label="Open root details when tapping Arabic words"
-                          />
-                          <span className="toggle-slider" aria-hidden="true" />
+                      </span>
+                      <span className={`toggle-switch ${showRootDetails ? "active" : ""}`}>
+                        <input
+                          type="checkbox"
+                          checked={showRootDetails}
+                          onChange={(event) => setShowRootDetails(event.target.checked)}
+                          aria-label="Open root details when tapping Arabic words"
+                        />
+                        <span className="toggle-slider" aria-hidden="true" />
+                      </span>
+                    </label>
+                    <label className="study-premium-toggle">
+                      <span className="toggle-info">
+                        <span className="toggle-icon" aria-hidden="true">
+                          Aa
                         </span>
-                      </label>
+                        <span className="toggle-label">Show transliteration (Reader)</span>
+                      </span>
+                      <span className={`toggle-switch ${showTransliteration ? "active" : ""}`}>
+                        <input
+                          type="checkbox"
+                          checked={showTransliteration}
+                          onChange={(event) => setShowTransliteration(event.target.checked)}
+                          aria-label="Show English transliteration"
+                        />
+                        <span className="toggle-slider" aria-hidden="true" />
+                      </span>
+                    </label>
+                    {supportsHaptics() ? (
                       <label className="study-premium-toggle">
                         <span className="toggle-info">
-                          <span className="toggle-icon" aria-hidden="true">
-                            Aa
-                          </span>
-                          <span className="toggle-label">Show transliteration (Reader)</span>
+                          <span className="toggle-label">Vibrate on tap</span>
                         </span>
-                        <span className={`toggle-switch ${showTransliteration ? "active" : ""}`}>
+                        <span className={`toggle-switch ${hapticsOn ? "active" : ""}`}>
                           <input
                             type="checkbox"
-                            checked={showTransliteration}
-                            onChange={(event) => setShowTransliteration(event.target.checked)}
-                            aria-label="Show English transliteration"
+                            checked={hapticsOn}
+                            onChange={(event) => setHapticsOn(event.target.checked)}
+                            aria-label="Vibrate on tap"
                           />
                           <span className="toggle-slider" aria-hidden="true" />
                         </span>
                       </label>
-                      {supportsHaptics() ? (
-                        <label className="study-premium-toggle">
-                          <span className="toggle-info">
-                            <span className="toggle-label">Vibrate on tap</span>
-                          </span>
-                          <span className={`toggle-switch ${hapticsOn ? "active" : ""}`}>
-                            <input
-                              type="checkbox"
-                              checked={hapticsOn}
-                              onChange={(event) => setHapticsOn(event.target.checked)}
-                              aria-label="Vibrate on tap"
-                            />
-                            <span className="toggle-slider" aria-hidden="true" />
-                          </span>
-                        </label>
-                      ) : null}
-                    </SettingsSection>
+                    ) : null}
+                  </SettingsSection>
+                  <SettingsSection title="Translations">
+                    <TranslationChips
+                      selectedIds={selectedTranslations}
+                      onChange={setSelectedTranslations}
+                    />
+                  </SettingsSection>
+                  <SettingsSection title="Arabic Font">
+                    <select
+                      className="settings-select"
+                      value={arabicFontId}
+                      onChange={(e) => setArabicFontId(e.target.value)}
+                    >
+                      {(arabicFonts || []).map((font) => (
+                        <option key={font.id} value={font.id}>
+                          {font.label}
+                        </option>
+                      ))}
+                    </select>
+                  </SettingsSection>
+                  <SettingsSection title="Text Size">
+                    <PremiumSlider
+                      label="Arabic"
+                      icon="ع"
+                      value={fontScale.arabic}
+                      min={0.8}
+                      max={1.4}
+                      step={0.05}
+                      onChange={handleArabicScale}
+                    />
+                    <PremiumSlider
+                      label="Translation"
+                      icon="A"
+                      value={fontScale.translation}
+                      min={0.9}
+                      max={1.4}
+                      step={0.05}
+                      onChange={handleTranslationScale}
+                    />
+                  </SettingsSection>
 
-                    {/* Translation Section */}
-                    <SettingsSection title="Translations" delay={0.05}>
-                      <TranslationChips
-                        selectedIds={selectedTranslations}
-                        onChange={setSelectedTranslations}
-                      />
-                    </SettingsSection>
+                  <SettingsDataSection />
+                </div>
+              )}
 
-                    {/* Arabic Font Section */}
-                    <SettingsSection title="Arabic Font" delay={0.1}>
+              {activeTab === "audio" && (
+                <div key="audio" className="settings-tab-content">
+                  <SettingsSection title="Reciter">
+                    <div className="reciter-grid">
+                      {(reciters || []).map((reciter) => (
+                        <ReciterCard
+                          key={reciter.id}
+                          reciter={reciter}
+                          isSelected={reciterId === reciter.id}
+                          onSelect={setReciterId}
+                        />
+                      ))}
+                    </div>
+                  </SettingsSection>
+                </div>
+              )}
+
+              {activeTab === "prayer" && (
+                <div key="prayer" className="settings-tab-content">
+                  <SettingsSection title="Location">
+                    <label className="settings-field">
+                      <span className="settings-field-label">Country</span>
                       <select
                         className="settings-select"
-                        value={arabicFontId}
-                        onChange={(e) => setArabicFontId(e.target.value)}
+                        value={prayerSettings.countryCode}
+                        onChange={(event) => {
+                          const code = event.target.value;
+                          const country = PRAYER_COUNTRIES.find((item) => item.code === code);
+                          setPrayerSettings((prev) => ({
+                            ...prev,
+                            countryCode: code,
+                            countryName: country?.name || "",
+                            city: "",
+                            latitude: null,
+                            longitude: null,
+                            geonameId: null
+                          }));
+                        }}
                       >
-                        {(arabicFonts || []).map((font) => (
-                          <option key={font.id} value={font.id}>
-                            {font.label}
+                        <option value="">Select country</option>
+                        {PRAYER_COUNTRIES.map((country) => (
+                          <option key={country.code} value={country.code}>
+                            {country.name}
                           </option>
                         ))}
                       </select>
-                    </SettingsSection>
+                    </label>
 
-                    {/* Text Size Section */}
-                    <SettingsSection title="Text Size" delay={0.15}>
-                      <PremiumSlider
-                        label="Arabic"
-                        icon="ع"
-                        value={fontScale.arabic}
-                        min={0.8}
-                        max={1.4}
-                        step={0.05}
-                        onChange={handleArabicScale}
+                    <label className="settings-field">
+                      <span className="settings-field-label">City</span>
+                      <input
+                        className="settings-input"
+                        type="text"
+                        placeholder="Start typing city..."
+                        value={prayerSettings.city}
+                        onChange={(event) =>
+                          setPrayerSettings((prev) => ({
+                            ...prev,
+                            city: event.target.value,
+                            latitude: null,
+                            longitude: null,
+                            geonameId: null
+                          }))
+                        }
                       />
-                      <PremiumSlider
-                        label="Translation"
-                        icon="A"
-                        value={fontScale.translation}
-                        min={0.9}
-                        max={1.4}
-                        step={0.05}
-                        onChange={handleTranslationScale}
-                      />
-                    </SettingsSection>
-                  </motion.div>
-                )}
+                      <p className="settings-field-hint">
+                        Select from suggestions to lock exact GeoNames coordinates.
+                      </p>
+                      {locationStatus === "loading" && (
+                        <div className="prayer-city-options-status">Searching cities...</div>
+                      )}
+                      {locationStatus === "error" && (
+                        <div className="prayer-city-options-status">
+                          Unable to load city list. Please try again.
+                        </div>
+                      )}
+                      {locationOptions.length > 0 && (
+                        <div className="prayer-city-options" role="listbox" aria-label="City options">
+                          {locationOptions.map((option) => (
+                            <button
+                              key={`${option.countryCode}-${option.city}-${option.latitude}-${option.longitude}`}
+                              type="button"
+                              className="prayer-city-option"
+                              onClick={() => {
+                                setPrayerSettings((prev) => ({
+                                  ...prev,
+                                  countryCode: option.countryCode,
+                                  countryName: option.country,
+                                  city: option.city,
+                                  timezone: option.timezone || prev.timezone,
+                                  latitude: option.latitude,
+                                  longitude: option.longitude,
+                                  geonameId: option.geonameId
+                                }));
+                                setLocationOptions([]);
+                              }}
+                            >
+                              <span>{option.city}, {option.countryCode}</span>
+                              <span>{option.timezone}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </label>
+                  </SettingsSection>
 
-                {activeTab === "audio" && (
-                  <motion.div
-                    key="audio"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.25 }}
-                    className="settings-tab-content"
-                  >
-                    {/* Reciter Section */}
-                    <SettingsSection title="Reciter" delay={0}>
-                      <div className="reciter-grid">
-                        {(reciters || []).map((reciter, index) => (
-                          <motion.div
-                            key={reciter.id}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.03 }}
-                          >
-                            <ReciterCard
-                              reciter={reciter}
-                              isSelected={reciterId === reciter.id}
-                              onSelect={setReciterId}
-                            />
-                          </motion.div>
+                  <SettingsSection title="Calculation">
+                    <label className="settings-field">
+                      <span className="settings-field-label">Method</span>
+                      <select
+                        className="settings-select"
+                        value={prayerSettings.method}
+                        onChange={(event) =>
+                          setPrayerSettings((prev) => ({
+                            ...prev,
+                            method: event.target.value
+                          }))
+                        }
+                      >
+                        {PRAYER_METHODS.map((method) => (
+                          <option key={method.id} value={method.id}>
+                            {method.label}
+                          </option>
                         ))}
-                      </div>
-                    </SettingsSection>
-                  </motion.div>
-                )}
+                      </select>
+                    </label>
+                    <label className="settings-field">
+                      <span className="settings-field-label">Madhab</span>
+                      <select
+                        className="settings-select"
+                        value={prayerSettings.madhab}
+                        onChange={(event) =>
+                          setPrayerSettings((prev) => ({
+                            ...prev,
+                            madhab: event.target.value
+                          }))
+                        }
+                      >
+                        {PRAYER_MADHABS.map((madhab) => (
+                          <option key={madhab.id} value={madhab.id}>
+                            {madhab.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="settings-field">
+                      <span className="settings-field-label">Timezone</span>
+                      <input
+                        className="settings-input"
+                        type="text"
+                        placeholder="Area/City"
+                        value={prayerSettings.timezone}
+                        onChange={(event) =>
+                          setPrayerSettings((prev) => ({
+                            ...prev,
+                            timezone: event.target.value
+                          }))
+                        }
+                      />
+                    </label>
+                  </SettingsSection>
 
-                {activeTab === "prayer" && (
-                  <motion.div
-                    key="prayer"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.25 }}
-                    className="settings-tab-content"
-                  >
-                    <SettingsSection title="Location" delay={0}>
-                      <label className="settings-field">
-                        <span className="settings-field-label">Country</span>
-                        <select
-                          className="settings-select"
-                          value={prayerSettings.countryCode}
-                          onChange={(event) => {
-                            const code = event.target.value;
-                            const country = PRAYER_COUNTRIES.find((item) => item.code === code);
-                            setPrayerSettings((prev) => ({
-                              ...prev,
-                              countryCode: code,
-                              countryName: country?.name || "",
-                              city: "",
-                              latitude: null,
-                              longitude: null,
-                              geonameId: null
-                            }));
-                          }}
-                        >
-                          <option value="">Select country</option>
-                          {PRAYER_COUNTRIES.map((country) => (
-                            <option key={country.code} value={country.code}>
-                              {country.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label className="settings-field">
-                        <span className="settings-field-label">City</span>
-                        <input
-                          className="settings-input"
-                          type="text"
-                          placeholder="Start typing city..."
-                          value={prayerSettings.city}
-                          onChange={(event) =>
-                            setPrayerSettings((prev) => ({
-                              ...prev,
-                              city: event.target.value,
-                              latitude: null,
-                              longitude: null,
-                              geonameId: null
-                            }))
-                          }
-                        />
-                        <p className="settings-field-hint">
-                          Select from suggestions to lock exact GeoNames coordinates.
-                        </p>
-                        {locationStatus === "loading" && (
-                          <div className="prayer-city-options-status">Searching cities...</div>
-                        )}
-                        {locationStatus === "error" && (
-                          <div className="prayer-city-options-status">
-                            Unable to load city list. Please try again.
-                          </div>
-                        )}
-                        {locationOptions.length > 0 && (
-                          <div className="prayer-city-options" role="listbox" aria-label="City options">
-                            {locationOptions.map((option) => (
-                              <button
-                                key={`${option.countryCode}-${option.city}-${option.latitude}-${option.longitude}`}
-                                type="button"
-                                className="prayer-city-option"
-                                onClick={() => {
-                                  setPrayerSettings((prev) => ({
-                                    ...prev,
-                                    countryCode: option.countryCode,
-                                    countryName: option.country,
-                                    city: option.city,
-                                    timezone: option.timezone || prev.timezone,
-                                    latitude: option.latitude,
-                                    longitude: option.longitude,
-                                    geonameId: option.geonameId
-                                  }));
-                                  setLocationOptions([]);
-                                }}
-                              >
-                                <span>{option.city}, {option.countryCode}</span>
-                                <span>{option.timezone}</span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </label>
-                    </SettingsSection>
-
-                    <SettingsSection title="Calculation" delay={0.05}>
-                      <label className="settings-field">
-                        <span className="settings-field-label">Method</span>
-                        <select
-                          className="settings-select"
-                          value={prayerSettings.method}
-                          onChange={(event) =>
-                            setPrayerSettings((prev) => ({
-                              ...prev,
-                              method: event.target.value
-                            }))
-                          }
-                        >
-                          {PRAYER_METHODS.map((method) => (
-                            <option key={method.id} value={method.id}>
-                              {method.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="settings-field">
-                        <span className="settings-field-label">Madhab</span>
-                        <select
-                          className="settings-select"
-                          value={prayerSettings.madhab}
-                          onChange={(event) =>
-                            setPrayerSettings((prev) => ({
-                              ...prev,
-                              madhab: event.target.value
-                            }))
-                          }
-                        >
-                          {PRAYER_MADHABS.map((madhab) => (
-                            <option key={madhab.id} value={madhab.id}>
-                              {madhab.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="settings-field">
-                        <span className="settings-field-label">Timezone</span>
-                        <input
-                          className="settings-input"
-                          type="text"
-                          placeholder="Area/City"
-                          value={prayerSettings.timezone}
-                          onChange={(event) =>
-                            setPrayerSettings((prev) => ({
-                              ...prev,
-                              timezone: event.target.value
-                            }))
-                          }
-                        />
-                      </label>
-                    </SettingsSection>
-
-                    <SettingsSection title="Next Prayer" delay={0.1}>
-                      <div className="prayer-preview-card">
-                        <p className="prayer-preview-main">
-                          {hasPrayerLocation && nextPrayerPreview
-                            ? `${nextPrayerPreview.name} - ${nextPrayerPreview.time}`
-                            : "Set country and city to preview next prayer"}
-                        </p>
-                        <p className="prayer-preview-sub">
-                          {hasPrayerLocation
-                            ? prayerSettings.geonameId
-                              ? `${prayerSettings.city}, ${prayerSettings.countryCode} • GeoNames #${prayerSettings.geonameId}`
-                              : `${prayerSettings.city}, ${prayerSettings.countryCode}`
-                            : "Location options are kept here to avoid clutter on the reader."}
-                        </p>
-                      </div>
-                    </SettingsSection>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
-
-            {/* Footer hint */}
+                  <SettingsSection title="Next Prayer">
+                    <div className="prayer-preview-card">
+                      <p className="prayer-preview-main">
+                        {hasPrayerLocation && nextPrayerPreview
+                          ? `${nextPrayerPreview.name} - ${nextPrayerPreview.time}`
+                          : "Set country and city to preview next prayer"}
+                      </p>
+                      <p className="prayer-preview-sub">
+                        {hasPrayerLocation
+                          ? prayerSettings.geonameId
+                            ? `${prayerSettings.city}, ${prayerSettings.countryCode} • GeoNames #${prayerSettings.geonameId}`
+                            : `${prayerSettings.city}, ${prayerSettings.countryCode}`
+                          : "Location options are kept here to avoid clutter on the reader."}
+                      </p>
+                    </div>
+                  </SettingsSection>
+                </div>
+              )}
+            </div>
             <div className="settings-footer">
               <span className="settings-hint">
                 {isMobile ? "Tap outside to close" : "Press ESC to close"}

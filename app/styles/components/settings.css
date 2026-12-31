@@ -1,5 +1,5 @@
 /* ============================================
-   Settings Modal — Clean Modern Design
+   Settings window
    Solid backgrounds, no glassmorphism
    ============================================ */
 
@@ -33,7 +33,7 @@
   flex-direction: column;
 }
 
-/* Header — minimal, clean */
+/* Header */
 .settings-header {
   display: flex;
   justify-content: space-between;
@@ -64,9 +64,11 @@
   transition: color 0.15s ease, background 0.15s ease;
 }
 
-.settings-close-btn:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text);
+@media (hover: hover) {
+  .settings-close-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+  }
 }
 
 .settings-close-btn svg {
@@ -74,7 +76,7 @@
   height: 15px;
 }
 
-/* Tabs — underline-style, clean segmented control */
+/* Tabs */
 .settings-tabs {
   display: flex;
   gap: 0;
@@ -98,8 +100,10 @@
   transition: color 0.15s ease;
 }
 
-.settings-tab:hover .tab-label {
-  color: var(--text);
+@media (hover: hover) {
+  .settings-tab:hover .tab-label {
+    color: var(--text);
+  }
 }
 
 .settings-tab.active {
@@ -172,6 +176,11 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
+  animation: settings-tab-in 0.15s ease-out;
+}
+
+@keyframes settings-tab-in {
+  from { opacity: 0; }
 }
 
 /* Settings Section — no card/border, just grouped content */
@@ -235,6 +244,22 @@
   color: var(--muted);
   font-size: 0.72rem;
   line-height: 1.45;
+}
+
+.settings-data-text {
+  max-width: none;
+  margin: 0;
+}
+
+.settings-data-text:empty {
+  display: none;
+}
+
+.settings-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
 }
 
 /* Select — solid input field */
@@ -302,51 +327,6 @@
   opacity: 0.7;
 }
 
-
-/* Segmented Control - Apple Style */
-.segmented-control {
-  position: relative;
-  display: flex;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: var(--radius-md);
-  padding: 4px;
-  gap: 4px;
-}
-
-.segmented-indicator {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  height: calc(100% - 8px);
-  background: var(--segmented-active-bg, linear-gradient(135deg, var(--accent-2-alpha-25) 0%, var(--accent-2-alpha-15) 100%));
-  border-radius: var(--radius-sm);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-.segmented-btn {
-  flex: 1;
-  position: relative;
-  z-index: 1;
-  padding: 10px 12px;
-  border: none;
-  background: transparent;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--muted);
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-  transition: color 0.25s ease;
-  white-space: nowrap;
-}
-
-.segmented-btn.active {
-  color: var(--accent-contrast);
-}
-
-.segmented-btn:hover:not(.active) {
-  color: var(--text);
-}
-
 /* ── Translation Chips — clean list rows ── */
 .translation-picker {
   display: grid;
@@ -398,8 +378,10 @@
   background: transparent;
 }
 
-.translation-chip:hover {
-  background: rgba(255, 255, 255, 0.04);
+@media (hover: hover) {
+  .translation-chip:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
 }
 
 .translation-chip.selected {
@@ -515,7 +497,7 @@
   }
 }
 
-/* ── Premium Slider — clean, minimal ── */
+/* Slider */
 .premium-slider {
   display: flex;
   flex-direction: column;
@@ -620,8 +602,10 @@
   transition: transform 0.12s ease;
 }
 
-.slider-input::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
+@media (hover: hover) {
+  .slider-input::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
 }
 
 .slider-input::-webkit-slider-thumb:active {
@@ -673,8 +657,10 @@
   background: transparent;
 }
 
-.reciter-card:hover {
-  background: rgba(255, 255, 255, 0.04);
+@media (hover: hover) {
+  .reciter-card:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
 }
 
 .reciter-card.selected {
@@ -964,12 +950,6 @@
     font-size: 1.25rem;
   }
 
-  .segmented-btn {
-    padding: 12px 6px;
-    font-size: 0.75rem;
-    min-height: 44px;
-  }
-
   .slider-icon {
     width: 32px;
     height: 32px;
@@ -1011,7 +991,7 @@
 
 /* =============================================
    COMPREHENSIVE MOBILE OPTIMIZATIONS
-   Apple Human Interface Guidelines Compliance
+   Phone layout
    ============================================= */
 
 /* Safe Area Insets for Notched Phones (iPhone X+) */
@@ -1024,63 +1004,19 @@
     padding-right: env(safe-area-inset-right);
   }
 
-  .settings-modal-container {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
   .quick-panel {
     padding-bottom: max(20px, env(safe-area-inset-bottom));
   }
 
   /* Fixed positioned elements */
-  .toolbar,
-  .bottom-nav,
-  .floating-player {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
 
   .study-header {
     padding-top: max(16px, env(safe-area-inset-top));
   }
 }
 
-/* 44px Minimum Touch Targets (Apple HIG Standard) */
+/* Touch targets of at least 44px */
 @media (max-width: 768px) {
-
-  /* Base button reset for touch */
-  .settings-modal-overlay button,
-  .settings-modal-overlay [role="button"],
-  .settings-modal-overlay .btn,
-  .settings-modal-overlay a.btn {
-    min-height: 44px;
-    min-width: 44px;
-    -webkit-tap-highlight-color: var(--accent-2-alpha-15);
-    touch-action: manipulation;
-  }
-
-  /* Ayah card action buttons - 44px hit area, compact visual */
-  .settings-modal-overlay .ayah-action,
-  .settings-modal-overlay .ayah-btn,
-  .settings-modal-overlay .study-ayah-action {
-    /* 44px tap target via padding, not min-height */
-    position: relative;
-    padding: 10px;
-    margin: -6px;
-    /* Extend tap area without affecting layout */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* Extended hit area using pseudo-element */
-  .settings-modal-overlay .ayah-action::before,
-  .settings-modal-overlay .ayah-btn::before,
-  .settings-modal-overlay .study-ayah-action::before {
-    content: "";
-    position: absolute;
-    inset: -6px;
-    z-index: -1;
-  }
 
   /* Compact Card Layout for Mobile */
   .ayah-card,
@@ -1091,13 +1027,7 @@
     /* Slightly smaller radius for mobile */
   }
 
-  /* Tighter list spacing */
-  .study-reading-area .study-content {
-    gap: 16px !important;
-    /* Reduced from 24px */
-  }
-
-  /* Surah List Mobile Optimization - Apple Standard Row Size */
+  /* Surah list on phones */
   .surah-item {
     padding: 16px 18px !important;
     min-height: 64px;
@@ -1139,7 +1069,6 @@
 
   /* Settings toggles and chips */
   .translation-chip,
-  .study-reciter-chip,
   .reciter-card {
     min-height: 56px;
   }
@@ -1153,20 +1082,7 @@
     min-height: 32px;
   }
 
-  /* Segmented control buttons */
-  .segmented-btn {
-    min-height: 44px;
-    padding: 12px 16px;
-  }
-
-  /* Tab buttons */
-  .settings-tab-btn {
-    min-height: 48px;
-    padding: 14px 20px;
-  }
-
   /* Navigation and close buttons */
-  .modal-close-btn,
   .study-back-btn,
   .quick-panel-close {
     min-width: 44px;
@@ -1189,13 +1105,6 @@
 
   /* Study rail buttons */
   .study-rail-btn {
-    min-width: 48px;
-    min-height: 48px;
-  }
-
-  /* FAB and floating buttons */
-  .study-fab,
-  .floating-btn {
     min-width: 48px;
     min-height: 48px;
   }
@@ -1256,24 +1165,15 @@
   }
 
   /* Settings labels */
-  .section-title,
-  .study-settings-title {
+  .section-title {
     font-size: 0.75rem;
     letter-spacing: 0.06em;
   }
 
   .chip-label,
   .reciter-name,
-  .reciter-chip-name,
   .toggle-label {
     font-size: 0.95rem;
-  }
-
-  /* Hints and secondary text */
-  .chips-hint,
-  .settings-footer-hint,
-  .meta-text {
-    font-size: 0.8rem;
   }
 }
 
@@ -1281,15 +1181,6 @@
 @media (max-width: 375px) {
   html {
     font-size: 15px;
-  }
-
-  .settings-modal-container {
-    padding: 16px;
-  }
-
-  .settings-tab-btn {
-    padding: 12px 14px;
-    font-size: 0.8rem;
   }
 
   .reciter-card,
@@ -1306,43 +1197,13 @@
 /* Touch Feedback Enhancements */
 @media (max-width: 768px) {
 
-  /* Active states for touch feedback */
-  .settings-modal-overlay button:active,
-  .settings-modal-overlay [role="button"]:active,
-  .settings-modal-overlay .btn:active {
-    opacity: 0.85;
-    transform: scale(0.98);
-  }
-
-  .settings-modal-overlay .translation-chip:active,
-  .settings-modal-overlay .reciter-card:active,
-  .settings-modal-overlay .study-reciter-chip:active {
-    transform: scale(0.98);
-  }
-
-  .settings-modal-overlay .ayah-action:active,
-  .settings-modal-overlay .study-ayah-action:active {
-    transform: scale(0.9);
-  }
-
-  /* Prevent text selection on interactive elements */
-  .settings-modal-overlay button,
-  .settings-modal-overlay [role="button"],
-  .settings-modal-overlay .ayah-action,
-  .settings-modal-overlay .translation-chip,
-  .settings-modal-overlay .reciter-card {
-    -webkit-user-select: none;
-    user-select: none;
-  }
-
   /* Smooth scrolling */
-  .settings-content,
-  .settings-modal-overlay .quick-panel-content {
+  .settings-content {
     -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
   }
 
-  /* Hide scrollbars on mobile for cleaner look */
+  /* Phones: no scrollbars */
   .settings-content::-webkit-scrollbar {
     display: none;
   }
@@ -1362,17 +1223,6 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .settings-modal-container {
-    animation: none !important;
-  }
-}
-
-/* Dark Mode Optimization (for OLED screens) */
-@media (prefers-color-scheme: dark) {
-  .app-container {
-    background-color: #000;
   }
 }
 
@@ -1419,10 +1269,4 @@
 :root[data-theme="bw"] .settings-input:focus {
   border-color: rgba(0, 0, 0, 0.25);
   box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
-}
-
-
-/* Segmented control active */
-:root[data-theme="bw"] .segmented-control-indicator {
-  background: #111;
 }

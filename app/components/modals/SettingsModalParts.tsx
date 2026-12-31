@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo, useDeferredValue, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ALL_TRANSLATIONS, DEFAULT_TRANSLATION_ID, searchTranslations } from "../../lib/translations";
@@ -31,7 +31,6 @@ export type ReciterCardProps = {
 export type SettingsSectionProps = {
   title: string;
   children: ReactNode;
-  delay?: number;
 };
 
 export const SETTINGS_TABS = [
@@ -39,17 +38,23 @@ export const SETTINGS_TABS = [
   { id: "audio", label: "Audio", icon: "♫" }
 ] as const;
 
+// Enough to fill the list's window. The rest follow once Settings is on screen.
+const FIRST_CHIPS = 16;
+
 export const TranslationChips = memo(function TranslationChips({
   selectedIds,
   onChange
 }: TranslationChipsProps) {
   const [query, setQuery] = useState("");
   const selected = new Set(selectedIds);
-  const matches = query.trim() ? searchTranslations(query) : ALL_TRANSLATIONS;
-  const options = [
-    ...matches.filter(option => selected.has(option.id)),
-    ...matches.filter(option => !selected.has(option.id))
-  ];
+  const allOptions = useMemo(() => {
+    const matches = query.trim() ? searchTranslations(query) : ALL_TRANSLATIONS;
+    return [
+      ...matches.filter(option => selectedIds.includes(option.id)),
+      ...matches.filter(option => !selectedIds.includes(option.id))
+    ];
+  }, [query, selectedIds]);
+  const options = useDeferredValue(allOptions, allOptions.slice(0, FIRST_CHIPS));
 
   const toggleTranslation = (id: string) => {
     const isSelected = selectedIds.includes(id);
@@ -180,16 +185,11 @@ export const ReciterCard = memo(function ReciterCard({ reciter, isSelected, onSe
   );
 });
 
-export const SettingsSection = memo(function SettingsSection({ title, children, delay = 0 }: SettingsSectionProps) {
+export const SettingsSection = memo(function SettingsSection({ title, children }: SettingsSectionProps) {
   return (
-    <motion.div
-      className="settings-section"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-    >
+    <div className="settings-section">
       <h4 className="section-title">{title}</h4>
       <div className="section-content">{children}</div>
-    </motion.div>
+    </div>
   );
 });

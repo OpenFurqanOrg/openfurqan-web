@@ -4,6 +4,7 @@ import { SURAHS } from "./data/surahs";
 const BASE = "https://openfurqan.com";
 // Update this only when the content of these pages changes.
 const LAST_MODIFIED = new Date("2026-12-29");
+const INFO_PAGES_MODIFIED = new Date("2026-12-31");
 
 /**
  * Generates a sitemap index with one sitemap per group:
@@ -52,13 +53,13 @@ export default async function sitemap(
       },
       {
         url: `${BASE}/about`,
-        lastModified: LAST_MODIFIED,
+        lastModified: INFO_PAGES_MODIFIED,
         changeFrequency: "monthly" as const,
         priority: 0.7
       },
       {
         url: `${BASE}/faq`,
-        lastModified: LAST_MODIFIED,
+        lastModified: INFO_PAGES_MODIFIED,
         changeFrequency: "monthly" as const,
         priority: 0.7
       },
@@ -70,7 +71,7 @@ export default async function sitemap(
       },
       {
         url: `${BASE}/privacy`,
-        lastModified: LAST_MODIFIED,
+        lastModified: INFO_PAGES_MODIFIED,
         changeFrequency: "yearly" as const,
         priority: 0.3
       },

@@ -2,11 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
     clamp,
     pad,
-    debounce,
     throttle,
     copyToClipboard,
-    formatProgress,
-    getDaysBetween,
     getLocalDateString,
     parseLocalDate
 } from "./utils";
@@ -40,41 +37,6 @@ describe("pad", () => {
 
     it("does not truncate longer values", () => {
         expect(pad(1000, 3)).toBe("1000");
-    });
-});
-
-describe("debounce", () => {
-    beforeEach(() => {
-        vi.useFakeTimers();
-    });
-
-    afterEach(() => {
-        vi.useRealTimers();
-    });
-
-    it("delays invocation until after the delay", () => {
-        const fn = vi.fn();
-        const debounced = debounce(fn, 100);
-
-        debounced();
-        expect(fn).not.toHaveBeenCalled();
-
-        vi.advanceTimersByTime(100);
-        expect(fn).toHaveBeenCalledOnce();
-    });
-
-    it("resets the timer on subsequent calls", () => {
-        const fn = vi.fn();
-        const debounced = debounce(fn, 100);
-
-        debounced();
-        vi.advanceTimersByTime(80);
-        debounced();
-        vi.advanceTimersByTime(80);
-        expect(fn).not.toHaveBeenCalled();
-
-        vi.advanceTimersByTime(20);
-        expect(fn).toHaveBeenCalledOnce();
     });
 });
 
@@ -147,29 +109,6 @@ describe("copyToClipboard", () => {
         Object.assign(navigator, { clipboard: undefined });
         const result = await copyToClipboard("test");
         expect(result).toBe(false);
-    });
-});
-
-describe("formatProgress", () => {
-    it("computes correct percentage", () => {
-        expect(formatProgress(25, 100)).toEqual({ current: 25, total: 100, percentage: 25 });
-    });
-
-    it("rounds percentage", () => {
-        expect(formatProgress(1, 3)).toEqual({ current: 1, total: 3, percentage: 33 });
-    });
-});
-
-describe("getDaysBetween", () => {
-    it("computes correct number of days", () => {
-        const a = new Date("2024-01-01").getTime();
-        const b = new Date("2024-01-10").getTime();
-        expect(getDaysBetween(a, b)).toBe(9);
-    });
-
-    it("returns 0 for same day", () => {
-        const a = new Date("2024-01-01").getTime();
-        expect(getDaysBetween(a, a)).toBe(0);
     });
 });
 

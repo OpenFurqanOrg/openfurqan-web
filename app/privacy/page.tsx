@@ -29,7 +29,8 @@ export default function PrivacyPage() {
         <header className="seo-header">
           <h1 className="seo-english-title">Privacy Policy</h1>
           <p className="seo-translation">
-            For the OpenFurqan app on Android (com.openfurqan.app). Last updated 29 October 2026.
+            For the OpenFurqan app on Android (com.openfurqan.app). This website has its own section below. Last
+            updated 31 December 2026.
           </p>
         </header>
 
@@ -108,6 +109,21 @@ export default function PrivacyPage() {
             While a recitation plays, the app shows a playback control in your notifications and on
             the lock screen. If you turn on Ayah of the day in Settings, it also sends one quiet
             notification a day, at the time you choose. It sends no other notifications.
+          </p>
+        </section>
+
+        <section className="info-section" id="website">
+          <h2 className="info-section-title">This website</h2>
+          <p className="info-text">
+            On openfurqan.com, your notes, bookmarks, recordings, progress and settings are kept in your
+            browser and are never uploaded. Clearing your browser&#39;s data removes them, and some
+            browsers clear a site you haven&#39;t opened for a while. You can save a copy as a file, and
+            restore it, in Settings.
+          </p>
+          <p className="info-text">
+            The website counts visits and measures how fast pages load, with Vercel, the company that
+            hosts it. This uses no cookies and doesn&#39;t tell us who you are. Recitations are played
+            from other servers, which see your internet address, as every website you open does.
           </p>
         </section>
 

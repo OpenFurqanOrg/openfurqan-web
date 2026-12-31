@@ -11,7 +11,7 @@ type Tip = {
 const TIPS: Tip[] = [
   {
     id: "study-enter",
-    message: "Tap the Tools icon to customize your reading experience",
+    message: "Tap the Tools icon to change the text size, reciter and more",
   },
   {
     id: "tools-open",

@@ -23,10 +23,6 @@ type UseAudioPlaybackOptions = {
   surahByNumber?: Map<number, SurahSummary>;
 };
 
-/**
- * Hook for managing audio playback state and controls
- * Extracted from page.js to improve code organization
- */
 export function useAudioPlayback({
   selectedSurah,
   memorizeConfig,

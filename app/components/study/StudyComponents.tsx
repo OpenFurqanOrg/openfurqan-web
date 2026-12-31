@@ -10,18 +10,6 @@ type ProgressRingProps = {
   strokeWidth?: number;
 };
 
-type FloatingButtonProps = {
-  icon?: ReactNode;
-  label?: string;
-  onClick: () => void;
-  active?: boolean;
-  variant?: string;
-};
-
-/**
- * Progress Ring Component
- * Circular progress indicator for study mode
- */
 export const ProgressRing = ({ progress, size = 40, strokeWidth = 3 }: ProgressRingProps) => {
   const radius = (size - strokeWidth) / 2;
   const circumference = radius * 2 * Math.PI;
@@ -54,32 +42,7 @@ export const ProgressRing = ({ progress, size = 40, strokeWidth = 3 }: ProgressR
   );
 };
 
-/**
- * Floating Action Button
- * Animated button for study mode actions
- */
-export const FloatingButton = ({
-  icon,
-  label,
-  onClick,
-  active,
-  variant = "default"
-}: FloatingButtonProps) => (
-  <motion.button
-    className={`study-fab ${variant} ${active ? "active" : ""}`}
-    onClick={onClick}
-    whileHover={{ scale: 1.05 }}
-    whileTap={{ scale: 0.95 }}
-    title={label}
-  >
-    {icon}
-  </motion.button>
-);
-
-/**
- * Quick Panel Component
- * Docked/overlay panel for study mode settings
- */
+/** The side panel on a computer, and the sheet on a phone. */
 export const QuickPanel = ({
   isOpen,
   onClose,
@@ -120,31 +83,5 @@ export const QuickPanel = ({
         <div className="quick-panel-content">{children}</div>
       </motion.aside>
     </>
-  );
-};
-
-/**
- * Stats Card Component
- * Display stat with icon and value
- */
-export const StatCard = ({
-  label,
-  value,
-  icon,
-  tone = "accent"
-}: {
-  label: string;
-  value: string | number;
-  icon?: ReactNode;
-  tone?: "accent" | "accent-2" | "amber" | "violet";
-}) => {
-  return (
-    <div className={`study-stat-card stat-tone-${tone}`}>
-      <div className="stat-icon">{icon}</div>
-      <div className="stat-info">
-        <span className="stat-value">{value}</span>
-        <span className="stat-label">{label}</span>
-      </div>
-    </div>
   );
 };

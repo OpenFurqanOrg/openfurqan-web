@@ -289,7 +289,7 @@ export default function StudyQuickPanelStudyTab({
               <span className="qp-almost-text">
                 {almostDone.slice(0, 2).map((surah) => surah.name).join(" & ")}
                 {almostDone.length > 2 ? ` +${almostDone.length - 2}` : ""}
-                {" — almost complete"}
+                {": almost complete"}
               </span>
             </div>
           )}
@@ -385,7 +385,7 @@ export default function StudyQuickPanelStudyTab({
           </div>
           <p className="plan-range-text">
             {planSummary.startVerse && planSummary.endVerse
-              ? `${surahByNumber?.get(planSummary.startVerse.surah)?.englishName || "Surah"} ${planSummary.startVerse.ayah} — ${surahByNumber?.get(planSummary.endVerse.surah)?.englishName || "Surah"} ${planSummary.endVerse.ayah}`
+              ? `${surahByNumber?.get(planSummary.startVerse.surah)?.englishName || "Surah"} ${planSummary.startVerse.ayah} – ${surahByNumber?.get(planSummary.endVerse.surah)?.englishName || "Surah"} ${planSummary.endVerse.ayah}`
               : "Set up your reading plan"}
           </p>
           {planSummary.startVerse && (

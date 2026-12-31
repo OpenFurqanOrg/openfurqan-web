@@ -107,7 +107,6 @@ export default async function SurahPage({ params }: Props) {
         <Link href="/" className="seo-wordmark" aria-label="OpenFurqan home">
           Open<span>Furqan</span>
         </Link>
-        {/* Header */}
         <header className="seo-header">
           <p className="seo-arabic-title" lang="ar" dir="rtl">{surah.arabicName}</p>
           <h1 className="seo-english-title">Surah {surah.englishName}</h1>
@@ -120,8 +119,6 @@ export default async function SurahPage({ params }: Props) {
             <span>{surah.ayahCount} ayahs</span>
           </div>
         </header>
-
-        {/* Full Surah Verses */}
         <section>
           {allVerses.map((v) => (
             <article key={v.num} className="seo-verse">
@@ -133,16 +130,12 @@ export default async function SurahPage({ params }: Props) {
             </article>
           ))}
         </section>
-
-        {/* CTA */}
         <div className="seo-cta-section">
           <Link href={`/?surah=${surah.number}`} className="seo-cta">
             Open in Reader &rarr;
           </Link>
           <SeoPlayLink />
         </div>
-
-        {/* All Ayah Links */}
         <section>
           <h2 className="seo-ayah-links-title">
             All {surah.ayahCount} Ayahs
@@ -155,8 +148,6 @@ export default async function SurahPage({ params }: Props) {
             ))}
           </div>
         </section>
-
-        {/* Navigation */}
         <nav className="seo-nav seo-nav-surah">
           {prevSurah ? (
             <Link href={`/surah/${prevSurah.slug}`}>
@@ -178,11 +169,9 @@ export default async function SurahPage({ params }: Props) {
             <span className="seo-nav-disabled">&nbsp;</span>
           )}
         </nav>
-
-        {/* Footer */}
         <footer className="seo-footer">
           <p>
-            <Link href="/">OpenFurqan</Link> — Read the Quran with translations, audio & study tools.
+            <Link href="/">OpenFurqan</Link>: read the Quran with translations, audio and study tools.
             {" | "}<Link href="/about">About</Link>{" | "}<Link href="/faq">FAQ</Link>
           </p>
         </footer>

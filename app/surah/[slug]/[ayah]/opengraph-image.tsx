@@ -64,7 +64,6 @@ export default async function OGImage({ params }: { params: Promise<{ slug: stri
           padding: 60,
         }}
       >
-        {/* Surah number badge */}
         <div
           style={{
             display: "flex",
@@ -96,8 +95,6 @@ export default async function OGImage({ params }: { params: Promise<{ slug: stri
         >
           {`Surah ${surah.englishName} \u2014 Ayah ${ayahNum}`}
         </div>
-
-        {/* Translation name */}
         <div
           style={{
             fontSize: 22,
@@ -107,8 +104,6 @@ export default async function OGImage({ params }: { params: Promise<{ slug: stri
         >
           {surah.translation}
         </div>
-
-        {/* English verse text */}
         {englishText && (
           <div
             style={{
@@ -123,8 +118,6 @@ export default async function OGImage({ params }: { params: Promise<{ slug: stri
             {`\u201C${englishText}\u201D`}
           </div>
         )}
-
-        {/* Meta */}
         <div
           style={{
             display: "flex",

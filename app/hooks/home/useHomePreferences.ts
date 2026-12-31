@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { saveItem } from "../../lib/browserStorage";
 import {
   AUDIO_RECITERS,
   ARABIC_FONTS,
@@ -228,7 +229,7 @@ export function useHomePreferences() {
     // Enable smooth transition, then switch theme
     document.body.classList.add("theme-transitioning");
     document.documentElement.dataset.theme = t;
-    localStorage.setItem(STORAGE_KEYS.theme, JSON.stringify(t));
+    saveItem(STORAGE_KEYS.theme, JSON.stringify(t));
     setThemeState(t);
     setTimeout(() => document.body.classList.remove("theme-transitioning"), 400);
   }, []);

@@ -42,8 +42,6 @@ export default async function OGImage() {
           height="120"
           style={{ marginBottom: 32, borderRadius: 28 }}
         />
-
-        {/* Title */}
         <div
           style={{
             fontSize: 64,
@@ -55,8 +53,6 @@ export default async function OGImage() {
         >
           OpenFurqan
         </div>
-
-        {/* Subtitle */}
         <div
           style={{
             fontSize: 28,
@@ -67,8 +63,6 @@ export default async function OGImage() {
         >
           Read and study the Quran
         </div>
-
-        {/* Features */}
         <div
           style={{
             display: "flex",

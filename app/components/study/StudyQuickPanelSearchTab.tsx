@@ -40,22 +40,22 @@ const SEARCH_GUIDE: Array<{
 }> = [
   {
     title: "Verse reference",
-    desc: "Jump straight to a known ayah.",
+    desc: "Go straight to an ayah.",
     examples: ["2:255", "36:58", "surah 18 ayah 10"]
   },
   {
     title: "Arabic or translation",
-    desc: "Search visible Quran words or English meanings.",
+    desc: "Search words of the Quran or of its translation.",
     examples: ["رحمة", "forgiveness", "Moses"]
   },
   {
     title: "Roots and lemmas",
-    desc: "Use study-style searches for word families.",
+    desc: "Find the words that share a root.",
     examples: ["رحم", "كتاب", "Yunus"]
   },
   {
     title: "Themes",
-    desc: "Try broad ideas to explore related verses.",
+    desc: "Find ayahs that mention a subject.",
     examples: ["mercy", "guidance", "patience"]
   }
 ];
@@ -311,7 +311,6 @@ export default function StudyQuickPanelSearchTab({
 
   return (
     <div className="quick-panel-section">
-      {/* Search input */}
       <div className="sqp-search-bar">
         <svg className="sqp-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
           <circle cx="11" cy="11" r="8" />
@@ -332,16 +331,12 @@ export default function StudyQuickPanelSearchTab({
           </button>
         )}
       </div>
-
-      {/* Loading */}
       {searchLoading && (
         <div className="sqp-search-status">
           <div className="sqp-search-spinner" />
           <span>Searching…</span>
         </div>
       )}
-
-      {/* Error */}
       {searchError && (
         <div className="sqp-search-status sqp-search-status--error">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>
@@ -352,7 +347,6 @@ export default function StudyQuickPanelSearchTab({
       {/* ── Home state (no query) ── */}
       {showHome && (
         <>
-          {/* Recent searches */}
           {recentSearches.length > 0 && (
             <div className="sqp-section">
               <div className="sqp-section-header">
@@ -371,8 +365,6 @@ export default function StudyQuickPanelSearchTab({
               </div>
             </div>
           )}
-
-          {/* Search guide */}
           <div className="sqp-search-guide">
             <div className="sqp-section-header">
               <span className="sqp-section-label">What You Can Search</span>
@@ -398,8 +390,6 @@ export default function StudyQuickPanelSearchTab({
               ))}
             </div>
           </div>
-
-          {/* Key Verses */}
           <div className="sqp-section">
             <div className="sqp-section-header">
               <span className="sqp-section-label">
@@ -426,8 +416,6 @@ export default function StudyQuickPanelSearchTab({
           </div>
         </>
       )}
-
-      {/* No results */}
       {!searchLoading && !searchError && searchHasRun && showEmpty && (
         <div className="sqp-search-empty">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M8 11h6"/></svg>
@@ -435,8 +423,6 @@ export default function StudyQuickPanelSearchTab({
           <span>Try a different keyword or verse reference (e.g. 2:255)</span>
         </div>
       )}
-
-      {/* Results */}
       {searchResults.length > 0 && (
         <div className="sqp-search-results-wrap">
           <div className="sqp-search-results-top">

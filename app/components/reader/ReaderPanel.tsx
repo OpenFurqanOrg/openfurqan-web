@@ -290,15 +290,11 @@ export default function ReaderPanel() {
           )}
         </div>
       )}
-
-      {/* Quick Controls Row - scope mode */}
       {isScopeMode && readerScopeAyahs.length > 0 && (
         <div className={`quick-controls-row${hasMushafLayout ? " is-mushaf" : ""}`}>
           <ReaderTextScaleControls arabicOnly={hasMushafLayout} />
         </div>
       )}
-
-      {/* Apple-Style Settings Modal */}
       <SettingsModal
         isOpen={isMobileSettingsOpen}
         onClose={() => openMobileSettings(false)}
@@ -462,8 +458,6 @@ export default function ReaderPanel() {
                 {!NO_BISMILLAH_SURAHS.includes(selectedSurah.number) && (
                   <BismillahBanner surahNumber={selectedSurah.number} />
                 )}
-
-                {/* Reading progress indicator */}
                 <ProgressBar current={currentAyahNumber} total={selectedSurah.numberOfAyahs || 0} />
 
                 <ol className="ayah-list">
@@ -521,8 +515,6 @@ export default function ReaderPanel() {
           )}
         </>
       )}
-
-      {/* Share Panel */}
       <SharePanel
         isOpen={Boolean(shareAyah)}
         onClose={() => setShareAyah(null)}

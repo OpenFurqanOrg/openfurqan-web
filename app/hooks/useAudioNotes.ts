@@ -2,24 +2,22 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { STORAGE_KEYS } from "../lib/constants";
-import type { AudioNote, AudioNoteMeta } from "../lib/types";
+import {
+  changePersistedAudioNotes,
+  deletePersistedAudioNote,
+  listPersistedAudioNotes,
+  UNSAVED_RECORDING_ID,
+  type PersistedAudioNote
+} from "../lib/recordings";
+import type { AudioNote } from "../lib/types";
 import { useLocalStorage } from "./common";
 
-const AUDIO_NOTES_DB_NAME = "openfurqan_audio_notes";
-const AUDIO_NOTES_STORE_NAME = "recitation_notes";
-const AUDIO_NOTE_DB_VERSION = 1;
-// The last recording, stored beside the saved ones until it is saved or discarded.
-const UNSAVED_RECORDING_ID = "unsaved-recording";
 const AUDIO_BUFFER_SIZE = 4096;
 const RECORDING_TICK_MS = 250;
 const RECITATION_STORAGE_NOTICE_THRESHOLD_BYTES = 1024 * 1024 * 1024;
 
 type WindowWithWebkitAudioContext = Window & typeof globalThis & {
   webkitAudioContext?: typeof AudioContext;
-};
-
-type PersistedAudioNote = AudioNoteMeta & {
-  blob: Blob;
 };
 
 type RecordedAudio = Pick<PersistedAudioNote, "blob" | "durationMs" | "mimeType" | "size">;
@@ -49,68 +47,6 @@ type UseAudioNotesResult = {
   deleteAudioNote: (id: string) => Promise<void>;
   dismissRecitationStorageNotice: () => void;
 };
-
-function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error || new Error("IndexedDB request failed."));
-  });
-}
-
-function transactionToPromise(transaction: IDBTransaction): Promise<void> {
-  return new Promise((resolve, reject) => {
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error || new Error("IndexedDB transaction failed."));
-    transaction.onabort = () => reject(transaction.error || new Error("IndexedDB transaction aborted."));
-  });
-}
-
-function openAudioNotesDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = window.indexedDB.open(AUDIO_NOTES_DB_NAME, AUDIO_NOTE_DB_VERSION);
-
-    request.onupgradeneeded = () => {
-      const database = request.result;
-      if (!database.objectStoreNames.contains(AUDIO_NOTES_STORE_NAME)) {
-        database.createObjectStore(AUDIO_NOTES_STORE_NAME, { keyPath: "id" });
-      }
-    };
-
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error || new Error("Unable to open the audio notes database."));
-  });
-}
-
-async function listPersistedAudioNotes(): Promise<PersistedAudioNote[]> {
-  const database = await openAudioNotesDb();
-
-  try {
-    const transaction = database.transaction(AUDIO_NOTES_STORE_NAME, "readonly");
-    const records = await requestToPromise(
-      transaction.objectStore(AUDIO_NOTES_STORE_NAME).getAll() as IDBRequest<PersistedAudioNote[]>
-    );
-    await transactionToPromise(transaction);
-    return [...records].sort((left, right) => right.updatedAt - left.updatedAt);
-  } finally {
-    database.close();
-  }
-}
-
-async function changePersistedAudioNotes(change: (store: IDBObjectStore) => void): Promise<void> {
-  const database = await openAudioNotesDb();
-
-  try {
-    const transaction = database.transaction(AUDIO_NOTES_STORE_NAME, "readwrite");
-    change(transaction.objectStore(AUDIO_NOTES_STORE_NAME));
-    await transactionToPromise(transaction);
-  } finally {
-    database.close();
-  }
-}
-
-function deletePersistedAudioNote(id: string): Promise<void> {
-  return changePersistedAudioNotes((store) => store.delete(id));
-}
 
 function getAudioContextConstructor() {
   if (typeof window === "undefined") {

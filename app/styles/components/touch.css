@@ -1,3 +1,22 @@
+/* A tap is a tap: no zoom when two come close together. */
+button,
+a,
+label,
+select,
+summary {
+  touch-action: manipulation;
+}
+
+/* Whatever a finger is on dims at once, and comes back when the finger leaves. */
+@media (hover: none) {
+  button:not(:disabled):active,
+  a[href]:active,
+  .study-premium-toggle:active {
+    filter: opacity(0.6);
+    transition-duration: 0s;
+  }
+}
+
 /* Phones only: nothing here moves or restyles a control. It makes them easier to touch and read. */
 @media (max-width: 640px) {
   /* iPhones zoom the whole page into a field whose text is smaller than 16px. */

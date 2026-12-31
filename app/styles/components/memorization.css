@@ -77,7 +77,8 @@
   border-radius: 12px;
   padding: 9px 18px;
   min-height: 40px;
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -93,10 +94,12 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
-.mem-btn--primary:not(:disabled):hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-2) 20%, transparent);
+@media (hover: hover) {
+  .mem-btn--primary:not(:disabled):hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-2) 20%, transparent);
+  }
 }
 
 .mem-btn--primary:not(:disabled):active {
@@ -118,8 +121,10 @@
   color: var(--muted);
 }
 
-.mem-btn--ghost:not(:disabled):hover {
-  color: var(--text);
+@media (hover: hover) {
+  .mem-btn--ghost:not(:disabled):hover {
+    color: var(--text);
+  }
 }
 
 .mem-btn--sm {
@@ -153,13 +158,16 @@
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
   -webkit-tap-highlight-color: transparent;
 }
 
-.mem-icon-btn:hover {
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-  color: var(--text);
+@media (hover: hover) {
+  .mem-icon-btn:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    color: var(--text);
+  }
 }
 
 .mem-icon-btn:active {
@@ -309,12 +317,15 @@
   font-size: 0.8rem;
   font-weight: 540;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
   -webkit-tap-highlight-color: transparent;
 }
 
-.mem-scope-tab:hover {
-  color: var(--text);
+@media (hover: hover) {
+  .mem-scope-tab:hover {
+    color: var(--text);
+  }
 }
 
 .mem-scope-tab.active {
@@ -343,7 +354,8 @@
   font-size: 0.82rem;
   font-weight: 480;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
 }
 
 .mem-select option {
@@ -351,8 +363,10 @@
   color: var(--text);
 }
 
-.mem-select:hover {
-  border-color: color-mix(in srgb, var(--stroke) 70%, transparent);
+@media (hover: hover) {
+  .mem-select:hover {
+    border-color: color-mix(in srgb, var(--stroke) 70%, transparent);
+  }
 }
 
 .mem-select:focus {
@@ -387,27 +401,21 @@
   background: transparent;
   cursor: pointer;
   text-align: left;
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
   -webkit-tap-highlight-color: transparent;
 }
 
-.mem-mode-card:hover {
-  background: color-mix(in srgb, var(--text) 5%, transparent);
-  border-color: color-mix(in srgb, var(--stroke) 50%, transparent);
+@media (hover: hover) {
+  .mem-mode-card:hover {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+    border-color: color-mix(in srgb, var(--stroke) 50%, transparent);
+  }
 }
 
 .mem-mode-card.active {
   background: color-mix(in srgb, var(--accent-2) 12%, transparent);
   border-color: color-mix(in srgb, var(--accent-2) 30%, transparent);
-}
-
-.mem-mode-card-icon {
-  display: none;
-}
-
-.mem-mode-card-text {
-  display: flex;
-  flex-direction: column;
 }
 
 .mem-mode-card-title {
@@ -427,10 +435,6 @@
   color: var(--muted);
   font-size: 0.72rem;
   line-height: 1.5;
-}
-
-.mem-mode-card-desc {
-  display: none;
 }
 
 /* ── Insights container (mastery + activity) ── */
@@ -674,13 +678,6 @@
   text-overflow: ellipsis;
 }
 
-.mem-deck-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
 /* ── Error ── */
 .mem-error {
   display: flex;
@@ -836,16 +833,19 @@
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   overflow: hidden;
-  transition: all 0.25s ease;
+  transition: 0.25s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
 }
 
 .mem-card-body--front {
   cursor: pointer;
 }
 
-.mem-card-body--front:hover {
-  border-color: color-mix(in srgb, var(--stroke) 65%, transparent);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .mem-card-body--front:hover {
+    border-color: color-mix(in srgb, var(--stroke) 65%, transparent);
+    transform: translateY(-1px);
+  }
 }
 
 .mem-card-body--front:active {
@@ -877,19 +877,6 @@
   letter-spacing: 0.14em;
   color: var(--accent-2);
   opacity: 0.7;
-}
-
-.mem-card-context-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 28px;
-  padding: 0 12px;
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--accent-2) 8%, transparent);
-  color: var(--accent-2);
-  font-size: 0.7rem;
-  font-weight: 560;
 }
 
 .mem-card-arabic {
@@ -924,9 +911,11 @@
   transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-.mem-card-word-trigger:hover {
-  background: color-mix(in srgb, var(--accent-2) 12%, transparent);
-  color: var(--accent-2);
+@media (hover: hover) {
+  .mem-card-word-trigger:hover {
+    background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+    color: var(--accent-2);
+  }
 }
 
 .mem-card-word-trigger.active {
@@ -1072,12 +1061,15 @@
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
   -webkit-tap-highlight-color: transparent;
 }
 
-.mem-rate-btn:hover {
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .mem-rate-btn:hover {
+    transform: translateY(-1px);
+  }
 }
 
 .mem-rate-btn:active {
@@ -1112,9 +1104,11 @@
 }
 .mem-rate-btn--again .mem-rate-interval { color: var(--mem-again-text, var(--control-danger-text)); }
 .mem-rate-btn--again .mem-rate-key     { color: var(--mem-again-text, var(--control-danger-text)); }
-.mem-rate-btn--again:hover {
-  background: var(--mem-again-hover-bg, var(--control-danger-bg-hover));
-  border-color: var(--mem-again-hover-border, var(--control-danger-bg-hover));
+@media (hover: hover) {
+  .mem-rate-btn--again:hover {
+    background: var(--mem-again-hover-bg, var(--control-danger-bg-hover));
+    border-color: var(--mem-again-hover-border, var(--control-danger-bg-hover));
+  }
 }
 
 .mem-rate-btn--hard {
@@ -1123,9 +1117,11 @@
 }
 .mem-rate-btn--hard .mem-rate-interval { color: #edb95e; }
 .mem-rate-btn--hard .mem-rate-key     { color: #edb95e; }
-.mem-rate-btn--hard:hover {
-  background: color-mix(in srgb, #edb95e 16%, transparent);
-  border-color: color-mix(in srgb, #edb95e 20%, transparent);
+@media (hover: hover) {
+  .mem-rate-btn--hard:hover {
+    background: color-mix(in srgb, #edb95e 16%, transparent);
+    border-color: color-mix(in srgb, #edb95e 20%, transparent);
+  }
 }
 
 .mem-rate-btn--good {
@@ -1134,9 +1130,11 @@
 }
 .mem-rate-btn--good .mem-rate-interval { color: var(--accent-2); }
 .mem-rate-btn--good .mem-rate-key     { color: var(--accent-2); }
-.mem-rate-btn--good:hover {
-  background: color-mix(in srgb, var(--accent-2) 18%, transparent);
-  border-color: color-mix(in srgb, var(--accent-2) 22%, transparent);
+@media (hover: hover) {
+  .mem-rate-btn--good:hover {
+    background: color-mix(in srgb, var(--accent-2) 18%, transparent);
+    border-color: color-mix(in srgb, var(--accent-2) 22%, transparent);
+  }
 }
 
 .mem-rate-btn--easy {
@@ -1145,9 +1143,11 @@
 }
 .mem-rate-btn--easy .mem-rate-interval { color: #6eade8; }
 .mem-rate-btn--easy .mem-rate-key     { color: #6eade8; }
-.mem-rate-btn--easy:hover {
-  background: color-mix(in srgb, #6eade8 16%, transparent);
-  border-color: color-mix(in srgb, #6eade8 20%, transparent);
+@media (hover: hover) {
+  .mem-rate-btn--easy:hover {
+    background: color-mix(in srgb, #6eade8 16%, transparent);
+    border-color: color-mix(in srgb, #6eade8 20%, transparent);
+  }
 }
 
 /* ── Session complete ── */
@@ -1289,15 +1289,18 @@
   cursor: pointer;
   padding: 6px 12px;
   border-radius: 8px;
-  transition: all 0.15s ease;
+  transition: 0.15s ease;
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
   -webkit-tap-highlight-color: transparent;
   opacity: 0.6;
 }
 
-.mem-share-btn:hover {
-  opacity: 1;
-  background: color-mix(in srgb, var(--text) 5%, transparent);
-  color: var(--text);
+@media (hover: hover) {
+  .mem-share-btn:hover {
+    opacity: 1;
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+    color: var(--text);
+  }
 }
 
 /* ── Responsive ── */

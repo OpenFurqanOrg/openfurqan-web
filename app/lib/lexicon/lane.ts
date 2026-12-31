@@ -172,5 +172,3 @@ export const getLaneEntry = async (root: string) => {
 };
 
 export const hasLaneLexicon = async () => Boolean(await loadLaneLexicon());
-
-export const getLaneLoadError = () => cachedLaneError;

@@ -12,39 +12,29 @@
     : "dev";
   const serviceWorkerUrl = `/sw.js?v=${encodeURIComponent(registerVersion)}`;
 
-  let hasReloadedForUpdate = false;
-
-  const reloadForUpdatedWorker = () => {
-    if (hasReloadedForUpdate) {
-      return;
-    }
-
-    hasReloadedForUpdate = true;
-    window.location.reload();
-  };
-
-  /** @param {ServiceWorkerRegistration} registration */
-  const activateWaitingWorker = (registration) => {
-    if (!registration.waiting) {
-      return false;
-    }
-
-    navigator.serviceWorker.addEventListener("controllerchange", reloadForUpdatedWorker, { once: true });
-    registration.waiting.postMessage({ type: "SKIP_WAITING" });
-    return true;
+  /** @param {ServiceWorker | null} worker */
+  const keepThisPage = (worker) => {
+    worker?.postMessage({ type: "KEEP_PAGE", path: window.location.pathname });
   };
 
   const register = async () => {
     try {
       const registration = await navigator.serviceWorker.register(serviceWorkerUrl);
-
-      if (activateWaitingWorker(registration)) {
+      if (registration.waiting) {
+        // An update is ready. This page is already the new one, so nothing needs to load again.
+        navigator.serviceWorker.addEventListener(
+          "controllerchange",
+          () => keepThisPage(navigator.serviceWorker.controller),
+          { once: true }
+        );
+        registration.waiting.postMessage({ type: "SKIP_WAITING" });
         return;
       }
 
+      keepThisPage((await navigator.serviceWorker.ready).active);
       await registration.update();
     } catch {
-      // Ignore service worker registration failures.
+      // The site works without it.
     }
   };
 

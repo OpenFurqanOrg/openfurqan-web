@@ -339,8 +339,6 @@ export default function StudyQuickNotesSection({
             </div>
           </div>
         )}
-
-        {/* Note list */}
         {!isEditing && orderedSimpleNotes.length > 0 && (
           <div className="notes-list">
             {orderedSimpleNotes.map((note) => {
@@ -372,8 +370,6 @@ export default function StudyQuickNotesSection({
             })}
           </div>
         )}
-
-        {/* Empty state */}
         {!isEditing && orderedSimpleNotes.length === 0 && (
           <div className="notes-empty">
             <div className="notes-empty-icon">

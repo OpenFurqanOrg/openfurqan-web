@@ -119,7 +119,4 @@ export const getRootExplorerPayload = async (root: string) => {
   }
 };
 
-export const hasRootExplorerPayload = async (root: string) =>
-  Boolean(await getRootExplorerPayload(root));
-
 export const getRootExplorerLoadError = () => cachedLoadError;

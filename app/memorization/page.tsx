@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SaveNotice from "../components/common/SaveNotice";
 import MemorizationApp from "../components/memorization/MemorizationApp";
 import { SHARE_IMAGE } from "../lib/seoText";
 
@@ -28,5 +29,10 @@ export const metadata: Metadata = {
 };
 
 export default function MemorizationPage() {
-  return <MemorizationApp />;
+  return (
+    <>
+      <MemorizationApp />
+      <SaveNotice />
+    </>
+  );
 }

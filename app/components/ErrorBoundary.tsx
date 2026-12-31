@@ -2,7 +2,6 @@
 
 import { Component } from "react";
 import type { ErrorInfo, ReactNode } from "react";
-import { reportError } from "../lib/telemetry";
 
 type ErrorBoundaryProps = {
   children?: ReactNode;
@@ -14,6 +13,10 @@ type ErrorBoundaryState = {
   error: Error | null;
   errorInfo: ErrorInfo | null;
 };
+
+// Each browser words this its own way.
+const isLoadFailure = (error: Error | null) =>
+  /load chunk|dynamically imported module|importing a module/i.test(error?.message ?? "");
 
 export default class ErrorBoundary extends Component<
   ErrorBoundaryProps,
@@ -28,9 +31,8 @@ export default class ErrorBoundary extends Component<
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  componentDidCatch(_error: Error, errorInfo: ErrorInfo) {
     this.setState({ errorInfo });
-    reportError(error, { componentStack: errorInfo?.componentStack });
   }
 
   handleRetry = () => {
@@ -42,6 +44,8 @@ export default class ErrorBoundary extends Component<
       if (this.props.fallback) {
         return this.props.fallback;
       }
+
+      const didNotLoad = isLoadFailure(this.state.error);
 
       return (
         <div className="error-boundary">
@@ -58,14 +62,16 @@ export default class ErrorBoundary extends Component<
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
             </div>
-            <h2>Something went wrong</h2>
+            <h2>{didNotLoad ? "This part couldn’t load" : "Something went wrong"}</h2>
             <p className="error-message">
-              {this.state.error?.message || "An unexpected error occurred"}
+              {didNotLoad ? "Check your connection, then reload the page." : "Try again, or reload the page."}
             </p>
             <div className="error-actions">
-              <button className="action-btn" onClick={this.handleRetry}>
-                Try again
-              </button>
+              {!didNotLoad && (
+                <button className="action-btn" onClick={this.handleRetry}>
+                  Try again
+                </button>
+              )}
               <button
                 className="action-btn"
                 onClick={() => window.location.reload()}
@@ -76,7 +82,7 @@ export default class ErrorBoundary extends Component<
             {process.env.NODE_ENV === "development" && this.state.errorInfo && (
               <details className="error-details">
                 <summary>Error details</summary>
-                <pre>{this.state.errorInfo.componentStack}</pre>
+                <pre>{this.state.error?.message}{this.state.errorInfo.componentStack}</pre>
               </details>
             )}
           </div>

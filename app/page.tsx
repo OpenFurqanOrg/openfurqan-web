@@ -12,7 +12,7 @@ import {
   SettingsIcon,
   HomeProviders
 } from "./components";
-import { PlaybackNotice } from "./components/common";
+import { PlaybackNotice, SaveNotice } from "./components/common";
 import { FONT_SCALE, STORAGE_KEYS } from "./lib/constants";
 import { useLocalStorage } from "./hooks";
 import { tapHaptics } from "./lib/haptics";
@@ -93,6 +93,15 @@ function HomeContent() {
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // On later visits Study mode is fetched early, so it opens at once, and without internet too.
+  useEffect(() => {
+    if (!navigator.serviceWorker?.controller) return;
+    const timer = setTimeout(() => {
+      import("./components/study/StudyModeView").catch(() => {});
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Sync URL with study mode state
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -120,6 +129,7 @@ function HomeContent() {
         <StudyModeView onExit={() => ui.setReadingMode(false)} />
         <NoteModal />
         <PlaybackNotice />
+        <SaveNotice />
       </>
     );
   }
@@ -239,6 +249,7 @@ function HomeContent() {
       <NoteModal />
 
       <PlaybackNotice />
+      <SaveNotice />
 
       {isPrayerPanelOpen ? (
         <PrayerPanel

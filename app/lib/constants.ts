@@ -218,17 +218,6 @@ export const STORAGE_KEYS = {
   studyReadingProgress: "quran_study_reading_progress"
 };
 
-// Keyboard Shortcuts
-export const SHORTCUTS = {
-  nextAyah: ["ArrowDown", "j"],
-  prevAyah: ["ArrowUp", "k"],
-  playPause: [" "],
-  toggleWordByWord: ["w"],
-  toggleFocusMode: ["f"],
-  search: ["/"],
-  escape: ["Escape"]
-};
-
 // Bismillah Text (for display before surahs)
 export const BISMILLAH = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
 export const BISMILLAH_TRANSLATION = "In the name of Allah, the Entirely Merciful, the Especially Merciful";

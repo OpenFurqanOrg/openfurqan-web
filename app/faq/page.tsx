@@ -13,24 +13,24 @@ const FAQ_ITEMS = [
   {
     question: "Is OpenFurqan free?",
     answer:
-      "Yes, completely. No ads, no subscription, no account required. The project is independently developed, open source, and will always be free."
+      "Yes. There are no ads, no subscription and no account. The project is independently developed and open source, and it will always be free."
   },
   {
     question: "Can I read the Quran without signing in?",
     answer:
-      "Yes. OpenFurqan requires no account, no login, and no sign-up. Just open openfurqan.com and start reading. Your notes, progress, and recitation recordings stay on your device and are not uploaded to our servers."
+      "Yes. There is no account and no sign-up. Open openfurqan.com and start reading. Your notes, progress, and recitation recordings stay on your device and are not uploaded to our servers."
   },
   {
     question: "Is OpenFurqan a good alternative to Quran.com?",
     answer:
-      "OpenFurqan is not intended to replace Quran.com. It offers a different philosophy: integrated study tools, local Quran search, Anki-style memorization, Tajweed visualization, word-by-word root analysis, ayah image sharing, Surah/Juz/Page views, and deep customization in a single interface. Both are free resources for reading the Quran online."
+      "OpenFurqan isn't meant to replace Quran.com. It puts study tools in one place: search, flashcards for memorizing, Tajweed colors, word roots, Tafsir and sharing. Both are free."
   },
   // Reading & Translations
   {
     category: "Reading & Translations",
     question: "How do I read the Quran on OpenFurqan?",
     answer:
-      "Visit openfurqan.com, select a surah from the sidebar list or search by name or number. The Arabic text appears with your selected translation below each ayah. You can navigate between ayahs using arrow keys, J/K keys, or by scrolling. In Study Mode, switch between Surah, Juz, and Page views for different reading experiences."
+      "Visit openfurqan.com, select a surah from the sidebar list or search by name or number. The Arabic text appears with your selected translation below each ayah. You can navigate between ayahs using arrow keys, J/K keys, or by scrolling. In Study Mode, you can also read by Juz or by page."
   },
   {
     question: "What are the Surah, Juz, and Page views?",
@@ -45,7 +45,7 @@ const FAQ_ITEMS = [
   {
     question: "How do I compare translations and Tafsir for one ayah?",
     answer:
-      "Click the compare icon on an ayah card in the reader. It opens a comparison view for that ayah so you can review available translations together and continue into Tafsir/commentary when you want deeper explanation."
+      "Click the compare icon on an ayah card in the reader. You see its translations together, and you can open its Tafsir from there."
   },
   {
     question: "Which translations are available?",
@@ -77,7 +77,7 @@ const FAQ_ITEMS = [
   {
     question: "Does OpenFurqan highlight Arabic words while audio plays?",
     answer:
-      "Yes, for supported reciters and ayahs. OpenFurqan can highlight the current Arabic word during playback, similar to a guided read-along experience. If word highlighting is not available for a specific ayah, the audio still plays normally."
+      "Yes, with Alafasy and Al-Husary. The word being recited is highlighted as you listen."
   },
   {
     question: "Can I record and save my own recitation?",
@@ -89,7 +89,7 @@ const FAQ_ITEMS = [
     category: "Memorization",
     question: "How does the Anki-style memorization work?",
     answer:
-      "OpenFurqan includes a full spaced repetition system (SRS) inspired by Anki. You review flashcards of Quran ayahs and rate your recall as Again, Hard, Good, or Easy. The system schedules each card based on your performance — cards you struggle with appear more frequently, while mastered cards appear less often. This scientifically-proven method optimizes long-term memorization."
+      "You review flashcards of ayahs and rate how well you remembered each one: Again, Hard, Good, or Easy. Cards you find hard come back sooner, and cards you know well come back later. This is called spaced repetition, and Anki works the same way."
   },
   {
     question: "How do I start a memorization session?",
@@ -99,12 +99,12 @@ const FAQ_ITEMS = [
   {
     question: "Can I memorize word-by-word meanings?",
     answer:
-      "Yes. OpenFurqan includes a word-by-word meaning memorization mode using real Quran word data. Instead of guessing from sliced translations, each card uses word-level Arabic, meaning, position, context ayah, and audio where available."
+      "Yes. Choose word cards when you start a session. Each card shows one Arabic word with its meaning, the ayah it comes from and, where available, its audio."
   },
   {
     question: "What do the memorization card ratings mean?",
     answer:
-      "Again: You forgot the ayah completely — it will be shown again soon. Hard: You remembered with difficulty — shorter interval. Good: You remembered correctly — normal interval increase. Easy: You remembered effortlessly — longer interval. The SRS algorithm adjusts review intervals based on your ratings to optimize retention."
+      "Again: you forgot the ayah, so it comes back soon. Hard: you remembered it with difficulty, so it comes back a little later. Good: you remembered it, so it comes back at the usual time. Easy: you remembered it at once, so it comes back much later."
   },
   {
     question: "Does memorization have audio autoplay?",
@@ -146,12 +146,12 @@ const FAQ_ITEMS = [
   {
     question: "How do I bookmark ayahs?",
     answer:
-      "In Study Mode, click the bookmark icon on any ayah. Access all your bookmarks from the Study tab in the study panel. Bookmarks are sorted and persist in your browser."
+      "In Study Mode, click the bookmark icon on any ayah. Access all your bookmarks from the Study tab in the study panel. They are in the order of the Quran and stay in your browser."
   },
   {
     question: "How do I take notes on ayahs?",
     answer:
-      "In Study Mode, click the notes icon on any ayah to write personal notes. Notes auto-save and persist locally in your browser. You can also access all your notes from the Notes tab in the study panel."
+      "In Study Mode, click the notes icon on any ayah to write personal notes. Notes save as you type and stay in your browser. You can also access all your notes from the Notes tab in the study panel."
   },
   {
     question: "How do I create a reading plan?",
@@ -178,7 +178,7 @@ const FAQ_ITEMS = [
     category: "Study Tools",
     question: "What options are available in the Tools tab?",
     answer:
-      "The Tools tab in Study Mode includes: Memorize Mode (mark ayahs as you memorize), Show Translation (keep translation visible under each ayah), Show Transliteration (display transliteration in Study Mode), Dim Other Ayahs (highlight the focused ayah), Auto-scroll on Play (follow recitation as ayahs advance), Tajweed Colors (show color-coded pronunciation highlights with a legend), Word by Word (enable word chips and word-level audio), and Mushaf View (cleaner page-like reading layout). It also has sliders for Arabic text size, translation text size, and playback speed. You can choose between Uthmani and Naskh script, select your Arabic font, and pick your preferred reciter from 16 options."
+      "The Tools tab in Study Mode includes: Memorize Mode (mark ayahs as you memorize), Show Translation (keep translation visible under each ayah), Show Transliteration (display transliteration in Study Mode), Dim Other Ayahs (highlight the focused ayah), Auto-scroll on Play (follow recitation as ayahs advance), Tajweed Colors (show color-coded pronunciation highlights with a legend), Word by Word (enable word chips and word-level audio), and Mushaf View (laid out like a printed page). It also has sliders for Arabic text size, translation text size, and playback speed. You can choose between Uthmani and Naskh script, select your Arabic font, and pick your preferred reciter from 16 options."
   },
   {
     question: "How do I share an ayah as an image?",
@@ -188,12 +188,12 @@ const FAQ_ITEMS = [
   {
     question: "What is Mushaf View?",
     answer:
-      "Mushaf View provides a cleaner, page-like reading layout that resembles a traditional printed Quran (mushaf). Enable it from the Tools tab in Study Mode for a focused reading experience."
+      "Mushaf View lays the text out like a page of a printed Quran (mushaf). Turn it on from the Tools tab in Study Mode."
   },
   {
     question: "What does Dim Other Ayahs do?",
     answer:
-      "When enabled from the Tools tab, Dim Other Ayahs highlights the currently focused ayah while dimming surrounding ayahs. This helps you concentrate on one verse at a time during study or recitation."
+      "When enabled from the Tools tab, Dim Other Ayahs highlights the currently focused ayah while dimming surrounding ayahs. It helps you keep to one ayah at a time."
   },
   {
     question: "What does Auto-scroll on Play do?",
@@ -210,7 +210,7 @@ const FAQ_ITEMS = [
   {
     question: "How do I change the theme?",
     answer:
-      "Click the theme switcher icon in the topbar. Choose from 7 themes: Dark, Indigo, Parchment, Black & White, Dark B&W, Mist, and Sky. Theme changes animate smoothly between colors."
+      "Click the theme switcher icon in the topbar. Choose from 7 themes: Dark, Indigo, Parchment, Black & White, Dark B&W, Mist, and Sky."
   },
   {
     question: "How do I customize text size and fonts?",
@@ -232,24 +232,24 @@ const FAQ_ITEMS = [
   {
     question: "Does OpenFurqan work offline?",
     answer:
-      "Yes. OpenFurqan is a Progressive Web App (PWA). After your first visit, the app shell and previously viewed content are cached for offline use. You can also install it on your device for quick access."
+      "Partly. The reader opens without internet, with the surahs you have opened before in the same browser. Recitations and search need internet. You can also add the site to your home screen."
   },
   {
     question: "Does OpenFurqan save my reading progress?",
     answer:
-      "Yes. Reading position is automatically saved per surah, juz, and page. When you return, you resume exactly where you left off. Reading statistics are also tracked automatically: daily verses read, minutes spent reading, current streak, longest streak, and long-term reading history."
+      "Yes. Your place is saved in each surah, juz, and page, and you continue from there when you return. You can also see the ayahs you read each day, the minutes you spent, and your current and longest streaks."
   },
   {
     question: "How can I report issues or contribute?",
     answer:
-      "OpenFurqan is open source and welcomes community contributions. You can report issues, suggest features, or contribute to the project."
+      "OpenFurqan is open source, on GitHub at github.com/OpenFurqanOrg. You can report a problem, suggest a feature or contribute there."
   },
   // Privacy & Data
   {
     category: "Privacy & Data",
     question: "Where is my data stored?",
     answer:
-      "All your data — bookmarks, notes, recitation recordings, reading progress, memorization history, and preferences — stays on your device and is not uploaded to our servers."
+      "In your browser, on your device. This covers bookmarks, notes, recitation recordings, reading progress, memorization history and preferences. None of it is uploaded to our servers."
   },
   {
     question: "Does OpenFurqan collect personal data?",
@@ -259,12 +259,12 @@ const FAQ_ITEMS = [
   {
     question: "Do bookmarks and notes stay on my device?",
     answer:
-      "Yes. Bookmarks, notes, recitation recordings, and other saved data stay on your device and are not uploaded to our servers. If you clear your browser data, your saved content may be removed because it was never stored anywhere else."
+      "Yes. Bookmarks, notes, recitation recordings, and other saved data stay on your device and are not uploaded to our servers. Clearing your browser data removes them, and some browsers clear a site you haven't opened for a while. To keep them, open Settings and choose Save a copy. The same place restores it, also in another browser."
   },
   {
     question: "Where does OpenFurqan get its Quran text and translations?",
     answer:
-      "All Quranic text, translations, audio recitations, and linguistic data are sourced from well-established, widely trusted Islamic and academic datasets. Every piece of data is carefully cross-checked before inclusion."
+      "The Quran text, translations, recitations and word data come from established Islamic and academic sources, and are checked before they are added."
   }
 ];
 
@@ -278,7 +278,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "FAQ — OpenFurqan Quran Reader",
     description:
-      "Learn how to use every feature of OpenFurqan: translations, 16 reciters, ayah image sharing, local search, word-by-word, Tajweed, Surah/Juz/Page views, Anki-style memorization, Tafsir, and more.",
+      "How to use OpenFurqan: translations, 16 reciters, tafsir, word-by-word meanings, Tajweed colors, search and memorization.",
     url: "https://openfurqan.com/faq",
     siteName: "OpenFurqan",
     type: "website",
@@ -288,7 +288,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "FAQ — OpenFurqan Quran Reader",
     description:
-      "Learn how to use every feature of OpenFurqan: translations, 16 reciters, ayah image sharing, local search, word-by-word, Tajweed, Surah/Juz/Page views, Anki-style memorization, Tafsir, and more."
+      "How to use OpenFurqan: translations, 16 reciters, tafsir, word-by-word meanings, Tajweed colors, search and memorization."
   }
 };
 
@@ -319,7 +319,7 @@ export default function FaqPage() {
         <header className="seo-header">
           <h1 className="seo-english-title">Frequently Asked Questions</h1>
           <p className="seo-translation">
-            How to use every feature of OpenFurqan
+            How to use OpenFurqan
           </p>
         </header>
 
@@ -345,24 +345,21 @@ export default function FaqPage() {
             );
           })}
         </section>
-
-        {/* CTA */}
         <div className="seo-cta-section">
           <Link href="/" className="seo-cta">
             Start Reading the Quran &rarr;
           </Link>
         </div>
-
-        {/* Footer Nav */}
         <nav className="info-nav">
           <Link href="/">Home</Link>
           <Link href="/about">About</Link>
           <Link href="/memorization">Memorization</Link>
+          <Link href="/privacy">Privacy</Link>
         </nav>
 
         <footer className="seo-footer">
           <p>
-            <Link href="/">OpenFurqan</Link> — Read the Quran with translations, audio &amp; study
+            <Link href="/">OpenFurqan</Link>: read the Quran with translations, audio and study
             tools.
           </p>
         </footer>

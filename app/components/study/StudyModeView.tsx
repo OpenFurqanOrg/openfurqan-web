@@ -373,7 +373,6 @@ export default function StudyModeView({
       className={`study-mode-container${(isMushafView || isPageScope) ? " mushaf-view" : ""}${isPageScope ? " page-scope" : ""}${memorizeConfig?.active ? " repeat-active" : ""}${scriptStyle === "naskh" ? " script-naskh" : ""
         } ${studyTypographyClasses}`}
     >
-      {/* Ambient Background */}
       <div className="study-ambient-bg" />
 
       {!showMemorizationPreview && (
@@ -484,8 +483,6 @@ export default function StudyModeView({
           </button>
         </div>
       )}
-
-      {/* Audio Player */}
       {!showMemorizationPreview ? (
         <AudioPlayer
           reciterId={reciterId}
@@ -514,8 +511,6 @@ export default function StudyModeView({
           memorizeRemaining={memorizeConfig?.remaining}
         />
       ) : null}
-
-      {/* Study Rail */}
       {!showMemorizationPreview ? (
         <StudyModeRail
           activeTab={quickPanelTab}
@@ -538,9 +533,6 @@ export default function StudyModeView({
           }}
         />
       ) : null}
-
-
-      {/* Quick Panel */}
       {!showMemorizationPreview ? (
         <QuickPanel
           isOpen={showQuickPanel}
@@ -670,8 +662,6 @@ export default function StudyModeView({
           onStopMemorize={onStopAutoPlay}
         />
       ) : null}
-
-      {/* Hidden audio element for word audio */}
       {!showMemorizationPreview ? <audio ref={wordAudioRef} hidden /> : null}
 
       <AnimatePresence>

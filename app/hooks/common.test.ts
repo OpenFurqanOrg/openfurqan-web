@@ -1,5 +1,6 @@
 import { renderHook, act } from "@testing-library/react";
-import { describe, it, expect, beforeEach } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { onSaveFailed } from "../lib/browserStorage";
 import { useLocalStorage } from "./common";
 
 describe("useLocalStorage", () => {
@@ -69,5 +70,53 @@ describe("useLocalStorage", () => {
     expect(result.current[0]).toBe(false);
     act(() => result.current[1]((prev) => !prev));
     expect(result.current[0]).toBe(true);
+  });
+
+  describe("when the browser has no room left", () => {
+    const LIMIT = 1000;
+    const listener = vi.fn();
+    let stopListening: () => void;
+
+    beforeEach(() => {
+      const stored = new Map<string, string>();
+      vi.stubGlobal("localStorage", {
+        get length() { return stored.size; },
+        key: (index: number) => [...stored.keys()][index] ?? null,
+        getItem: (key: string) => stored.get(key) ?? null,
+        removeItem: (key: string) => { stored.delete(key); },
+        setItem: (key: string, value: string) => {
+          const others = [...stored].reduce((sum, [name, text]) => sum + (name === key ? 0 : text.length), 0);
+          if (others + value.length > LIMIT) {
+            throw Object.assign(new Error("full"), { name: "QuotaExceededError" });
+          }
+          stored.set(key, value);
+        }
+      });
+      listener.mockClear();
+      stopListening = onSaveFailed(listener);
+    });
+    afterEach(() => {
+      stopListening();
+      vi.unstubAllGlobals();
+    });
+
+    it("clears old copies of surahs to save a note", () => {
+      localStorage.setItem("quran_api_cache:/api/surah/2", "ا".repeat(LIMIT - 10));
+      const { result } = renderHook(() => useLocalStorage("quran_note_draft", ""));
+      act(() => result.current[1]("A note longer than the room that was left"));
+      expect(JSON.parse(localStorage.getItem("quran_note_draft")!)).toBe("A note longer than the room that was left");
+      expect(listener).not.toHaveBeenCalled();
+    });
+
+    it("still takes the text, says it isn't saved, and saves it once there is room", () => {
+      localStorage.setItem("quran_notes", "x".repeat(LIMIT - 10));
+      const { result } = renderHook(() => useLocalStorage("quran_note_draft", "", { shared: true }));
+      act(() => result.current[1]("A note longer than the room"));
+      expect(result.current[0]).toBe("A note longer than the room");
+      expect(listener).toHaveBeenCalledWith("full");
+      localStorage.removeItem("quran_notes");
+      act(() => result.current[1]((prev) => `${prev} that was left`));
+      expect(JSON.parse(localStorage.getItem("quran_note_draft")!)).toBe("A note longer than the room that was left");
+    });
   });
 });

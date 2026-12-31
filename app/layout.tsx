@@ -154,9 +154,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
           "Arabic root lexicon with Lane's Lexicon definitions",
           "Reading statistics and streak tracking",
           "Surah, Juz, and Mushaf page reading modes",
-          "7 visual themes",
-          "Offline support as a Progressive Web App",
-          "Customizable Arabic fonts and text sizes"
+          "7 themes",
+          "Surahs you have opened can be read without internet",
+          "4 Arabic fonts and adjustable text sizes"
         ]
       }
     ]

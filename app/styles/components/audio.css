@@ -41,8 +41,10 @@
   box-shadow: none;
 }
 
-.audio-bar .play-surah-btn:hover {
-  background: var(--audio-bar-play-bg-hover, var(--study-primary-control-bg-hover, var(--reader-control-play-bg-hover)));
+@media (hover: hover) {
+  .audio-bar .play-surah-btn:hover {
+    background: var(--audio-bar-play-bg-hover, var(--study-primary-control-bg-hover, var(--reader-control-play-bg-hover)));
+  }
 }
 
 .audio-bar .stop-btn {
@@ -59,8 +61,10 @@
   box-shadow: none;
 }
 
-.audio-bar .stop-btn:hover {
-  background: var(--control-danger-bg-hover);
+@media (hover: hover) {
+  .audio-bar .stop-btn:hover {
+    background: var(--control-danger-bg-hover);
+  }
 }
 
 .audio-bar .label {
@@ -130,4 +134,10 @@
   pointer-events: none;
   transform: translateX(-50%);
   animation: shareToastIn 0.2s ease-out;
+}
+
+/* At the top, clear of the note being written. */
+.save-notice {
+  top: calc(12px + env(safe-area-inset-top));
+  bottom: auto;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { saveItem } from "../lib/browserStorage";
 import { STORAGE_KEYS } from "../lib/constants";
 import type { SetState, ShortcutConfig, StudySession } from "../lib/types";
 
@@ -49,7 +50,7 @@ type LocalStorageOptions = {
   shared?: boolean;
 };
 
-// Hook for localStorage with SSR safety and structural validation
+/** State kept in localStorage. A saved value whose shape is wrong is ignored. */
 export function useLocalStorage<T>(
   key: string,
   initialValue: T,
@@ -123,16 +124,12 @@ export function useLocalStorage<T>(
   const setValue = useCallback<SetState<T>>(
     (value) => {
       if (shared) readLatest();
-      try {
-        const nextValue = value instanceof Function ? value(valueRef.current) : value;
-        const raw = JSON.stringify(nextValue);
-        localStorage.setItem(key, raw);
-        rawRef.current = raw;
-        valueRef.current = nextValue;
-        setStoredValue(nextValue);
-      } catch {
-        // Storage is full or turned off: what is on screen stays as it was.
-      }
+      const nextValue = value instanceof Function ? value(valueRef.current) : value;
+      const raw = JSON.stringify(nextValue);
+      // Where it can't be stored the page still works with it, and saveItem tells the reader.
+      if (saveItem(key, raw)) rawRef.current = raw;
+      valueRef.current = nextValue;
+      setStoredValue(nextValue);
     },
     [key, readLatest, shared]
   );
@@ -140,7 +137,6 @@ export function useLocalStorage<T>(
   return [storedValue, setValue, isLoaded];
 }
 
-// Hook for tracking last read position
 export function useLastRead() {
   const [lastRead, setLastRead, isLastReadLoaded] = useLocalStorage(STORAGE_KEYS.lastRead, null as null | {
     surah: number;
@@ -183,7 +179,6 @@ export function useStudySession() {
   return { studySession, updateStudySession };
 }
 
-// Hook for keyboard shortcuts (properly typed)
 export function useKeyboardShortcuts(
   shortcuts: ShortcutConfig,
   enabled = true
@@ -220,84 +215,4 @@ export function useKeyboardShortcuts(
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [shortcuts, enabled]);
-}
-
-// Hook for intersection observer
-export function useIntersectionObserver(options: IntersectionObserverInit = {}) {
-  const [ref, setRef] = useState<Element | null>(null);
-  const [isIntersecting, setIsIntersecting] = useState(false);
-  const optionsRef = useRef(options);
-
-  // Extract primitive values for stable dependency comparison
-  const threshold = Array.isArray(options.threshold) ? options.threshold.join(",") : options.threshold;
-  const rootMargin = options.rootMargin;
-  const root = options.root;
-
-  // Keep latest options without mutating refs during render.
-  useEffect(() => {
-    optionsRef.current = options;
-  }, [root, rootMargin, threshold, options]);
-
-  useEffect(() => {
-    if (!ref) return;
-
-    const observer = new IntersectionObserver((entries) => {
-      const entry = entries[0];
-      if (entry) {
-        setIsIntersecting(entry.isIntersecting);
-      }
-    }, {
-      threshold: 0.5,
-      ...optionsRef.current
-    });
-
-    observer.observe(ref);
-    return () => observer.disconnect();
-  }, [ref, threshold, rootMargin]);
-
-  return [setRef, isIntersecting] as const;
-}
-
-// Hook for debounced value
-export function useDebounce<T>(value: T, delay = 300) {
-  const [debouncedValue, setDebouncedValue] = useState(value);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedValue(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-
-  return debouncedValue;
-}
-
-// Hook for window size (with throttle)
-export function useWindowSize() {
-  const [size, setSize] = useState({ width: 0, height: 0 });
-
-  useEffect(() => {
-    let rafId: number | null = null;
-
-    const updateSize = () => {
-      setSize({ width: window.innerWidth, height: window.innerHeight });
-    };
-
-    const handleResize = () => {
-      if (rafId !== null) return;
-      rafId = window.requestAnimationFrame(() => {
-        updateSize();
-        rafId = null;
-      });
-    };
-
-    updateSize();
-    window.addEventListener("resize", handleResize);
-    return () => {
-      window.removeEventListener("resize", handleResize);
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
-    };
-  }, []);
-
-  return size;
 }
