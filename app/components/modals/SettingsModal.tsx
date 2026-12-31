@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useLocalStorage } from "../../hooks";
 import { PRAYER_COUNTRIES, PRAYER_MADHABS, PRAYER_METHODS, STORAGE_KEYS } from "../../lib/constants";
 import { supportsHaptics } from "../../lib/haptics";
+import { holdFocus } from "../../lib/openWindows";
 import SettingsDataSection from "./SettingsDataSection";
 import type {
   NextPrayerPreview,
@@ -95,7 +96,7 @@ function SettingsModal({
 }: SettingsModalProps) {
   const [hapticsOn, setHapticsOn] = useLocalStorage(STORAGE_KEYS.haptics, true);
   const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => typeof window !== "undefined" && window.innerWidth <= 768);
   const contentRef = useRef<HTMLDivElement>(null);
   const [locationOptions, setLocationOptions] = useState<PrayerLocationOption[]>([]);
   const [locationStatus, setLocationStatus] = useState<"idle" | "loading" | "error">("idle");
@@ -114,17 +115,6 @@ function SettingsModal({
   }, []);
 
   useBackToClose(isOpen, onClose);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (!isOpen || activeTab !== "prayer") return;
@@ -221,6 +211,7 @@ function SettingsModal({
             onClick={onClose}
           />
           <motion.div
+            ref={holdFocus}
             className="settings-modal"
             role="dialog"
             aria-modal="true"
@@ -357,6 +348,7 @@ function SettingsModal({
                   <SettingsSection title="Arabic Font">
                     <select
                       className="settings-select"
+                      aria-label="Arabic font"
                       value={arabicFontId}
                       onChange={(e) => setArabicFontId(e.target.value)}
                     >

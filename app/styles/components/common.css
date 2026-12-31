@@ -1,3 +1,13 @@
+/* A window takes the focus itself as it opens. The outline is for what's inside. */
+[role="dialog"]:focus {
+  outline: none;
+}
+
+/* Set by theme-init.js until the page knows which surah it opens at. */
+html[data-opens="elsewhere"] .reader-heading-first {
+  visibility: hidden;
+}
+
 .panel-header {
   display: flex;
   align-items: center;
@@ -829,6 +839,12 @@
 
 .compare-tafsir-text > p + p {
   margin-top: 1.15em;
+}
+
+.compare-tafsir-text[lang="ar"] > p {
+  font-family: var(--font-arabic-unicode, var(--font-arabic)), serif;
+  font-size: 1.15em;
+  line-height: 2;
 }
 
 .compare-tafsir-text > .compare-tafsir-quote {

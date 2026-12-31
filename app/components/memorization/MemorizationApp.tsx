@@ -425,6 +425,7 @@ export function MemorizationApp({
             <div className="mem-deck-picker">
               <select
                 className="mem-select"
+                aria-label="What to memorize"
                 value={scopeId}
                 onChange={(e) => setScopeValue(Number(e.target.value))}
               >

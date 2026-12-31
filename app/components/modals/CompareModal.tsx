@@ -3,6 +3,7 @@
 import { translationsForReader } from "../../lib/translations";
 import { fetchJSON } from "../../lib/apiClient";
 import { loadErrorMessage } from "../../lib/loadError";
+import { holdFocus, isBrowserShortcut } from "../../lib/openWindows";
 import {
   cleanTafsirText,
   getTafsirParagraphDirection,
@@ -318,11 +319,8 @@ export default function CompareModal() {
     if (!selectedAyahNumber) return;
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement && e.key !== "Escape") return;
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onClose();
-      } else if (e.key === "ArrowLeft") {
+      if (e.target instanceof HTMLInputElement || isBrowserShortcut(e)) return;
+      if (e.key === "ArrowLeft") {
         changeActiveTab("translations");
       } else if (e.key === "ArrowRight") {
         changeActiveTab("tafsir");
@@ -330,7 +328,7 @@ export default function CompareModal() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [changeActiveTab, onClose, selectedAyahNumber]);
+  }, [changeActiveTab, selectedAyahNumber]);
 
   if (!selectedAyah || !comparisonSurah) {
     return null;
@@ -413,6 +411,7 @@ export default function CompareModal() {
   return (
     <div className="compare-overlay" onClick={onClose}>
       <div
+        ref={holdFocus}
         className="compare-panel"
         role="dialog"
         aria-modal="true"

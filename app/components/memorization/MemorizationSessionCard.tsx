@@ -5,6 +5,7 @@ import type { KeyboardEvent } from "react";
 import StudyLexiconModals from "../study/StudyLexiconModals";
 import useWordLexicon from "../study/useWordLexicon";
 import { getMemorizationReviewPreview, type SchedulerOptions } from "../../lib/memorizationScheduler";
+import { isBrowserShortcut, isWindowOpen } from "../../lib/openWindows";
 import { normalizeQuranDisplayArabic } from "../../lib/utils";
 import type {
   MemorizationCard,
@@ -150,14 +151,18 @@ export default function MemorizationSessionCard({
   /* Global keyboard shortcuts */
   useEffect(() => {
     const handler = (e: globalThis.KeyboardEvent) => {
-      if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (isWindowOpen() || target?.closest("input, select, textarea")) return;
       // Ctrl+Z / Cmd+Z = undo
       if ((e.ctrlKey || e.metaKey) && e.key === "z" && canUndo && onUndo) {
         e.preventDefault();
         onUndo();
         return;
       }
+      if (isBrowserShortcut(e)) return;
       if (!showAnswer && (e.key === " " || e.key === "Enter")) {
+        // These keys press the button that has the focus, such as Play.
+        if (target?.closest("button, a, summary")) return;
         e.preventDefault();
         onReveal();
       }

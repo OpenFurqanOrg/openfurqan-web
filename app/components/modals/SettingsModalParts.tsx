@@ -139,6 +139,8 @@ export const PremiumSlider = memo(function PremiumSlider({
           value={value}
           onChange={(event) => onChange(Number(event.target.value))}
           className="slider-input"
+          aria-label={`${label} text size`}
+          aria-valuetext={`${Math.round(value * 100)}%`}
         />
       </div>
     </div>

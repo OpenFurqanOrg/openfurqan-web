@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { TafsirEdition } from "../../lib/tafsirEditions";
+import { useEscapeToClose } from "../../hooks/useBackToClose";
+import { groupTafsirsByLanguage, type TafsirEdition } from "../../lib/tafsirEditions";
 import { CheckIcon, CloseIcon, SearchIcon } from "../common/Icons";
 
 type ReaderTafsirEditionPickerProps = {
@@ -10,16 +11,6 @@ type ReaderTafsirEditionPickerProps = {
   value: string;
   onChange: (editionId: string) => void;
 };
-
-const LANGUAGE_LABELS: Record<string, string> = {
-  en: "English",
-  bn: "Bangla",
-  hi: "Hindi",
-  ur: "Urdu"
-};
-
-const getLanguageLabel = (language: string) =>
-  LANGUAGE_LABELS[language] || language.toUpperCase();
 
 export default function ReaderTafsirEditionPicker({
   editions,
@@ -36,28 +27,19 @@ export default function ReaderTafsirEditionPicker({
 
   const filteredGroups = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
-    const groups = new Map<string, TafsirEdition[]>();
-
-    editions.forEach((edition) => {
-      const languageLabel = getLanguageLabel(edition.language);
-      const matches =
-        !normalizedQuery ||
-        edition.label.toLocaleLowerCase().includes(normalizedQuery) ||
-        languageLabel.toLocaleLowerCase().includes(normalizedQuery);
-
-      if (!matches) return;
-      const group = groups.get(edition.language) ?? [];
-      group.push(edition);
-      groups.set(edition.language, group);
-    });
-
-    return Array.from(groups.entries());
+    return groupTafsirsByLanguage(
+      editions.filter(({ label, languageName }) =>
+        `${label} ${languageName}`.toLocaleLowerCase().includes(normalizedQuery)
+      )
+    );
   }, [editions, query]);
 
   const closePicker = useCallback(() => {
     setIsOpen(false);
     window.requestAnimationFrame(() => triggerRef.current?.focus());
   }, []);
+
+  useEscapeToClose(isOpen, closePicker);
 
   const openPicker = () => {
     setQuery("");
@@ -88,13 +70,6 @@ export default function ReaderTafsirEditionPicker({
   };
 
   const trapFocus = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      closePicker();
-      return;
-    }
-
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.stopPropagation();
     }
@@ -136,7 +111,7 @@ export default function ReaderTafsirEditionPicker({
           </span>
           {selectedEdition && (
             <span className="reader-tafsir-picker-trigger-language">
-              {getLanguageLabel(selectedEdition.language)}
+              {selectedEdition.languageName}
             </span>
           )}
         </span>
@@ -193,8 +168,8 @@ export default function ReaderTafsirEditionPicker({
                 {filteredGroups.length > 0 ? (
                   filteredGroups.map(([language, languageEditions]) => (
                     <section className="reader-tafsir-picker-group" key={language}>
-                      <h4>{getLanguageLabel(language)}</h4>
-                      <div role="radiogroup" aria-label={`${getLanguageLabel(language)} Tafsir editions`}>
+                      <h4>{language}</h4>
+                      <div role="radiogroup" aria-label={`${language} Tafsir editions`}>
                         {languageEditions.map((edition) => {
                           const isSelected = edition.id === value;
                           return (

@@ -1,6 +1,10 @@
 import "server-only";
 
+import { SURAHS } from "../data/surahs";
+import { arabicPattern, foldArabic, hasArabic } from "./arabicSearch";
 import { readDataJson } from "./dataPath";
+import { searchSurahs } from "./searchSurahs";
+import type { Surah } from "./types";
 import { normalizeQuranDisplayArabic } from "./utils";
 
 type SearchIndexEntry = {
@@ -34,30 +38,45 @@ export type LocalSearchResult = {
   matchedRoot?: string | null;
 };
 
+export type LocalSearch = {
+  results: LocalSearchResult[];
+  /** How many ayahs and surahs match in all, and of each kind. */
+  total: number;
+  totals: Partial<Record<NonNullable<LocalSearchResult["matchType"]>, number>>;
+};
+
+type ScoredResult = LocalSearchResult & { score: number };
+
 type PreparedSearchEntry = SearchIndexEntry & {
-  arNorm: string;
   enNorm: string;
   glossNorm: string;
   translitNorm: string;
-  rootsArabicNorm: string[];
-  lemmasArabicNorm: string[];
 };
 
-const LOCAL_MAX_RESULTS = 40;
+/** An ayah's Arabic, spelled so that ordinary typing finds it. */
+type ArabicEntry = { text: string; roots: string[]; lemmas: string[] };
+
+const LOCAL_MAX_RESULTS = 200;
+/** Of each kind, this many come along even when others rank higher, so its filter has something to show. */
+const MIN_OF_EACH_KIND = 40;
 const TAG_RE = /<[^>]*>/g;
 const MULTISPACE_RE = /\s+/g;
 const COMBINING_MARKS_RE = /[\u0300-\u036f]/g;
-const ARABIC_DIACRITICS_RE = /[\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 
 const rawIndex = readDataJson<SearchIndexEntry[]>("quran-search-index.json");
-const rawSurahNames = readDataJson<Record<string, {
-  id: number;
-  name?: string;
-  name_simple?: string;
-  name_arabic?: string;
-}>>("quran-metadata-surah-name.json");
-
 let preparedIndex: PreparedSearchEntry[] | null = null;
+// Only a search in Arabic needs these.
+let arabicIndex: ArabicEntry[] | null = null;
+let arabicBones: string[] | null = null;
+
+const surahList: Surah[] = SURAHS.map((surah) => ({
+  number: surah.number,
+  englishName: surah.englishName,
+  englishNameTranslation: surah.translation,
+  name: surah.arabicName,
+  numberOfAyahs: surah.ayahCount,
+  revelationType: surah.revelationType
+}));
 
 const cleanText = (value: string | null | undefined): string =>
   String(value || "")
@@ -71,7 +90,6 @@ const normalizeForSearch = (value: string): string =>
     .toLowerCase()
     .normalize("NFKD")
     .replace(COMBINING_MARKS_RE, "")
-    .replace(ARABIC_DIACRITICS_RE, "")
     .replace(MULTISPACE_RE, " ")
     .trim();
 
@@ -101,15 +119,50 @@ const getPreparedIndex = () => {
 
   preparedIndex = rawIndex.map((entry) => ({
     ...entry,
-    arNorm: normalizeForSearch(entry.ar),
     enNorm: normalizeForSearch(entry.en),
     glossNorm: normalizeForSearch((entry.wg || []).join(" ")),
-    translitNorm: normalizeForSearch((entry.tl || []).join(" ")),
-    rootsArabicNorm: unique((entry.ra || []).map(normalizeForSearch)),
-    lemmasArabicNorm: unique((entry.la || []).map(normalizeForSearch))
+    translitNorm: normalizeForSearch((entry.tl || []).join(" "))
   }));
 
   return preparedIndex;
+};
+
+const getArabicIndex = () => {
+  arabicIndex ??= rawIndex.map((entry) => ({
+    text: foldArabic(entry.ar).text,
+    roots: unique((entry.ra || []).map((root) => foldArabic(root).text)),
+    lemmas: unique((entry.la || []).map((lemma) => foldArabic(lemma).text))
+  }));
+  return arabicIndex;
+};
+
+const getArabicBones = () => {
+  arabicBones ??= rawIndex.map((entry) => foldArabic(entry.ar, { bones: true }).text);
+  return arabicBones;
+};
+
+const matches = (pattern: RegExp | null, text: string) => {
+  if (!pattern) return false;
+  pattern.lastIndex = 0;
+  return pattern.test(text);
+};
+
+/** How well each ayah's Arabic matches what is typed: 0 for not at all. */
+const scoreArabic = (value: string): number[] => {
+  const score = (texts: string[], bones: boolean) => {
+    const phrase = arabicPattern(value, { bones });
+    const words = arabicPattern(value, { bones, wholeWords: true });
+    const terms = value.split(/\s+/).map((term) => arabicPattern(term, { bones })).filter((term) => term !== null);
+    if (!terms.length) return texts.map(() => 0);
+    return texts.map((text) => {
+      if (!terms.every((term) => matches(term, text))) return 0;
+      if (matches(words, text)) return words && text.replace(words, "") === "" ? 42 : 36;
+      return matches(phrase, text) ? 33 : 31;
+    });
+  };
+  const scores = score(getArabicIndex().map((entry) => entry.text), false);
+  // Nothing is spelled that way: compare the consonants alone.
+  return scores.some(Boolean) ? scores : score(getArabicBones(), true);
 };
 
 const getMode = (query: string) => {
@@ -126,46 +179,28 @@ const getMode = (query: string) => {
   return { mode: "all" as const, value: trimmed };
 };
 
-const searchSurahStarts = (query: string): Array<LocalSearchResult & { score: number }> => {
-  const normalized = normalizeForSearch(query);
-  if (!normalized) return [];
+const SURAH_SCORES = { whole: 50, start: 18, part: 12, alike: 0 };
 
-  return Object.values(rawSurahNames)
-    .flatMap((surah) => {
-      const names = unique([
-        normalizeForSearch(surah.name_simple || ""),
-        normalizeForSearch(surah.name_arabic || ""),
-        normalizeForSearch(surah.name || "")
-      ]);
+const searchSurahStarts = (query: string): ScoredResult[] =>
+  searchSurahs(surahList, query)
+    .filter(({ ayah, match }) => ayah === null || match === "whole")
+    .slice(0, 10)
+    .map(({ surah, ayah, match }) => {
+      const entry = ayah === null ? null : rawIndex.find(({ s, a }) => s === surah.number && a === ayah);
+      return {
+        surah: surah.number,
+        ayah: ayah ?? 1,
+        text: entry ? normalizeQuranDisplayArabic(entry.ar) : surah.name,
+        translation: entry?.en ?? `Surah ${surah.englishName}`,
+        matchType: "surah" as const,
+        matchLabel: "Surah name",
+        page: entry?.pg ?? null,
+        juz: entry?.j ?? null,
+        score: SURAH_SCORES[match]
+      };
+    });
 
-      let score = 0;
-      if (names.some((name) => name === normalized)) {
-        score = 26;
-      } else if (names.some((name) => name.startsWith(normalized))) {
-        score = 18;
-      } else if (names.some((name) => name.includes(normalized))) {
-        score = 12;
-      }
-
-      return score
-        ? [{
-            surah: surah.id,
-            ayah: 1,
-            text: surah.name_arabic || "",
-            translation: `Surah ${surah.name_simple || surah.name || surah.id}`,
-            matchType: "surah" as const,
-            matchLabel: "Surah name",
-            score
-          }]
-        : [];
-    })
-    .sort((a, b) => b.score - a.score || (a.surah || 0) - (b.surah || 0))
-    .slice(0, 10);
-};
-
-const withoutSearchScore = (
-  result: LocalSearchResult & { score: number }
-): LocalSearchResult => ({
+const withoutSearchScore = (result: ScoredResult): LocalSearchResult => ({
   surah: result.surah,
   ayah: result.ayah,
   text: result.text,
@@ -179,17 +214,12 @@ const withoutSearchScore = (
 
 const findMatchedArabicRoot = (
   entry: SearchIndexEntry,
-  normalized: string,
+  arabic: RegExp | null,
   normalizedBuckwalter: string
 ) => {
   const arabicRoots = entry.ra || [];
-  if (normalized) {
-    const matchedArabic = arabicRoots.find((root) => {
-      const normalizedRoot = normalizeForSearch(root);
-      return normalizedRoot === normalized || normalizedRoot.includes(normalized);
-    });
-    if (matchedArabic) return matchedArabic;
-  }
+  const matchedArabic = arabicRoots.find((root) => matches(arabic, foldArabic(root).text));
+  if (matchedArabic) return matchedArabic;
 
   if (normalizedBuckwalter) {
     const buckRoots = entry.rb || [];
@@ -205,89 +235,100 @@ const findMatchedArabicRoot = (
   return arabicRoots[0] || null;
 };
 
-export const searchLocalQuran = (query: string, limit = LOCAL_MAX_RESULTS): LocalSearchResult[] => {
+export const searchLocalQuran = (query: string, limit = LOCAL_MAX_RESULTS): LocalSearch => {
   const { mode, value } = getMode(query);
   const normalized = normalizeForSearch(value);
   const normalizedBuckwalter = normalizeBuckwalterLike(value);
-  if (!normalized && !normalizedBuckwalter) return [];
+  if (!normalized && !normalizedBuckwalter) return { results: [], total: 0, totals: {} };
 
-  if (mode === "surah") {
-    return searchSurahStarts(value).map(withoutSearchScore);
-  }
+  const surahs = mode === "all" || mode === "surah" ? searchSurahStarts(value) : [];
+  const results = mode === "surah" ? [] : searchAyahs(mode, value, normalized, normalizedBuckwalter);
+  // A name that only looks alike is a guess, for when nothing else is found.
+  results.push(...surahs.filter(({ score }) => score || !results.length));
 
-  const terms = normalized ? normalized.split(" ").filter(Boolean) : [];
-  const results: Array<LocalSearchResult & { score: number }> = [];
+  results.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if ((a.surah || 0) !== (b.surah || 0)) return (a.surah || 0) - (b.surah || 0);
+    return (a.ayah || 0) - (b.ayah || 0);
+  });
 
-  for (const entry of getPreparedIndex()) {
+  const totals: LocalSearch["totals"] = {};
+  const shown = results.filter(({ matchType }, index) => {
+    if (!matchType) return false;
+    const count = (totals[matchType] ?? 0) + 1;
+    totals[matchType] = count;
+    return index < limit || count <= Math.min(limit, MIN_OF_EACH_KIND);
+  });
+
+  return { results: shown.map(withoutSearchScore), total: results.length, totals };
+};
+
+function searchAyahs(
+  mode: "all" | "root" | "lemma",
+  value: string,
+  normalized: string,
+  normalizedBuckwalter: string
+): ScoredResult[] {
+  const isArabic = hasArabic(value);
+  const arabic = isArabic ? arabicPattern(value) : null;
+  const arabicEntries = isArabic ? getArabicIndex() : null;
+  const arabicScores = isArabic && mode === "all" ? scoreArabic(value) : null;
+  const terms = normalized && !isArabic ? normalized.split(" ").filter(Boolean) : [];
+  const results: ScoredResult[] = [];
+
+  getPreparedIndex().forEach((entry, index) => {
     let score = 0;
     let matchType: LocalSearchResult["matchType"];
     let matchLabel = "";
 
-    const rootBuck = unique((entry.rb || []).map(normalizeBuckwalterLike));
-    const lemmaBuck = unique((entry.lb || []).map(normalizeBuckwalterLike));
-
     const hasRootMatch =
-      (!!normalized && entry.rootsArabicNorm.some((root) => root === normalized || root.includes(normalized)))
-      || (!!normalizedBuckwalter && rootBuck.some((root) => root === normalizedBuckwalter || root.includes(normalizedBuckwalter)));
+      Boolean(arabicEntries?.[index]?.roots.some((root) => matches(arabic, root)))
+      || (!!normalizedBuckwalter && (entry.rb || []).some((root) => normalizeBuckwalterLike(root).includes(normalizedBuckwalter)));
 
     const hasLemmaMatch =
-      (!!normalized && entry.lemmasArabicNorm.some((lemma) => lemma === normalized || lemma.includes(normalized)))
-      || (!!normalizedBuckwalter && lemmaBuck.some((lemma) => lemma === normalizedBuckwalter || lemma.includes(normalizedBuckwalter)));
-
-    const hasArabicPhrase = terms.length && includesAllTerms(entry.arNorm, terms);
-    const hasEnglishPhrase = terms.length && includesAllTerms(entry.enNorm, terms);
-    const hasGlossMatch = terms.length && includesAllTerms(entry.glossNorm, terms);
-    const hasTranslitMatch = terms.length && includesAllTerms(entry.translitNorm, terms);
+      Boolean(arabicEntries?.[index]?.lemmas.some((lemma) => matches(arabic, lemma)))
+      || (!!normalizedBuckwalter && (entry.lb || []).some((lemma) => normalizeBuckwalterLike(lemma).includes(normalizedBuckwalter)));
 
     if (mode === "root") {
-      if (!hasRootMatch) continue;
+      if (!hasRootMatch) return;
       score = 34;
       matchType = "root";
       matchLabel = `Root match`;
     } else if (mode === "lemma") {
-      if (!hasLemmaMatch) continue;
+      if (!hasLemmaMatch) return;
       score = 34;
       matchType = "lemma";
       matchLabel = `Lemma match`;
     } else {
-      if (normalized && entry.arNorm === normalized) {
-        score = 42;
+      const arabicScore = arabicScores?.[index] ?? 0;
+      if (arabicScore) {
+        score = arabicScore;
         matchType = "arabic";
-        matchLabel = "Exact Arabic";
-      } else if (normalized && containsWholeTerm(entry.arNorm, normalized)) {
-        score = 36;
-        matchType = "arabic";
-        matchLabel = "Arabic text";
-      } else if (hasArabicPhrase) {
-        score = 31 + (normalized && entry.arNorm.startsWith(normalized) ? 2 : 0);
-        matchType = "arabic";
-        matchLabel = "Arabic text";
+        matchLabel = arabicScore === 42 ? "Exact Arabic" : "Arabic text";
       }
 
-      if (normalized && entry.enNorm === normalized && score < 30) {
-        score = 30;
-        matchType = "translation";
-        matchLabel = "Exact translation";
-      } else if (normalized && containsWholeTerm(entry.enNorm, normalized) && score < 26) {
-        score = 26;
-        matchType = "translation";
-        matchLabel = "English translation";
-      } else if (hasEnglishPhrase && score < 23) {
-        score = 23 + (normalized && entry.enNorm.startsWith(normalized) ? 1 : 0);
-        matchType = "translation";
-        matchLabel = "English translation";
-      }
-
-      if (hasGlossMatch && score < 20) {
-        score = 20;
-        matchType = "gloss";
-        matchLabel = "Word meaning";
-      }
-
-      if (hasTranslitMatch && score < 17) {
-        score = 17;
-        matchType = "transliteration";
-        matchLabel = "Transliteration";
+      if (terms.length) {
+        if (entry.enNorm === normalized) {
+          score = 30;
+          matchType = "translation";
+          matchLabel = "Exact translation";
+        } else if (containsWholeTerm(entry.enNorm, normalized)) {
+          score = 26;
+          matchType = "translation";
+          matchLabel = "English translation";
+        } else if (includesAllTerms(entry.enNorm, terms)) {
+          score = 23 + (entry.enNorm.startsWith(normalized) ? 1 : 0);
+          matchType = "translation";
+          matchLabel = "English translation";
+        } else if (includesAllTerms(entry.glossNorm, terms)) {
+          score = 20;
+          matchType = "gloss";
+          matchLabel = "Word meaning";
+        } else if (includesAllTerms(entry.translitNorm, terms)) {
+          score = 17;
+          matchType = "transliteration";
+          matchLabel = "Transliteration";
+        }
       }
 
       if (hasLemmaMatch && score < 16) {
@@ -303,7 +344,7 @@ export const searchLocalQuran = (query: string, limit = LOCAL_MAX_RESULTS): Loca
       }
     }
 
-    if (!score) continue;
+    if (!score) return;
 
     results.push({
       surah: entry.s,
@@ -314,31 +355,10 @@ export const searchLocalQuran = (query: string, limit = LOCAL_MAX_RESULTS): Loca
       matchLabel,
       page: entry.pg ?? null,
       juz: entry.j ?? null,
-      matchedRoot: hasRootMatch ? findMatchedArabicRoot(entry, normalized, normalizedBuckwalter) : null,
+      matchedRoot: hasRootMatch ? findMatchedArabicRoot(entry, arabic, normalizedBuckwalter) : null,
       score
     });
-  }
-
-  if (mode === "all") {
-    const surahMatches = searchSurahStarts(value);
-    results.push(...surahMatches);
-  }
-
-  results.sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    if ((a.surah || 0) !== (b.surah || 0)) return (a.surah || 0) - (b.surah || 0);
-    return (a.ayah || 0) - (b.ayah || 0);
   });
 
-  const seen = new Set<string>();
-  const deduped: LocalSearchResult[] = [];
-  for (const result of results) {
-    const key = `${result.surah || 0}:${result.ayah || 0}:${result.matchType || ""}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    deduped.push(withoutSearchScore(result));
-    if (deduped.length >= limit) break;
-  }
-
-  return deduped;
-};
+  return results;
+}

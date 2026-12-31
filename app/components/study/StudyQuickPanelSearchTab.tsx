@@ -1,12 +1,12 @@
 "use client";
 
 import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { arabicPattern, foldArabic, hasArabic } from "../../lib/arabicSearch";
 import type { StudyQuickPanelContentProps } from "./StudyQuickPanelTypes";
 
 const RECENT_SEARCHES_KEY = "quran_recent_searches";
 const MAX_RECENT = 6;
 const COMBINING_MARKS_RE = /[\u0300-\u036f]/g;
-const ARABIC_DIACRITICS_RE = /[\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 
 type StudyQuickPanelSearchTabProps = Pick<
   StudyQuickPanelContentProps,
@@ -17,6 +17,7 @@ type StudyQuickPanelSearchTabProps = Pick<
   | "searchError"
   | "searchHasRun"
   | "searchResults"
+  | "searchTotals"
   | "surahByNumber"
   | "onJumpToAyah"
   | "onOpenRootDetails"
@@ -96,7 +97,6 @@ const normalizeForHighlight = (value: string) =>
     .toLowerCase()
     .normalize("NFKD")
     .replace(COMBINING_MARKS_RE, "")
-    .replace(ARABIC_DIACRITICS_RE, "")
     .trim();
 
 const getHighlightQuery = (query: string) =>
@@ -133,9 +133,43 @@ const FILTER_LABELS: Record<SearchFilterKey, string> = {
   lemma: "Lemma"
 };
 
+/** The typed words in the Mushaf's spelling: the whole phrase where it stands, or else each word. */
+const findArabicRanges = (text: string, query: string) => {
+  for (const bones of [false, true]) {
+    const folded = foldArabic(text, { bones });
+    for (const words of [[query], query.split(/\s+/)]) {
+      const ranges = words.flatMap((word) => {
+        const pattern = arabicPattern(word, { bones });
+        return pattern
+          ? [...folded.text.matchAll(pattern)].map(({ 0: found, index }) => ({
+              start: folded.starts[index] ?? 0,
+              end: folded.starts[index + found.length] ?? text.length
+            }))
+          : [];
+      });
+      if (ranges.length) return ranges.sort((a, b) => a.start - b.start || a.end - b.end);
+    }
+  }
+  return [];
+};
+
+const mergeRanges = (ranges: Array<{ start: number; end: number }>) => {
+  const merged: Array<{ start: number; end: number }> = [];
+  for (const range of ranges) {
+    const prev = merged[merged.length - 1];
+    if (!prev || range.start > prev.end) {
+      merged.push(range);
+    } else if (range.end > prev.end) {
+      prev.end = range.end;
+    }
+  }
+  return merged;
+};
+
 const findHighlightRanges = (text: string, rawQuery: string) => {
   const baseQuery = getHighlightQuery(rawQuery);
   if (!text || !baseQuery) return [];
+  if (hasArabic(baseQuery)) return hasArabic(text) ? mergeRanges(findArabicRanges(text, baseQuery)) : [];
 
   const terms = [...new Set(
     baseQuery
@@ -180,20 +214,13 @@ const findHighlightRanges = (text: string, rawQuery: string) => {
     }
   }
 
-  ranges.sort((a, b) => a.start - b.start || a.end - b.end);
-
-  const merged: Array<{ start: number; end: number }> = [];
-  for (const range of ranges) {
-    const prev = merged[merged.length - 1];
-    if (!prev || range.start > prev.end) {
-      merged.push(range);
-    } else if (range.end > prev.end) {
-      prev.end = range.end;
-    }
-  }
-
-  return merged;
+  return mergeRanges(ranges.sort((a, b) => a.start - b.start || a.end - b.end));
 };
+
+const countLabel = (shown: number, total: number) =>
+  total > shown
+    ? `${shown} of ${total.toLocaleString("en")} results`
+    : `${shown} result${shown !== 1 ? "s" : ""}`;
 
 const renderHighlightedText = (text: string, query: string) => {
   const ranges = findHighlightRanges(text, query);
@@ -228,6 +255,7 @@ export default function StudyQuickPanelSearchTab({
   searchError,
   searchHasRun,
   searchResults,
+  searchTotals,
   surahByNumber,
   onJumpToAyah,
   onOpenRootDetails,
@@ -426,7 +454,10 @@ export default function StudyQuickPanelSearchTab({
       {searchResults.length > 0 && (
         <div className="sqp-search-results-wrap">
           <div className="sqp-search-results-top">
-            <span className="sqp-result-count">{filteredResults.length} result{filteredResults.length !== 1 ? "s" : ""}</span>
+            <span className="sqp-result-count">{countLabel(
+              filteredResults.length,
+              (activeFilter === "all" ? searchTotals?.all : searchTotals?.ofKind[activeFilter]) ?? 0
+            )}</span>
             {availableFilters.length > 1 && (
               <div className="sqp-search-filters">
                 {availableFilters.map((filter) => (

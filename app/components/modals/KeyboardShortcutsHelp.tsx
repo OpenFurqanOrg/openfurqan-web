@@ -1,6 +1,8 @@
 "use client";
 
-import { memo, useEffect } from "react";
+import { memo } from "react";
+import { useBackToClose } from "../../hooks/useBackToClose";
+import { holdFocus } from "../../lib/openWindows";
 
 type KeyboardShortcutsHelpProps = {
   isOpen?: boolean;
@@ -8,16 +10,7 @@ type KeyboardShortcutsHelpProps = {
 };
 
 function KeyboardShortcutsHelp({ isOpen = true, onClose }: KeyboardShortcutsHelpProps) {
-  useEffect(() => {
-    if (!isOpen || !onClose) return;
-
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose?.();
-    };
-
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, [isOpen, onClose]);
+  useBackToClose(isOpen, () => onClose?.());
 
   if (!isOpen) return null;
 
@@ -27,14 +20,13 @@ function KeyboardShortcutsHelp({ isOpen = true, onClose }: KeyboardShortcutsHelp
     { keys: ["P"], action: "Play/Pause audio" },
     { keys: ["W"], action: "Toggle word-by-word" },
     { keys: ["F"], action: "Toggle study mode" },
-    { keys: ["/"], action: "Search ayahs" },
     { keys: ["?"], action: "Show shortcuts" },
     { keys: ["Esc"], action: "Close dialogs" }
   ];
 
   return (
     <div className="shortcuts-overlay" onClick={onClose}>
-      <div className="shortcuts-modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={(e) => e.stopPropagation()}>
+      <div ref={holdFocus} className="shortcuts-modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={(e) => e.stopPropagation()}>
         <div className="shortcuts-header">
           <h3>Keyboard Shortcuts</h3>
           <button className="close-btn" onClick={onClose} aria-label="Close">

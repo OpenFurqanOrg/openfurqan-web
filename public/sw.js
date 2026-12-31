@@ -89,9 +89,9 @@ async function keepPage(path) {
     const response = await fetch(page);
     if (!response.ok || response.redirected) throw new Error(`${page} can't be kept.`);
     const files = new Set((await response.clone().text()).match(/\/_next\/static\/[\w./~-]+\.(?:js|css)/g));
-    await Promise.all([...files].map(async (file) => {
-      if (!(await assets.match(file))) await assets.add(file);
-    }));
+    const later = await Promise.all([...files].map((file) => keepFile(assets, file)));
+    // The page fetches these again by itself, so one that is missing here doesn't matter.
+    await Promise.all(later.flat().map((file) => keepFile(assets, file).catch(() => {})));
     await shell.put(page, response);
   }));
 
@@ -100,6 +100,17 @@ async function keepPage(path) {
     await fonts.add(new Request(font, { cache: "only-if-cached", mode: "same-origin" })).catch(() => {});
   }));
   await Promise.all(old.map((name) => caches.delete(name)));
+}
+
+/**
+ * Keeps a file, and returns those it names: what the page fetches later, such as Study mode.
+ * @param {Cache} assets
+ * @param {string} file
+ */
+async function keepFile(assets, file) {
+  if (!(await assets.match(file))) await assets.add(file);
+  const text = file.endsWith(".js") ? await (await assets.match(file))?.text() : "";
+  return (text?.match(/static\/chunks\/[\w./~-]+\.(?:js|css)/g) ?? []).map((name) => `/_next/${name}`);
 }
 
 sw.addEventListener("fetch", /** @param {FetchEvent} event */ (event) => {

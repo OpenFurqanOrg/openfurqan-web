@@ -1,8 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useBackToClose } from "../../hooks/useBackToClose";
+import { rememberFocus } from "../../lib/openWindows";
 
 type ProgressRingProps = {
   progress: number;
@@ -54,7 +55,9 @@ export const QuickPanel = ({
   title: string;
   children: ReactNode;
 }) => {
+  const panelRef = useRef<HTMLElement>(null);
   useBackToClose(isOpen, onClose);
+  useEffect(() => (isOpen ? rememberFocus(panelRef.current) : undefined), [isOpen]);
 
   return (
     <>
@@ -66,11 +69,13 @@ export const QuickPanel = ({
         onClick={onClose}
       />
       <motion.aside
+        ref={panelRef}
         className={`quick-panel${isOpen ? " is-open" : ""}`}
         initial={false}
         animate={{ x: isOpen ? 0 : "100%", opacity: isOpen ? 1 : 0.98 }}
         transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-        aria-hidden={!isOpen}
+        aria-label={title}
+        inert={!isOpen}
       >
         <div className="quick-panel-header">
           <span className="quick-panel-title">{title}</span>

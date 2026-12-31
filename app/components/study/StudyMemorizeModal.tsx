@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { useBackToClose } from "../../hooks/useBackToClose";
+import { holdFocus } from "../../lib/openWindows";
 import type { Surah } from "../../lib/types";
 
 type MemorizeMode = "single" | "range" | "surah";
@@ -99,6 +100,7 @@ export default function StudyMemorizeModal({
             onClick={onClose}
           />
           <motion.section
+            ref={holdFocus}
             className="memorize-modal"
             role="dialog"
             aria-modal="true"

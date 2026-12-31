@@ -40,9 +40,10 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.36.0",
     "eslint-config-next": "^16.5.3",
-    "jsdom": "^24.0.0",
+    "jsdom": "^31.3.0",
     "typescript": "^5.9.3",
-    "vitest": "^2.1.4"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
   "description": "A Quran reader and study app with recitation, tafsir, word meanings and memorization.",
   "license": "AGPL-3.0-only",

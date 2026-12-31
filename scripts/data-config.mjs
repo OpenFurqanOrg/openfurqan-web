@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 export const DATA_ORIGIN = "https://data.openfurqan.com/";
 
 // Keep public edition IDs stable. These source variants preserve the web's editions.
@@ -27,11 +29,10 @@ export const LEGACY_TRANSLATIONS = {
   "tr-ates": "tr-ates",
   "ur-kanzuliman": "ur-kanzuliman"
 };
-export const TAFSIRS = [
-  "en-tafsir-maarif-ul-quran", "en-kashf-al-asrar-tafsir", "en-al-jalalayn",
-  "ur-tafsir-bayan-ul-quran", "en-asbab-al-nuzul-by-al-wahidi",
-  "en-al-qushairi-tafsir", "en-tafsir-ibn-abbas", "en-tafsir-al-tustari"
-];
+// Every tafsir the app offers. Those that came with the translations have no bundle of their own.
+export const TAFSIR_EDITIONS = JSON.parse(readFileSync(new URL("../app/data/tafsir-editions.json", import.meta.url), "utf8"))
+  .map(({ id }) => id);
+const TAFSIR_BUNDLES = TAFSIR_EDITIONS.filter(id => !Object.hasOwn(LEGACY_TRANSLATIONS, id));
 // The root pages come one bundle per first letter, named by its code point; their index is grammar-roots.
 const ROOT_LETTERS = [
   "0627", "0628", "062a", "062b", "062c", "062d", "062e", "062f", "0630", "0631", "0632", "0633", "0634", "0635",
@@ -43,7 +44,7 @@ export const CORE_BUNDLE_IDS = [
   "lexicon-root-meanings", "words-arabic", "words-en", "words-transliteration",
   "timings-husary", "timings-alafasy",
   ...ROOT_LETTERS.map(letter => `grammar-roots-${letter}`),
-  ...TAFSIRS.map(id => `tafsir-${id}`)
+  ...TAFSIR_BUNDLES.map(id => `tafsir-${id}`)
 ].sort();
 
 export function translationCatalog(bundles) {
@@ -96,3 +97,7 @@ export function translationCatalog(bundles) {
     collator.compare(a.languageName, b.languageName) || collator.compare(a.label, b.label) ||
     collator.compare(a.id, b.id));
 }
+
+/** Where a tafsir's files are once unpacked. */
+export const tafsirFolder = id =>
+  Object.hasOwn(LEGACY_TRANSLATIONS, id) ? `translations/${LEGACY_TRANSLATIONS[id]}` : `tafsir/${id}`;

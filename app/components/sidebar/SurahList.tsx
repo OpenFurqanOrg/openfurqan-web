@@ -5,8 +5,9 @@ import { flushSync } from "react-dom";
 import { SettingsIcon, ThemeChooser } from "../common";
 import { useQuranData, useUIState, useActions } from "../../contexts";
 import { SURAH_BY_NUMBER } from "../../data/surahs";
-import { useBackToClose } from "../../hooks/useBackToClose";
+import { useBackToClose, useEscapeToClose } from "../../hooks/useBackToClose";
 import { scrollListToActive } from "../../lib/scrollListToActive";
+import { searchSurahs } from "../../lib/searchSurahs";
 
 type SurahListProps = {
   onOpenPrayer?: () => void;
@@ -146,6 +147,7 @@ function PageSelector() {
           <label className="page-select-wrap">
             <select
               className="page-select"
+              aria-label="Choose page"
               value={readerPageNumber}
               onChange={(e) => handleSelectPage(Number(e.target.value))}
             >
@@ -203,14 +205,7 @@ export default function SurahList({
   const panelRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const showsSurahs = isSearching || readerScopeMode === "surah";
-  const normalizedQuickQuery = quickSurahQuery.trim().toLocaleLowerCase();
-  const quickSurahs = normalizedQuickQuery
-    ? surahs.filter((surah) => (
-        `${surah.number} ${surah.englishName} ${surah.englishNameTranslation} ${surah.name}`
-          .toLocaleLowerCase()
-          .includes(normalizedQuickQuery)
-      ))
-    : surahs;
+  const quickSurahs = searchSurahs(surahs, quickSurahQuery).map(({ surah }) => surah);
 
   useEffect(() => {
     if (query) listRef.current?.scrollTo({ top: 0, behavior: "instant" });
@@ -226,20 +221,15 @@ export default function SurahList({
         setIsQuickSurahOpen(false);
       }
     };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsQuickSurahOpen(false);
-      }
-    };
 
     document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
     return () => {
       window.cancelAnimationFrame(focusFrame);
       document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isQuickSurahOpen]);
+
+  useEscapeToClose(isQuickSurahOpen, () => setIsQuickSurahOpen(false));
 
   // On phones the field takes the place of the tabs. iOS opens the keyboard only if the field is
   // focused within the tap itself.
@@ -421,7 +411,6 @@ export default function SurahList({
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") event.currentTarget.blur();
-                if (event.key === "Escape" && isSearching) closeSearch();
               }}
             />
             {isSearching && (

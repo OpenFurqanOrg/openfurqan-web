@@ -3,17 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchJSON } from "../../lib/apiClient";
 import { SURAH_AYAH_COUNTS } from "../../lib/constants";
-
-type SearchResult = {
-  surah?: number;
-  ayah?: number;
-  text?: string;
-  translation?: string;
-};
+import { latinDigits } from "../../lib/searchSurahs";
+import type { SearchResult, SearchTotals } from "./StudyQuickPanelTypes";
 
 export default function useStudySearch() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
+  const [searchTotals, setSearchTotals] = useState<SearchTotals | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [searchHasRun, setSearchHasRun] = useState(false);
@@ -26,7 +22,7 @@ export default function useStudySearch() {
   }, []);
 
   const parseDirectVerseReference = useCallback((rawQuery: string) => {
-    const normalized = rawQuery.trim().toLowerCase().replace(/\s+/g, " ");
+    const normalized = latinDigits(rawQuery).trim().toLowerCase().replace(/\s+/g, " ");
     if (!normalized) return null;
 
     const match =
@@ -47,6 +43,7 @@ export default function useStudySearch() {
 
   const runSearch = useCallback(async () => {
     const query = searchQuery.trim().replace(/\s+/g, " ");
+    setSearchTotals(null);
     if (!query) {
       searchAbortRef.current?.abort();
       searchAbortRef.current = null;
@@ -82,7 +79,7 @@ export default function useStudySearch() {
     setSearchError(null);
 
     try {
-      const payload = await fetchJSON<{ results?: SearchResult[] }>(
+      const payload = await fetchJSON<{ results?: SearchResult[]; total?: number; totals?: SearchTotals["ofKind"] }>(
         `/api/search?q=${encodeURIComponent(query)}`,
         {
           ttl: 2 * 60 * 1000,
@@ -94,6 +91,7 @@ export default function useStudySearch() {
       );
       if (searchAbortRef.current !== controller) return;
       setSearchResults(Array.isArray(payload?.results) ? payload.results : []);
+      setSearchTotals(payload?.total ? { all: payload.total, ofKind: payload.totals ?? {} } : null);
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
       if (searchAbortRef.current !== controller) return;
@@ -108,5 +106,5 @@ export default function useStudySearch() {
     }
   }, [parseDirectVerseReference, searchQuery]);
 
-  return { searchQuery, setSearchQuery, searchResults, searchLoading, searchError, searchHasRun, runSearch };
+  return { searchQuery, setSearchQuery, searchResults, searchTotals, searchLoading, searchError, searchHasRun, runSearch };
 }

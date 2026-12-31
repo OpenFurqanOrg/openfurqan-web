@@ -46,6 +46,7 @@ export default function StudyModeView({
   const {
     focusedAyahKey,
     setFocusedAyahKey,
+    readingKey,
     readerScopeMode: studyScopeMode,
     setReaderScopeMode: setStudyScopeMode,
     readerJuzNumber: studyJuzNumber,
@@ -62,7 +63,8 @@ export default function StudyModeView({
     fontScale,
     setFontScale,
     memorizeConfig,
-    startMemorize: onStartMemorize
+    startMemorize: onStartMemorize,
+    lastRead
   } = usePreferences();
   const {
     nowPlaying,
@@ -173,6 +175,9 @@ export default function StudyModeView({
     setQuickPanelTab,
     readingTime,
     currentAyahIndex,
+    savedAyahIndex,
+    openedScope,
+    setOpenedScope,
     progress,
     goalTarget,
     setGoalPerDay,
@@ -197,6 +202,7 @@ export default function StudyModeView({
     searchQuery,
     setSearchQuery,
     searchResults,
+    searchTotals,
     searchLoading,
     searchError,
     searchHasRun,
@@ -262,14 +268,37 @@ export default function StudyModeView({
     wordLoading
   });
 
+  // Opens at the ayah being read, then at the last read one, then where this surah or juz was left.
   useEffect(() => {
-    if (!displayAyahs.length) return;
-    const hasFocusedAyah = focusedAyahKey
-      ? displayAyahs.some((ayah) => ayah.verseKey === focusedAyahKey)
-      : false;
-    if (hasFocusedAyah) return;
-    setFocusedAyahKey(displayAyahs[0].verseKey);
-  }, [displayAyahs, focusedAyahKey, setFocusedAyahKey]);
+    const [firstAyah] = displayAyahs;
+    if (!firstAyah || savedAyahIndex === null) return;
+    const isHere = (key?: string | null) => Boolean(key) && displayAyahs.some((ayah) => ayah.verseKey === key);
+    if (openedScope === scopeKey) {
+      if (!isHere(focusedAyahKey)) setFocusedAyahKey(firstAyah.verseKey);
+      return;
+    }
+    const lastReadKey = lastRead && verseKey(lastRead.surah, lastRead.ayah);
+    // One that was read to its end starts again.
+    const savedKey = !isPageScope && savedAyahIndex < displayAyahs.length
+      ? displayAyahs[savedAyahIndex - 1]?.verseKey
+      : null;
+    const place = [readingKey, lastReadKey, savedKey].find(isHere) ?? firstAyah.verseKey;
+    setOpenedScope(scopeKey);
+    setFocusedAyahKey(place);
+    if (place !== firstAyah.verseKey) scrollToVerseKey(place);
+  }, [
+    displayAyahs,
+    focusedAyahKey,
+    isPageScope,
+    lastRead,
+    openedScope,
+    readingKey,
+    savedAyahIndex,
+    scopeKey,
+    scrollToVerseKey,
+    setFocusedAyahKey,
+    setOpenedScope
+  ]);
 
   const isBookmarked = useCallback(
     (surah: number, ayah: number) => bookmarks?.includes(verseKey(surah, ayah)),
@@ -609,6 +638,7 @@ export default function StudyModeView({
             searchError={searchError}
             searchHasRun={searchHasRun}
             searchResults={searchResults}
+            searchTotals={searchTotals}
             onOpenRootDetails={openRootDetails}
             onOpenNote={onOpenNote}
             todayVersesRead={todayStats.versesRead}

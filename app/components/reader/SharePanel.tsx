@@ -6,6 +6,7 @@ import { DEFAULT_IMAGE_BACKGROUND, generateAyahCard, IMAGE_BACKGROUNDS, type Ima
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBackToClose } from "../../hooks/useBackToClose";
 import { SURAH_BY_NUMBER } from "../../data/surahs";
+import { holdFocus } from "../../lib/openWindows";
 import type { Ayah } from "../../lib/types";
 import { normalizeQuranDisplayArabic } from "../../lib/utils";
 
@@ -35,7 +36,6 @@ export default function SharePanel({
   const [imageArabicScale, setImageArabicScale] = useState(100);
   const [imageTranslationScale, setImageTranslationScale] = useState(100);
   const [selectedImageBackground, setSelectedImageBackground] = useState<ImageBackgroundId>(DEFAULT_IMAGE_BACKGROUND);
-  const panelRef = useRef<HTMLDivElement>(null);
   const previewRenderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestPreviewRequestRef = useRef(0);
 
@@ -52,18 +52,6 @@ export default function SharePanel({
 
   useBackToClose(isOpen, onClose);
   useBackToClose(Boolean(previewUrl), closePreview);
-
-  // Close preview on Escape (takes precedence over closing the main panel)
-  useEffect(() => {
-    if (!isOpen) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (previewUrl) closePreview();
-      else onClose();
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [closePreview, isOpen, onClose, previewUrl]);
 
   // Lock body scroll when open
   useEffect(() => {
@@ -276,7 +264,7 @@ export default function SharePanel({
   return (
     <div className="share-overlay" onClick={onClose}>
       <div
-        ref={panelRef}
+        ref={holdFocus}
         className="share-panel"
         role="dialog"
         aria-modal="true"
@@ -359,6 +347,7 @@ export default function SharePanel({
           }}
         >
           <div
+            ref={holdFocus}
             className="share-preview-modal"
             role="dialog"
             aria-modal="true"

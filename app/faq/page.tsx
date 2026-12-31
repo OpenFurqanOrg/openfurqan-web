@@ -8,7 +8,7 @@ const FAQ_ITEMS = [
     category: "General",
     question: "What is OpenFurqan?",
     answer:
-      "OpenFurqan is a free web app for reading, studying, memorizing, listening to, and sharing the Quran. It combines a clean reader with a deep Study Mode — 160+ translations, 16 reciters, Surah/Juz/Page views, ayah image sharing, local Quran search, Anki-style spaced repetition memorization, word-by-word Arabic analysis, Tajweed colors, 12 Tafsir editions, and reading statistics. No account, no ads, no payment."
+      "OpenFurqan is a free web app for reading, studying, memorizing, listening to, and sharing the Quran. It combines a clean reader with a deep Study Mode — 160+ translations, 16 reciters, Surah/Juz/Page views, ayah image sharing, local Quran search, Anki-style spaced repetition memorization, word-by-word Arabic analysis, Tajweed colors, 49 Tafsir editions, and reading statistics. No account, no ads, no payment."
   },
   {
     question: "Is OpenFurqan free?",
@@ -126,7 +126,7 @@ const FAQ_ITEMS = [
     category: "Study & Learning",
     question: "Does OpenFurqan have Tafsir?",
     answer:
-      "Yes. OpenFurqan includes 12 Tafsir editions, among them Maarif-ul-Quran, Maududi, Al-Jalalayn, Ibn Abbas, Kashf Al-Asrar, and Asbab Al-Nuzul in English, with others in Bangla, Urdu, and Hindi. Open the Tafsir tab in Study Mode to load commentary for any ayah on demand."
+      "Yes. OpenFurqan includes 49 Tafsir editions in 22 languages, among them Ibn Kathir, Maarif-ul-Quran, Maududi, and Al-Jalalayn in English, al-Tabari and al-Qurtubi in Arabic, and others in Bangla, Urdu, Hindi, French, Indonesian, and Turkish. Open the Tafsir tab in Study Mode to load commentary for any ayah on demand."
   },
   {
     question: "How do I use word-by-word mode?",

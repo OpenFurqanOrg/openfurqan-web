@@ -5,6 +5,7 @@ import { LANE_ABBREVIATION_GUIDE, LexHtmlBlock, parseReference, renderHighlighte
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { useBackToClose } from "../../hooks/useBackToClose";
+import { holdFocus } from "../../lib/openWindows";
 import type {
 	RootLexiconAyahOccurrence,
 	RootLexiconPayload,
@@ -177,7 +178,11 @@ export default function StudyLexiconModals({
             onClick={onCloseWordDetails}
           >
             <motion.div
+              ref={holdFocus}
               className="study-lexicon-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Word details"
               initial={{ y: 18, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 10, opacity: 0 }}
@@ -288,7 +293,11 @@ export default function StudyLexiconModals({
       {selectedWordDetails && isLaneModalOpen ? (
         <div className="study-lexicon-backdrop root-layer" onClick={onCloseLaneModal}>
           <div
+            ref={holdFocus}
             className="study-lexicon-modal root-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Lane Lexicon"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="study-lexicon-header">
@@ -417,7 +426,11 @@ export default function StudyLexiconModals({
       {isRootDetailsModalOpen ? (
         <div className="study-lexicon-backdrop root-layer" onClick={onCloseRootDetailsModal}>
           <div
+            ref={holdFocus}
             className="study-lexicon-modal root-explorer-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Root details"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="study-lexicon-header">

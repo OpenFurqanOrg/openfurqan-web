@@ -2,7 +2,7 @@
 
 import { useNextPrayer } from "./home/useNextPrayer";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type SetStateAction } from "react";
 import { SURAH_LIST, SURAH_LIST_BY_NUMBER } from "../data/surahList";
 import { QURAN_SCOPE_VERSION, fetchQuranScope } from "../lib/fetchQuranScope";
 import { STORAGE_KEYS } from "../lib/constants";
@@ -176,7 +176,14 @@ export function useHomeController() {
   });
 
   // Focus + audio state (used by audio hook)
-  const [focusedAyahKey, setFocusedAyahKey] = useState<string | null>(null);
+  const [focusedAyahKey, setFocusedKey] = useState<string | null>(null);
+  // Where reading has got to: the ayah picked or played last, or the one scrolled to since. Undefined
+  // until the reader moves on this visit, so that opening the page doesn't lose the last read place.
+  const [readingKey, setReadingKey] = useState<string | null | undefined>(undefined);
+  const setFocusedAyahKey = useCallback((value: SetStateAction<string | null>) => {
+    setFocusedKey(value);
+    if (typeof value !== "function") setReadingKey(value);
+  }, []);
   const [pendingScroll, setPendingScroll] = useState<number | null>(null);
 
   // Audio Logic
@@ -330,6 +337,8 @@ export function useHomeController() {
     setSelectedSurah,
     focusedAyahKey,
     setFocusedAyahKey,
+    readingKey,
+    setReadingKey,
     readerScopeMode,
     setReaderScopeMode,
     readerJuzNumber,
@@ -339,8 +348,8 @@ export function useHomeController() {
     isReaderScopeStorageReady,
     pendingScroll,
     setPendingScroll,
-    surahData: surahData as SurahData | null,
-    lastReadSurah: lastRead?.surah ?? null,
+    hasReaderAyahs: readerScopeMode === "surah" ? Boolean(surahData) : readerScopeAyahs.length > 0,
+    lastRead,
     updateLastRead,
     updateStudySession,
     reciterId,
@@ -376,11 +385,17 @@ export function useHomeController() {
     if (typeof window !== "undefined") {
       const isMobileViewport = window.matchMedia("(max-width: 1024px)").matches;
       if (isMobileViewport) {
+        // The surah being read opens where it was left. A finished one starts again.
+        if (lastRead?.surah === surah.number && lastRead.ayah > 1 && lastRead.ayah < surah.numberOfAyahs) {
+          setPendingScroll(lastRead.ayah);
+          setFocusedAyahKey(verseKey(surah.number, lastRead.ayah));
+          return;
+        }
         // Mobile: avoid a second ayah-targeted scroll that conflicts with the panel smooth scroll.
         setPendingScroll(null);
         setFocusedAyahKey(null);
         // No ayah is picked here, so note the surah itself as the place to open at next time.
-        if (lastRead?.surah !== surah.number) updateLastRead(surah.number, 1, surah.englishName);
+        updateLastRead(surah.number, 1, surah.englishName);
       } else {
         const firstAyahKey = verseKey(surah.number, 1);
         setPendingScroll(null);
@@ -486,18 +501,14 @@ export function useHomeController() {
 
   // Keyboard Shortcuts
   useHomeShortcuts({
-    showShortcuts,
     setShowShortcuts,
-    selectedAyah,
-    setSelectedAyah,
-    noteTarget: noteTarget as NoteTarget,
-    closeNote,
     readingMode,
     setReadingMode,
     setShowWordByWord,
     selectedSurah,
     surahData: surahData as SurahData | null,
     focusedAyahKey,
+    readingKey: readingKey ?? focusedAyahKey,
     setPendingScroll,
     setFocusedAyahKey,
     toggleBookmark,
@@ -605,6 +616,7 @@ export function useHomeController() {
       setSelectedAyah,
       focusedAyahKey,
       setFocusedAyahKey,
+      readingKey,
       copiedKey,
       readerScopeMode,
       setReaderScopeMode,

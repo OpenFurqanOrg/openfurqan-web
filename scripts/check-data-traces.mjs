@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
-import { TAFSIRS } from "./data-config.mjs";
 
 // A local server can accidentally work using files that a serverless function
 // would omit. Check Next's actual deployment traces after every production build.
@@ -14,7 +13,7 @@ const required = {
   "api/audio-timings/[reciter]/[surah]/route": ["audio-timings/husary/001.json", "audio-timings/alafasy/114.json"],
   "api/lexicon/root/[root]/route": ["root-explorer/0631-062d-0645.json", "lane-lexicon.json", "root-meanings.primary.json", "root-meanings.qj.json", "quran-morphology.mustafa.txt"],
   "api/search/route": ["quran-search-index.json", "quran-metadata-surah-name.json"],
-  "api/tafsir/route": [...TAFSIRS.map(id => `tafsir/${id}/1.json`), "translations.sqlite"],
+  "api/tafsir/route": ["tafsirs.sqlite"],
   "api/memorization/deck/route": ["quran-words.json", "quran-morphology.mustafa.txt", "quran-metadata-ayah.json", "quran-metadata-page.json", "quran-metadata-juz.json", "translations.sqlite"],
   "surah/[slug]/page": ["quran-seo/surah-001.json"],
   "surah/[slug]/[ayah]/page": ["quran-seo/surah-114.json"]

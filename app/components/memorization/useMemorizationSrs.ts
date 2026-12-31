@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocalStorage } from "../../hooks";
-import { saveItem } from "../../lib/browserStorage";
 import { STORAGE_KEYS } from "../../lib/constants";
+import { countReview, type SessionHistoryEntry } from "../../lib/memorizationHistory";
 import {
   applyMemorizationReview,
   createInitialMemorizationState,
@@ -49,45 +49,13 @@ export type MasteryBreakdown = {
   total: number;
 };
 
-export type SessionHistoryEntry = {
-  date: string; // YYYY-MM-DD
-  reviewed: number;
-  completed: number;
-  againCount: number;
-};
+export type { SessionHistoryEntry };
 
 const EMPTY_MEMORIZATION_STATE: MemorizationCardState = createInitialMemorizationState(0);
 
 const todayKey = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
-const saveSessionToHistory = (stats: SessionStats) => {
-  if (stats.reviewed === 0) return;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.memorizationSessionHistory);
-    const history: SessionHistoryEntry[] = raw ? JSON.parse(raw) : [];
-    const today = todayKey();
-    const existing = history.find((e) => e.date === today);
-    if (existing) {
-      existing.reviewed += stats.reviewed;
-      existing.completed += stats.completed;
-      existing.againCount += stats.againCount;
-    } else {
-      history.push({ date: today, reviewed: stats.reviewed, completed: stats.completed, againCount: stats.againCount });
-    }
-    // Keep last 30 days
-    const cutoff = history.length > 30 ? history.slice(-30) : history;
-    saveItem(STORAGE_KEYS.memorizationSessionHistory, JSON.stringify(cutoff));
-  } catch { /* ignore */ }
-};
-
-const getSessionHistory = (): SessionHistoryEntry[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.memorizationSessionHistory);
-    return raw ? JSON.parse(raw) : [];
-  } catch { return []; }
 };
 
 const insertLater = (queue: string[], cardId: string) => {
@@ -102,6 +70,8 @@ type UndoSnapshot = {
   previousState: MemorizationCardState | undefined;
   previousQueue: string[];
   previousStats: SessionStats;
+  rating: MemorizationRating;
+  date: string;
 };
 
 type UseMemorizationSrsOptions = {
@@ -121,12 +91,16 @@ export default function useMemorizationSrs(
     {},
     { shared: true }
   );
+  const [sessionHistory, setSessionHistory] = useLocalStorage<SessionHistoryEntry[]>(
+    STORAGE_KEYS.memorizationSessionHistory,
+    [],
+    { shared: true }
+  );
   const [sessionQueue, setSessionQueue] = useState<string[]>([]);
   const [sessionActive, setSessionActive] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
   const [sessionStats, setSessionStats] = useState<SessionStats>({ reviewed: 0, completed: 0, againCount: 0, hardCount: 0, goodCount: 0, easyCount: 0, totalTimeMs: 0 });
   const [cardStartTime, setCardStartTime] = useState(() => Date.now());
-  const [sessionHistory, setSessionHistory] = useState<SessionHistoryEntry[]>(() => getSessionHistory());
   const [currentTime, setCurrentTime] = useState(() => Date.now());
   const [undoStack, setUndoStack] = useState<UndoSnapshot[]>([]);
 
@@ -148,16 +122,6 @@ export default function useMemorizationSrs(
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deck?.deck.scopeMode, deck?.deck.scopeId, deck?.deck.cardMode]);
-
-  // Auto-save session history when queue empties naturally
-  const prevQueueLenRef = useRef(0);
-  useEffect(() => {
-    if (sessionActive && prevQueueLenRef.current > 0 && sessionQueue.length === 0 && sessionStats.reviewed > 0) {
-      saveSessionToHistory(sessionStats);
-      setSessionHistory(getSessionHistory());
-    }
-    prevQueueLenRef.current = sessionQueue.length;
-  }, [sessionActive, sessionQueue.length, sessionStats]);
 
   const getCardState = useCallback(
     (card: MemorizationCard): MemorizationCardState => progress[card.id] || EMPTY_MEMORIZATION_STATE,
@@ -271,15 +235,10 @@ export default function useMemorizationSrs(
   }, [buildQueue]);
 
   const stopSession = useCallback(() => {
-    // Only save if queue still has items (auto-save handles empty queue)
-    if (sessionQueue.length > 0 && sessionStats.reviewed > 0) {
-      saveSessionToHistory(sessionStats);
-      setSessionHistory(getSessionHistory());
-    }
     setSessionActive(false);
     setSessionQueue([]);
     setShowAnswer(false);
-  }, [sessionStats, sessionQueue.length]);
+  }, []);
 
   const revealAnswer = useCallback(() => {
     setShowAnswer(true);
@@ -290,14 +249,16 @@ export default function useMemorizationSrs(
       const card = currentCard;
       if (!card) return;
 
-      // Save undo snapshot
+      const date = todayKey();
       setUndoStack((prev) => [
         ...prev.slice(-19), // keep last 20
         {
           cardId: card.id,
           previousState: progress[card.id],
           previousQueue: sessionQueue,
-          previousStats: sessionStats
+          previousStats: sessionStats,
+          rating,
+          date
         }
       ]);
 
@@ -317,6 +278,8 @@ export default function useMemorizationSrs(
         updatedState = nextState;
         return { ...prev, [card.id]: nextState };
       });
+
+      setSessionHistory((prev) => countReview(prev, date, rating));
 
       const elapsed = Date.now() - cardStartTime;
       setSessionStats((prev) => ({
@@ -340,29 +303,24 @@ export default function useMemorizationSrs(
       });
       setShowAnswer(false);
     },
-    [currentCard, progress, sessionQueue, sessionStats, cardStartTime, settings, setProgress]
+    [currentCard, progress, sessionQueue, sessionStats, cardStartTime, settings, setProgress, setSessionHistory]
   );
 
   const undoLastReview = useCallback(() => {
-    setUndoStack((prev) => {
-      if (prev.length === 0) return prev;
-      const snapshot = prev[prev.length - 1];
-      // Restore card state
-      setProgress((p) => {
-        if (snapshot.previousState === undefined) {
-          const next = { ...p };
-          delete next[snapshot.cardId];
-          return next;
-        }
-        return { ...p, [snapshot.cardId]: snapshot.previousState };
-      });
-      // Restore queue and stats
-      setSessionQueue(snapshot.previousQueue);
-      setSessionStats(snapshot.previousStats);
-      setShowAnswer(false);
-      return prev.slice(0, -1);
+    const snapshot = undoStack[undoStack.length - 1];
+    if (!snapshot) return;
+    setUndoStack((prev) => prev.slice(0, -1));
+    setProgress((prev) => {
+      if (snapshot.previousState) return { ...prev, [snapshot.cardId]: snapshot.previousState };
+      const next = { ...prev };
+      delete next[snapshot.cardId];
+      return next;
     });
-  }, [setProgress]);
+    setSessionHistory((prev) => countReview(prev, snapshot.date, snapshot.rating, -1));
+    setSessionQueue(snapshot.previousQueue);
+    setSessionStats(snapshot.previousStats);
+    setShowAnswer(false);
+  }, [undoStack, setProgress, setSessionHistory]);
 
   const canUndo = undoStack.length > 0;
 

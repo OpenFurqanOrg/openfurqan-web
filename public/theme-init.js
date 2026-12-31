@@ -1,4 +1,19 @@
 (() => {
+  // The home page arrives with the first surah's heading. It stays hidden where something else opens.
+  if (location.pathname === "/") {
+    /** @param {string} key */
+    const stored = (key) => {
+      try {
+        return JSON.parse(localStorage.getItem(key) ?? "null");
+      } catch {
+        return null;
+      }
+    };
+    const opensElsewhere = /[?&](surah|juz|page)=/.test(location.search)
+      || (stored("quran_last_read")?.surah ?? 1) !== 1
+      || (stored("reader_scope_mode") ?? "surah") !== "surah";
+    if (opensElsewhere) document.documentElement.dataset.opens = "elsewhere";
+  }
   // The browser's own bar takes the theme's background. Pages with a design of their own keep theirs.
   if (location.pathname !== "/app") {
     const syncBrowserBar = () => {

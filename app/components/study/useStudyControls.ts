@@ -44,13 +44,14 @@ export default function useStudyControls({
   const [showQuickPanel, setShowQuickPanel] = useState(false);
   const [quickPanelTab, setQuickPanelTab] = useState<QuickPanelTab>("study");
   const [readingTime, setReadingTime] = useState(0);
-  const [readingProgress, setReadingProgress] = useLocalStorage<ReadingProgress>(
+  const [readingProgress, setReadingProgress, isReadingProgressLoaded] = useLocalStorage<ReadingProgress>(
     STORAGE_KEYS.studyReadingProgress,
     {},
     { shared: true }
   );
   const [currentAyahIndex, setCurrentAyahIndex] = useState(0);
-  const restoredScopeRef = useRef<string>("");
+  // The surah, juz or page that has been opened at its place. Until then there is no progress to save.
+  const [openedScope, setOpenedScope] = useState("");
   const [showTajweed, setShowTajweed] = useState(false);
   const [showTajweedLegend, setShowTajweedLegend] = useState(false);
   const [showHifzMode, setShowHifzMode] = useState(false);
@@ -103,7 +104,7 @@ export default function useStudyControls({
     return currentAyahIndex || 1;
   }, [currentAyahIndex, focusedAyahKey, parseVerseKey]);
 
-  const { searchQuery, setSearchQuery, searchResults, searchLoading, searchError, searchHasRun, runSearch } = useStudySearch();
+  const { searchQuery, setSearchQuery, searchResults, searchTotals, searchLoading, searchError, searchHasRun, runSearch } = useStudySearch();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -250,40 +251,10 @@ export default function useStudyControls({
     };
   }, [ayahsLength]);
 
-  // Restore reading position when scope changes
-  useEffect(() => {
-    if (!scopeKey || restoredScopeRef.current === scopeKey) return;
-    restoredScopeRef.current = scopeKey;
-    const saved = readingProgress?.[scopeKey];
-    if (saved && saved > 1) {
-      setCurrentAyahIndex(saved);
-      // Scroll to the saved position once the DOM is ready
-      const container = scrollContainerRef.current;
-      if (!container) return;
-      const tryRestore = () => {
-        const el = Array.from(
-          container.querySelectorAll<HTMLElement>(".study-ayah-card")
-        ).find((element) => Number(element.dataset.scopeIndex) === saved);
-        if (!el) return false;
-        const containerRect = container.getBoundingClientRect();
-        const elRect = el.getBoundingClientRect();
-        const scrollTop = container.scrollTop + (elRect.top - containerRect.top) - 20;
-        container.scrollTo({ top: scrollTop, behavior: "instant" });
-        return true;
-      };
-      if (!tryRestore()) {
-        const delays = [200, 500, 1000];
-        for (const delay of delays) {
-          setTimeout(tryRestore, delay);
-        }
-      }
-    }
-  }, [scopeKey, readingProgress]);
-
   // Save reading position as user reads (debounced)
   const saveProgressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    if (!scopeKey || currentAyahIndex < 1) return;
+    if (openedScope !== scopeKey || currentAyahIndex < 1) return;
     if (saveProgressTimerRef.current) clearTimeout(saveProgressTimerRef.current);
     saveProgressTimerRef.current = setTimeout(() => {
       setReadingProgress((prev) => {
@@ -295,7 +266,7 @@ export default function useStudyControls({
     return () => {
       if (saveProgressTimerRef.current) clearTimeout(saveProgressTimerRef.current);
     };
-  }, [scopeKey, currentAyahIndex, setReadingProgress]);
+  }, [openedScope, scopeKey, currentAyahIndex, setReadingProgress]);
 
   const scrollTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -397,9 +368,7 @@ export default function useStudyControls({
           lastTafsirKeyRef.current = null;
           return;
         }
-        const rawText = typeof payload?.text === "string" ? payload.text : "";
-        const text = rawText.replace(/\uFFFD+/gu, " ").replace(/\s+/g, " ").trim();
-        setTafsirText(text);
+        setTafsirText(payload?.text ?? "");
       })
       .catch((error) => {
         setTafsirError(loadErrorMessage(error));
@@ -580,6 +549,9 @@ export default function useStudyControls({
     setQuickPanelTab,
     readingTime,
     currentAyahIndex,
+    savedAyahIndex: isReadingProgressLoaded ? readingProgress?.[scopeKey] ?? 1 : null,
+    openedScope,
+    setOpenedScope,
     progress,
     goalTarget,
     setGoalPerDay,
@@ -604,6 +576,7 @@ export default function useStudyControls({
     searchQuery,
     setSearchQuery,
     searchResults,
+    searchTotals,
     searchLoading,
     searchError,
     searchHasRun,

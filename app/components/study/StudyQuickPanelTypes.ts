@@ -34,6 +34,9 @@ export type SortedNote = {
   value: string;
 };
 
+/** How many matches there are in all, which can be more than the results shown. */
+export type SearchTotals = { all: number; ofKind: Partial<Record<string, number>> };
+
 export type SearchResult = {
   surah?: number;
   ayah?: number;
@@ -116,6 +119,7 @@ export type StudyQuickPanelContentProps = {
   searchError: string | null;
   searchHasRun: boolean;
   searchResults: SearchResult[];
+  searchTotals: SearchTotals | null;
   onOpenRootDetails: (root: string) => void;
   onOpenNote: (surah: number, ayah: number) => void;
   todayVersesRead: number;

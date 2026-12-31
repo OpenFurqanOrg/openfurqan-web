@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, readdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gzipSync } from "node:zlib";
-import { CORE_BUNDLE_IDS, DATA_ORIGIN, TAFSIRS, translationCatalog } from "./data-config.mjs";
+import { brotliCompressSync, constants, gzipSync } from "node:zlib";
+import { CORE_BUNDLE_IDS, DATA_ORIGIN, TAFSIR_EDITIONS, tafsirFolder, translationCatalog } from "./data-config.mjs";
 import { checkPageLayouts } from "./page-layouts.mjs";
 import { sha256, verify, fetchBytes, verifiedSqlite, unpackBundle, readJson, write, writeJson } from "./data-bundles.mjs";
 import { DatabaseSync } from "node:sqlite";
@@ -30,8 +30,9 @@ if (process.argv.includes("--update-lock")) {
   const bundles = bundleIds.map(id => {
     const b = published.get(id);
     if (!b) throw new Error(`Required bundle not published: ${id}`);
-    if (b.kind !== "translation") return b;
+    if (b.kind !== "translation" && b.kind !== "tafsir") return b;
     const { id: bundleId, kind, format, edition, parts, catalog } = b;
+    if (kind === "tafsir") return { id: bundleId, kind, format, edition, parts };
     const { name, author, authorLatin, authorNative, language, languageName, languageNativeName, direction } = catalog;
     return {
       id: bundleId, kind, format, edition, parts,
@@ -54,7 +55,7 @@ const editions = translationCatalog(lock.bundles);
 if (JSON.stringify(readJson(catalogPath)) !== JSON.stringify(translationMetadata(editions))) {
   throw new Error("Translation catalog does not match the data lock. Run npm run data:update and review it.");
 }
-const adapter = ["prepare-data.mjs", "data-config.mjs", "data-bundles.mjs", "page-layouts.mjs", "timing-provenance.json"].map(f => readFileSync(join(root, "scripts", f)));
+const adapter = ["prepare-data.mjs", "data-config.mjs", "data-bundles.mjs", "page-layouts.mjs", "timing-provenance.json", "../app/data/tafsir-editions.json"].map(f => readFileSync(join(root, "scripts", f)));
 const fingerprint = sha256(Buffer.concat([lockBytes, ...adapter]));
 const current = join(storage, "current");
 // Verify installed outputs too: a truncated/missing file must repair itself.
@@ -175,7 +176,43 @@ try {
 } finally {
   translationDb.close();
 }
-for (const edition of TAFSIRS) for (let s = 1; s <= 114; s++) copy(`tafsir/${edition}/${s}.json`, `tafsir/${edition}/${s}.json`);
+// Some tafsirs are whole books. A few passages are packed together, so an ayah is found without
+// opening the rest of its surah, and all of them stay under the function bundle limit.
+const PASSAGES_BYTES = 128 * 1024;
+const tafsirDb = new DatabaseSync(join(stage, "tafsirs.sqlite"));
+try {
+  tafsirDb.exec(`CREATE TABLE tafsir (
+    edition TEXT NOT NULL, surah INTEGER NOT NULL, ayah INTEGER NOT NULL, passages BLOB NOT NULL,
+    PRIMARY KEY (edition, surah, ayah)
+  ); BEGIN`);
+  const insertPassages = tafsirDb.prepare("INSERT INTO tafsir VALUES (?, ?, ?, ?)");
+  for (const edition of TAFSIR_EDITIONS) {
+    for (let surah = 1; surah <= 114; surah++) {
+      let passages = [];
+      let bytes = 0;
+      let covered = 0;
+      const savePassages = () => {
+        if (!passages.length) return;
+        const packed = brotliCompressSync(JSON.stringify(passages), { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } });
+        insertPassages.run(edition, surah, passages[0][0], packed);
+        passages = [];
+        bytes = 0;
+      };
+      for (const { ayah, to = ayah, text = "" } of read(`${tafsirFolder(edition)}/${surah}.json`).ayahs) {
+        if (ayah <= covered || to < ayah || to > Object.keys(quran[surah]).length) throw new Error(`Misplaced tafsir: ${edition} ${surah}:${ayah}`);
+        covered = to;
+        const size = Buffer.byteLength(text);
+        if (bytes + size > PASSAGES_BYTES) savePassages();
+        passages.push([ayah, to, text]);
+        bytes += size;
+      }
+      savePassages();
+    }
+  }
+  tafsirDb.exec("COMMIT");
+} finally {
+  tafsirDb.close();
+}
 const files = {};
 function inventory(folder, prefix = "") {
   for (const entry of readdirSync(folder, { withFileTypes: true })) {

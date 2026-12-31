@@ -19,6 +19,7 @@ type UIStateContextValue = {
   setSelectedAyah: SetState<Ayah | null>;
   focusedAyahKey: string | null;
   setFocusedAyahKey: SetState<string | null>;
+  readingKey: string | null | undefined;
   copiedKey: string | null;
   readerScopeMode: ReaderScopeMode;
   setReaderScopeMode: SetState<ReaderScopeMode>;
@@ -48,6 +49,7 @@ export function UIStateProvider({ children, ...props }: UIStateProviderProps) {
     setSelectedAyah: props.setSelectedAyah,
     focusedAyahKey: props.focusedAyahKey,
     setFocusedAyahKey: props.setFocusedAyahKey,
+    readingKey: props.readingKey,
     copiedKey: props.copiedKey,
     readerScopeMode: props.readerScopeMode,
     setReaderScopeMode: props.setReaderScopeMode,
@@ -60,7 +62,7 @@ export function UIStateProvider({ children, ...props }: UIStateProviderProps) {
     props.setReadingMode, props.showShortcuts, props.setShowShortcuts,
     props.showMobileSettings, props.setShowMobileSettings,
     props.settingsTab, props.setSettingsTab, props.selectedAyah,
-    props.setSelectedAyah, props.focusedAyahKey, props.setFocusedAyahKey,
+    props.setSelectedAyah, props.focusedAyahKey, props.setFocusedAyahKey, props.readingKey,
     props.copiedKey, props.readerScopeMode, props.setReaderScopeMode,
     props.readerJuzNumber, props.setReaderJuzNumber,
     props.readerPageNumber, props.setReaderPageNumber,

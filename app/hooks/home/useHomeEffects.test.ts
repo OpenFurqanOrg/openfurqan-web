@@ -21,7 +21,9 @@ describe("reader URL state", () => {
 
   it("supports direct Page and Juz links", () => {
     expect(resolveReaderUrlState("?page=219", "", surahs)).toEqual({ mode: "page", value: 219 });
-    expect(resolveReaderUrlState("?juz=5", "", surahs)).toEqual({ mode: "juz", value: 5 });
+    expect(resolveReaderUrlState("?juz=5", "", surahs)).toEqual({ mode: "juz", value: 5, verse: null });
+    expect(resolveReaderUrlState("?juz=1&ayah=2:141", "", surahs)).toEqual({ mode: "juz", value: 1, verse: "2:141" });
+    expect(resolveReaderUrlState("?juz=1&ayah=1:8", "", surahs)).toEqual({ mode: "juz", value: 1, verse: null });
   });
 
   it("uses a valid ayah hash and ignores out-of-range ayahs", () => {
@@ -44,7 +46,7 @@ describe("reader URL state", () => {
       readerJuzNumber: 1,
       readerPageNumber: 219,
       selectedSurahNumber: 2,
-      focusedAyahNumber: 4
+      readingKey: "2:4"
     });
     expect(pageUrl.toString()).toBe("https://openfurqan.com/?mode=study&page=219");
 
@@ -54,9 +56,20 @@ describe("reader URL state", () => {
       readerJuzNumber: 1,
       readerPageNumber: 219,
       selectedSurahNumber: 2,
-      focusedAyahNumber: 4
+      readingKey: "2:4"
     });
     expect(surahUrl.toString()).toBe("https://openfurqan.com/?mode=study&surah=2&ayah=4");
+
+    const juzUrl = buildReaderUrl({
+      currentUrl: surahUrl.toString(),
+      readerScopeMode: "juz",
+      readerJuzNumber: 1,
+      readerPageNumber: 219,
+      selectedSurahNumber: 1,
+      readingKey: "2:4"
+    });
+    expect(juzUrl.search).toBe("?mode=study&ayah=2%3A4&juz=1");
+    expect(resolveReaderUrlState(juzUrl.search, "", surahs)).toEqual({ mode: "juz", value: 1, verse: "2:4" });
   });
 });
 

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { saveItem } from "../lib/browserStorage";
 import { STORAGE_KEYS } from "../lib/constants";
+import { isBrowserShortcut, isWindowOpen } from "../lib/openWindows";
 import type { SetState, ShortcutConfig, StudySession } from "../lib/types";
 
 export type { StudySession };
@@ -187,6 +188,8 @@ export function useKeyboardShortcuts(
     if (!enabled) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      // Ctrl+P, Cmd+F and the like are the browser's. Under an open window the page keeps still.
+      if (isBrowserShortcut(event) || isWindowOpen()) return;
       const target = event.target as HTMLElement | null;
       // Don't trigger shortcuts when typing in inputs
       if (

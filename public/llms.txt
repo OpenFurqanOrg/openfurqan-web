@@ -7,7 +7,7 @@ Android app: https://play.google.com/store/apps/details?id=com.openfurqan.app (a
 
 ## About
 
-OpenFurqan is a free, open-source web application that combines Quran reading, deep study, memorization, audio recitation, ayah image sharing, local Quran search, and recitation notes in a single fast interface. Most Quran websites focus only on reading. OpenFurqan was built to end the tab-switching between reading, word analysis, Tafsir, memorization, search, sharing, and personal study tools. No account required — notes, progress, and recitation recordings stay on the user's device and are not uploaded to OpenFurqan servers. OpenFurqan is also an Android app, described in the next section.
+OpenFurqan is a free, open-source web application that combines Quran reading, deep study, memorization, audio recitation, ayah image sharing, Quran search, and recitation notes in one place. Most Quran websites focus only on reading. OpenFurqan was built to end the tab-switching between reading, word analysis, Tafsir, memorization, search, sharing, and personal study tools. No account required — notes, progress, and recitation recordings stay on the user's device and are not uploaded to OpenFurqan servers. OpenFurqan is also an Android app, described in the next section.
 
 ## OpenFurqan for Android
 
@@ -60,7 +60,7 @@ Privacy and offline use:
 - Local recitation notes with recording, replay, download, and delete
 - Anki-style spaced repetition for Quran memorization
 - Word-level Arabic study with word audio, Lane's Lexicon, and root analysis
-- Powerful Quran search by Arabic, translation, transliteration, word meaning, root, lemma, and surah name
+- Quran search by Arabic, translation, transliteration, word meaning, root, lemma, and surah name
 - Three reading views: Surah, Juz (all 30), and Mushaf Page (all 604)
 - Fast, offline-capable Progressive Web App
 
@@ -83,7 +83,6 @@ Mishary Rashid Alafasy, Abdurrahman As-Sudais, Saud Ash-Shuraym, Abu Bakr Ash-Sh
 ## Web App Features
 
 Reading:
-- Clean, distraction-free Quran reader
 - Three reading views: Surah, Juz (para), and Mushaf Page
 - Multiple translations side by side
 - Compare icon on each ayah card for translation comparison and Tafsir access
@@ -93,17 +92,17 @@ Reading:
 - Word-synced Arabic highlighting during audio playback for supported reciters
 - 7 themes (Dark, Indigo, Parchment, Black & White, Dark B&W, Mist, Sky)
 - 4 Arabic fonts, Scheherazade New default, Uthmani/Naskh script, adjustable text sizes
-- Reading position saved per surah, juz, and page
+- Opens at the ayah you read last
 - Offline PWA support — installable on any device
 
 Study:
 - Word-by-word Arabic meanings, word audio, root analysis, Root Details, and Lane's Lexicon definitions
 - 16 color-coded Tajweed pronunciation rules with legend
-- 12 Tafsir editions on demand (Maarif-ul-Quran, Maududi, Al-Jalalayn, Ibn Abbas, etc.)
+- 49 Tafsir editions in 22 languages (Ibn Kathir, Maarif-ul-Quran, al-Tabari, al-Qurtubi, Al-Jalalayn, Maududi, etc.)
 - Bookmarks, personal notes per ayah, recitation notes, and reading plans
-- Unified local search with Arabic text, translation, transliteration, word meanings, roots, lemmas, surah names, recent history, and Root Details access from root matches
+- Search in Study Mode by Arabic text, with or without vowel marks, translation, transliteration, word meaning, root, lemma, and surah name
 - Reading statistics: daily verses, time spent, streaks, and history
-- Full keyboard shortcuts
+- Keyboard shortcuts
 
 Memorization:
 - Anki-style spaced repetition (SRS) with flashcards and ratings (Again/Hard/Good/Easy)
@@ -119,7 +118,7 @@ Other:
 
 ## Data Sources
 
-All Quranic text, translations, audio recitations, and linguistic data are sourced from well-established, widely trusted Islamic and academic datasets. Every piece of data has been carefully cross-checked, analyzed, and verified for accuracy before inclusion.
+The Quran text, translations, tafsirs, recitations, and word data come from established Islamic and academic sources. To report a mistake, write to contact@openfurqan.com.
 
 ## Privacy
 

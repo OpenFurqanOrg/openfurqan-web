@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEscapeToClose } from "../../hooks/useBackToClose";
 import type { StudyQuickPanelContentProps } from "./StudyQuickPanelTypes";
 
 type StudyQuickPanelToolTabProps = Pick<
@@ -97,7 +98,7 @@ function ScopeNav({ label, value, min, max, onChange }: ScopeNavProps) {
           </svg>
         </button>
         <label className="tool-select-wrap">
-          <select className="study-select" value={value} onChange={(event) => onChange(Number(event.target.value))}>
+          <select className="study-select" aria-label={label} value={value} onChange={(event) => onChange(Number(event.target.value))}>
             {Array.from({ length: max - min + 1 }, (_, index) => {
               const optionValue = index + min;
               return (
@@ -156,23 +157,21 @@ function ReciterPicker({ reciters, reciterId, setReciterId }: ReciterPickerProps
         setQuery("");
       }
     };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setIsOpen(false);
-      setQuery("");
-      triggerRef.current?.focus();
-    };
 
     document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
     const focusFrame = window.requestAnimationFrame(() => searchRef.current?.focus());
 
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
       window.cancelAnimationFrame(focusFrame);
     };
   }, [isOpen]);
+
+  useEscapeToClose(isOpen, () => {
+    setIsOpen(false);
+    setQuery("");
+    triggerRef.current?.focus();
+  });
 
   const selectReciter = (nextReciterId: string) => {
     setReciterId(nextReciterId);
@@ -466,6 +465,8 @@ export default function StudyQuickPanelToolTab({
               />
               <input
                 className="tool-slider-input"
+                aria-label="Arabic size"
+                aria-valuetext={`${Math.round((fontScale.arabic || 1) * 100)}%`}
                 type="range"
                 min="0.6"
                 max="2"
@@ -495,6 +496,8 @@ export default function StudyQuickPanelToolTab({
               />
               <input
                 className="tool-slider-input"
+                aria-label="Translation size"
+                aria-valuetext={`${Math.round((fontScale.translation || 1) * 100)}%`}
                 type="range"
                 min="0.7"
                 max="1.6"
@@ -524,6 +527,8 @@ export default function StudyQuickPanelToolTab({
               />
               <input
                 className="tool-slider-input"
+                aria-label="Playback speed"
+                aria-valuetext={`${playbackRate}x`}
                 type="range"
                 min="0.75"
                 max="1.25"

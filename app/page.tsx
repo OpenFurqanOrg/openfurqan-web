@@ -2,17 +2,25 @@
 
 import dynamic from "next/dynamic";
 import { useState, useEffect } from "react";
+import HomeProviders from "./components/HomeProviders";
 import {
-  SurahList,
-  ReaderPanel,
-  StudyPanel,
-  SectionErrorBoundary,
+  CompareModal,
+  fetchLaterParts,
+  KeyboardShortcutsHelp,
+  NoteModal,
+  StudyModeView
+} from "./components/laterParts";
+import {
   ClockIcon,
-  ThemeChooser,
+  PlaybackNotice,
+  SaveNotice,
+  SectionErrorBoundary,
   SettingsIcon,
-  HomeProviders
-} from "./components";
-import { PlaybackNotice, SaveNotice } from "./components/common";
+  ThemeChooser
+} from "./components/common";
+import ReaderPanel from "./components/reader/ReaderPanel";
+import SurahList from "./components/sidebar/SurahList";
+import StudyPanel from "./components/study/StudyPanel";
 import { FONT_SCALE, STORAGE_KEYS } from "./lib/constants";
 import { useLocalStorage } from "./hooks";
 import { tapHaptics } from "./lib/haptics";
@@ -21,47 +29,38 @@ import { clamp } from "./lib/utils";
 import { getArabicFontClass, getArabicScaleClass, getTranslationScaleClass } from "./lib/styleClasses";
 import { useUIState, usePreferences, useAudio, useActions } from "./contexts";
 
-const StudyModeView = dynamic(() => import("./components/study/StudyModeView"), {
-  ssr: false,
-  loading: () => (
-    <div className="study-mode-container">
-      <div className="study-ambient-bg" />
-      <div className="study-load-skeleton">
-        <div className="study-load-skeleton-header">
-          <div className="skeleton-box" style={{ width: 60, height: 14, borderRadius: 7 }} />
-          <div className="skeleton-box" style={{ width: 120, height: 18, borderRadius: 9 }} />
-          <div className="skeleton-box" style={{ width: 60, height: 14, borderRadius: 7 }} />
-        </div>
-        <div className="study-skeleton-list">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="study-skeleton-card skeleton">
-              <div className="study-skeleton-header">
-                <div className="skeleton-box study-skeleton-badge" />
-                <div className="skeleton-box study-skeleton-actions" />
-              </div>
-              <div className="study-skeleton-body">
-                <div className="skeleton-box study-skeleton-arabic" />
-                <div className="skeleton-box study-skeleton-arabic short" />
-              </div>
-              <div className="study-skeleton-translation">
-                <div className="skeleton-box study-skeleton-line" />
-                <div className="skeleton-box study-skeleton-line" />
-                <div className="skeleton-box study-skeleton-line short" />
-              </div>
+const studyModeSkeleton = (
+  <div className="study-mode-container">
+    <div className="study-ambient-bg" />
+    <div className="study-load-skeleton">
+      <div className="study-load-skeleton-header">
+        <div className="skeleton-box" style={{ width: 60, height: 14, borderRadius: 7 }} />
+        <div className="skeleton-box" style={{ width: 120, height: 18, borderRadius: 9 }} />
+        <div className="skeleton-box" style={{ width: 60, height: 14, borderRadius: 7 }} />
+      </div>
+      <div className="study-skeleton-list">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="study-skeleton-card skeleton">
+            <div className="study-skeleton-header">
+              <div className="skeleton-box study-skeleton-badge" />
+              <div className="skeleton-box study-skeleton-actions" />
             </div>
-          ))}
-        </div>
+            <div className="study-skeleton-body">
+              <div className="skeleton-box study-skeleton-arabic" />
+              <div className="skeleton-box study-skeleton-arabic short" />
+            </div>
+            <div className="study-skeleton-translation">
+              <div className="skeleton-box study-skeleton-line" />
+              <div className="skeleton-box study-skeleton-line" />
+              <div className="skeleton-box study-skeleton-line short" />
+            </div>
+          </div>
+        ))}
       </div>
     </div>
-  ),
-});
-const PrayerPanel = dynamic(() => import("./components/modals/PrayerPanel"), { ssr: false });
-const CompareModal = dynamic(() => import("./components/modals/CompareModal"), { ssr: false });
-const NoteModal = dynamic(() => import("./components/modals/NoteModal"), { ssr: false });
-const KeyboardShortcutsHelp = dynamic(
-  () => import("./components/modals/KeyboardShortcutsHelp"),
-  { ssr: false }
+  </div>
 );
+const PrayerPanel = dynamic(() => import("./components/modals/PrayerPanel"), { ssr: false });
 
 function HomeContent() {
   const [isPrayerPanelOpen, setIsPrayerPanelOpen] = useState(false);
@@ -93,14 +92,7 @@ function HomeContent() {
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // On later visits Study mode is fetched early, so it opens at once, and without internet too.
-  useEffect(() => {
-    if (!navigator.serviceWorker?.controller) return;
-    const timer = setTimeout(() => {
-      import("./components/study/StudyModeView").catch(() => {});
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, []);
+  useEffect(() => fetchLaterParts(), []);
 
   // Sync URL with study mode state
   useEffect(() => {
@@ -126,7 +118,7 @@ function HomeContent() {
   if (ui.readingMode) {
     return (
       <>
-        <StudyModeView onExit={() => ui.setReadingMode(false)} />
+        <StudyModeView onExit={() => ui.setReadingMode(false)} whileLoading={studyModeSkeleton} />
         <NoteModal />
         <PlaybackNotice />
         <SaveNotice />

@@ -2,6 +2,7 @@
 
 import { useBookmarkContext, useQuranData } from "../../contexts";
 import { useBackToClose } from "../../hooks/useBackToClose";
+import { holdFocus } from "../../lib/openWindows";
 
 export default function NoteModal() {
   const { noteTarget, noteDraft, setNoteDraft, saveNote: onSave, closeNote: onClose, discardNote: onDiscard } = useBookmarkContext();
@@ -12,7 +13,7 @@ export default function NoteModal() {
   }
 
   return (
-    <div className="note-panel" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+    <div ref={holdFocus} className="note-panel" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
       <div className="compare-header">
         <div>
           <p className="eyebrow">Notes</p>
@@ -29,6 +30,7 @@ export default function NoteModal() {
         <textarea
           value={noteDraft || ""}
           onChange={(event) => setNoteDraft(event.target.value)}
+          aria-label="Note"
           placeholder="Write your reflection or note here..."
           rows={6}
         />

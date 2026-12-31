@@ -7,18 +7,6 @@ const MAX_QUERY_LENGTH = 120;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 30;
 
-type SearchResult = {
-  surah: number | null;
-  ayah: number | null;
-  text: string;
-  translation: string;
-  matchType?: string;
-  matchLabel?: string;
-  page?: number | null;
-  juz?: number | null;
-  matchedRoot?: string | null;
-};
-
 /** Simple string hash to avoid storing full user-agent strings in memory. */
 const simpleHash = (input: string): string => {
   let hash = 0;
@@ -75,5 +63,5 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  return NextResponse.json({ results: searchLocalQuran(q) as SearchResult[] });
+  return NextResponse.json(searchLocalQuran(q));
 }

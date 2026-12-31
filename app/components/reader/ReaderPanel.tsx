@@ -2,21 +2,26 @@
 
 import ReaderTextScaleControls from "./ReaderTextScaleControls";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useActions, useAudio, useBookmarkContext, usePreferences, useQuranData, useUIState } from "../../contexts";
 import { ARABIC_FONTS, AUDIO_RECITERS, NO_BISMILLAH_SURAHS } from "../../lib/constants";
 import type { Ayah } from "../../lib/types";
 import { clamp, normalizeQuranDisplayArabic, verseKey } from "../../lib/utils";
 import { AudioPlayer, BackToTop, InlineError, ProgressBar } from "../common";
-import { SettingsModal } from "../modals";
+import { SettingsModal, SharePanel, StudyLexiconModals } from "../laterParts";
 import { AyahListSkeleton } from "../skeletons";
-import StudyLexiconModals from "../study/StudyLexiconModals";
 import StudyMushafPage from "../study/StudyMushafPage";
 import useWordLexicon from "../study/useWordLexicon";
 import AyahCard from "./AyahCard";
 import BismillahBanner from "./BismillahBanner";
 import ReaderPager from "./ReaderPager";
-import SharePanel from "./SharePanel";
+
+/** Leaves a window out until it is first opened. After that it stays, so that it can close gently. */
+function OnceOpened({ isOpen, children }: { isOpen: boolean; children: ReactNode }) {
+  const [wasOpened, setWasOpened] = useState(isOpen);
+  if (isOpen && !wasOpened) setWasOpened(true);
+  return isOpen || wasOpened ? children : null;
+}
 
 export default function ReaderPanel() {
   // Consume from contexts
@@ -235,6 +240,10 @@ export default function ReaderPanel() {
     return () => observer.disconnect();
   }, [activeAyahCount, isMobileViewport, visibleCount]);
 
+  // The page arrives with the first surah's heading, which is where a first visit opens.
+  // theme-init.js hides it where something else will take its place.
+  const headingSurah = selectedSurah ?? surahByNumber.get(1);
+
   // Header content based on scope mode
   const headerContent = isScopeMode ? (
     <div>
@@ -247,23 +256,23 @@ export default function ReaderPanel() {
       )}
     </div>
   ) : (
-    <div>
+    <div className={selectedSurah ? undefined : "reader-heading-first"}>
       <h2>
-        {selectedSurah ? (
+        {headingSurah ? (
           <>
-            <span className="surah-title-english">{selectedSurah.englishName}</span>
+            <span className="surah-title-english">{headingSurah.englishName}</span>
             <span className="surah-title-arabic" lang="ar" dir="rtl">
-              ({selectedSurah.name})
+              ({headingSurah.name})
             </span>
           </>
         ) : (
           "Choose a Surah"
         )}
       </h2>
-      {selectedSurah && (
+      {headingSurah && (
         <p className="meta">
-          {selectedSurah.englishNameTranslation} -{" " + selectedSurah.numberOfAyahs} ayahs -{" " +
-            selectedSurah.revelationType}
+          {headingSurah.englishNameTranslation} -{" " + headingSurah.numberOfAyahs} ayahs -{" " +
+            headingSurah.revelationType}
         </p>
       )}
     </div>
@@ -295,56 +304,60 @@ export default function ReaderPanel() {
           <ReaderTextScaleControls arabicOnly={hasMushafLayout} />
         </div>
       )}
-      <SettingsModal
-        isOpen={isMobileSettingsOpen}
-        onClose={() => openMobileSettings(false)}
-        initialTab={settingsTab}
-        onTabChange={setSettingsTab}
-        selectedTranslations={selectedTranslations}
-        setSelectedTranslations={setSelectedTranslations}
-        showWordByWord={showWordByWord}
-        setShowWordByWord={setShowWordByWord}
-        showRootDetails={showRootDetails}
-        setShowRootDetails={setShowRootDetails}
-        showTransliteration={showTransliteration}
-        setShowTransliteration={setShowTransliteration}
-        fontScale={fontScale}
-        setFontScale={setFontScale}
-        reciters={AUDIO_RECITERS}
-        reciterId={reciterId}
-        setReciterId={setReciterId}
-        arabicFonts={ARABIC_FONTS}
-        arabicFontId={arabicFontId}
-        setArabicFontId={setArabicFontId}
-        prayerSettings={prayerSettings}
-        setPrayerSettings={setPrayerSettings}
-        nextPrayerPreview={nextPrayerPreview}
-        hasPrayerLocation={hasPrayerLocation}
-        clamp={clamp}
-      />
+      <OnceOpened isOpen={isMobileSettingsOpen}>
+        <SettingsModal
+          isOpen={isMobileSettingsOpen}
+          onClose={() => openMobileSettings(false)}
+          initialTab={settingsTab}
+          onTabChange={setSettingsTab}
+          selectedTranslations={selectedTranslations}
+          setSelectedTranslations={setSelectedTranslations}
+          showWordByWord={showWordByWord}
+          setShowWordByWord={setShowWordByWord}
+          showRootDetails={showRootDetails}
+          setShowRootDetails={setShowRootDetails}
+          showTransliteration={showTransliteration}
+          setShowTransliteration={setShowTransliteration}
+          fontScale={fontScale}
+          setFontScale={setFontScale}
+          reciters={AUDIO_RECITERS}
+          reciterId={reciterId}
+          setReciterId={setReciterId}
+          arabicFonts={ARABIC_FONTS}
+          arabicFontId={arabicFontId}
+          setArabicFontId={setArabicFontId}
+          prayerSettings={prayerSettings}
+          setPrayerSettings={setPrayerSettings}
+          nextPrayerPreview={nextPrayerPreview}
+          hasPrayerLocation={hasPrayerLocation}
+          clamp={clamp}
+        />
+      </OnceOpened>
 
-      <StudyLexiconModals
-        selectedWordDetails={selectedWordDetails}
-        isLaneModalOpen={isLaneModalOpen}
-        isRootDetailsModalOpen={isRootDetailsModalOpen}
-        selectedRoot={selectedRoot}
-        selectedRootArabic={selectedRootArabic}
-        rootMeaningSummary={rootMeaningSummary}
-        laneActionLabel={laneActionLabel}
-        rootLexiconError={rootLexiconError}
-        rootLexiconLoading={rootLexiconLoading}
-        rootLexicon={rootLexicon}
-        onCloseWordDetails={closeWordDetails}
-        onCloseLaneModal={closeLaneModal}
-        onCloseRootDetailsModal={closeRootDetailsModal}
-        onOpenLaneLexicon={openLaneLexicon}
-        onOpenRootDetails={openRootDetails}
-        onPlayWordAudio={handleWordAudio}
-        onJumpToAyah={(surah, ayah) => {
-          closeWordDetails();
-          jumpToAyah(surah, ayah);
-        }}
-      />
+      <OnceOpened isOpen={Boolean(selectedWordDetails) || isLaneModalOpen || isRootDetailsModalOpen}>
+        <StudyLexiconModals
+          selectedWordDetails={selectedWordDetails}
+          isLaneModalOpen={isLaneModalOpen}
+          isRootDetailsModalOpen={isRootDetailsModalOpen}
+          selectedRoot={selectedRoot}
+          selectedRootArabic={selectedRootArabic}
+          rootMeaningSummary={rootMeaningSummary}
+          laneActionLabel={laneActionLabel}
+          rootLexiconError={rootLexiconError}
+          rootLexiconLoading={rootLexiconLoading}
+          rootLexicon={rootLexicon}
+          onCloseWordDetails={closeWordDetails}
+          onCloseLaneModal={closeLaneModal}
+          onCloseRootDetailsModal={closeRootDetailsModal}
+          onOpenLaneLexicon={openLaneLexicon}
+          onOpenRootDetails={openRootDetails}
+          onPlayWordAudio={handleWordAudio}
+          onJumpToAyah={(surah, ayah) => {
+            closeWordDetails();
+            jumpToAyah(surah, ayah);
+          }}
+        />
+      </OnceOpened>
       <audio ref={wordAudioRef} hidden />
 
       <AudioPlayer
@@ -515,25 +528,27 @@ export default function ReaderPanel() {
           )}
         </>
       )}
-      <SharePanel
-        isOpen={Boolean(shareAyah)}
-        onClose={() => setShareAyah(null)}
-        ayah={shareAyah?.ayah ?? null}
-        surahNumber={shareAyah?.surahNumber ?? 0}
-        surahName={
-          shareAyah
-            ? surahByNumber.get(shareAyah.surahNumber)?.englishName || `Surah ${shareAyah.surahNumber}`
-            : ""
-        }
-        surahNameArabic={
-          shareAyah
-            ? surahByNumber.get(shareAyah.surahNumber)?.name || ""
-            : ""
-        }
-        selectedTranslation={
-          Array.isArray(selectedTranslations) ? selectedTranslations[0] || "en-arberry" : selectedTranslations
-        }
-      />
+      <OnceOpened isOpen={Boolean(shareAyah)}>
+        <SharePanel
+          isOpen={Boolean(shareAyah)}
+          onClose={() => setShareAyah(null)}
+          ayah={shareAyah?.ayah ?? null}
+          surahNumber={shareAyah?.surahNumber ?? 0}
+          surahName={
+            shareAyah
+              ? surahByNumber.get(shareAyah.surahNumber)?.englishName || `Surah ${shareAyah.surahNumber}`
+              : ""
+          }
+          surahNameArabic={
+            shareAyah
+              ? surahByNumber.get(shareAyah.surahNumber)?.name || ""
+              : ""
+          }
+          selectedTranslation={
+            Array.isArray(selectedTranslations) ? selectedTranslations[0] || "en-arberry" : selectedTranslations
+          }
+        />
+      </OnceOpened>
     </section>
   );
 }

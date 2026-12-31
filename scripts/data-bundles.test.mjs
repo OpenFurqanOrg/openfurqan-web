@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { createRequire } from "node:module";
 import { deflateSync, gzipSync } from "node:zlib";
 import { safePath, sha256, unpackBundle, verify, verifiedSqlite } from "./data-bundles.mjs";
-import { LEGACY_TRANSLATIONS, translationCatalog } from "./data-config.mjs";
+import { LEGACY_TRANSLATIONS, TAFSIR_EDITIONS, translationCatalog } from "./data-config.mjs";
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite");
 
 describe("published bundle integrity", () => {
@@ -21,6 +21,14 @@ describe("published bundle integrity", () => {
     }
     expect(byId.get("en-haleem-alternate")?.edition).toBe("en-haleem");
     expect(byId.get("bn-qurancom-213")?.language).toBe("bn");
+  });
+
+  it("has the text of every tafsir the app offers, each listed once", () => {
+    const { bundles } = JSON.parse(readFileSync(new URL("../data.lock.json", import.meta.url), "utf8"));
+    const pinned = bundles.filter(bundle => bundle.kind === "tafsir").map(bundle => bundle.edition);
+    const fromTranslations = TAFSIR_EDITIONS.filter(id => Object.hasOwn(LEGACY_TRANSLATIONS, id));
+    expect(new Set(TAFSIR_EDITIONS).size).toBe(TAFSIR_EDITIONS.length);
+    expect([...pinned, ...fromTranslations].sort()).toEqual([...TAFSIR_EDITIONS].sort());
   });
 
   it("rejects changed downloaded and uncompressed bytes", () => {

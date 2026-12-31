@@ -2,21 +2,18 @@
 
 import { parseVerseKey, verseKey } from "../../lib/utils";
 import { useKeyboardShortcuts } from "../common";
-import type { Ayah, Surah, SurahData } from "./types";
+import type { Surah, SurahData } from "./types";
 
 type UseHomeShortcutsParams = {
-  showShortcuts: boolean;
   setShowShortcuts: (value: boolean | ((prev: boolean) => boolean)) => void;
-  selectedAyah: Ayah | null;
-  setSelectedAyah: (value: Ayah | null) => void;
-  noteTarget: { surah: number; ayah: number; key: string } | null;
-  closeNote: () => void;
   readingMode: boolean;
   setReadingMode: (value: boolean | ((prev: boolean) => boolean)) => void;
   setShowWordByWord: (value: boolean | ((prev: boolean) => boolean)) => void;
   selectedSurah: Surah | null;
   surahData: SurahData | null;
   focusedAyahKey: string | null;
+  /** The ayah on screen. The next and previous ones follow it. */
+  readingKey: string | null;
   setPendingScroll: (value: number | null) => void;
   setFocusedAyahKey: (value: string | null) => void;
   toggleBookmark: (surah: number, ayah: number) => void;
@@ -24,18 +21,14 @@ type UseHomeShortcutsParams = {
 };
 
 export function useHomeShortcuts({
-  showShortcuts,
   setShowShortcuts,
-  selectedAyah,
-  setSelectedAyah,
-  noteTarget,
-  closeNote,
   readingMode,
   setReadingMode,
   setShowWordByWord,
   selectedSurah,
   surahData,
   focusedAyahKey,
+  readingKey,
   setPendingScroll,
   setFocusedAyahKey,
   toggleBookmark,
@@ -43,22 +36,15 @@ export function useHomeShortcuts({
 }: UseHomeShortcutsParams) {
   useKeyboardShortcuts({
     "Show Shortcuts": { keys: ["?"], handler: () => setShowShortcuts((p) => !p) },
-    "Close Modal": {
-      keys: ["Escape"],
-      handler: () => {
-        if (showShortcuts) setShowShortcuts(false);
-        else if (selectedAyah) setSelectedAyah(null);
-        else if (noteTarget) closeNote();
-        else if (readingMode) setReadingMode(false);
-      }
-    },
+    // Open windows close first: see openWindows.ts.
+    "Leave Study Mode": { keys: ["Escape"], handler: () => { if (readingMode) setReadingMode(false); } },
     "Study Mode": { keys: ["f"], handler: () => setReadingMode((p) => !p) },
     "Word by Word": { keys: ["w"], handler: () => setShowWordByWord((p) => !p) },
     "Next Ayah": {
       keys: ["ArrowDown", "j"],
       handler: () => {
         if (!selectedSurah || !surahData) return;
-        const current = focusedAyahKey ? parseVerseKey(focusedAyahKey).ayah : 1;
+        const current = readingKey ? parseVerseKey(readingKey).ayah : 1;
         const next = Math.min(current + 1, selectedSurah.numberOfAyahs);
         setPendingScroll(next);
         setFocusedAyahKey(verseKey(selectedSurah.number, next));
@@ -68,7 +54,7 @@ export function useHomeShortcuts({
       keys: ["ArrowUp", "k"],
       handler: () => {
         if (!selectedSurah || !surahData) return;
-        const current = focusedAyahKey ? parseVerseKey(focusedAyahKey).ayah : 1;
+        const current = readingKey ? parseVerseKey(readingKey).ayah : 1;
         const prev = Math.max(current - 1, 1);
         setPendingScroll(prev);
         setFocusedAyahKey(verseKey(selectedSurah.number, prev));

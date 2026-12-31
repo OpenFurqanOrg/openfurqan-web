@@ -4305,10 +4305,28 @@
   border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
   margin-top: 4px;
   text-align: justify;
-  text-align-last: left;
+  text-align-last: start;
   hyphens: auto;
   -webkit-hyphens: auto;
   word-break: break-word;
+}
+
+.tafsir-text > p {
+  margin: 0;
+}
+
+.tafsir-text > p + p {
+  margin-top: 0.8em;
+}
+
+/* Spaced letters would pull joined ones apart */
+.tafsir-text [dir="rtl"] {
+  letter-spacing: 0;
+}
+
+.tafsir-text[lang="ar"] {
+  font-family: var(--font-arabic-unicode, var(--font-arabic)), serif;
+  font-size: 1.1rem;
 }
 
 /* Word-by-word row in Study Mode */

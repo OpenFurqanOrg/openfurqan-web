@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
+import { groupTafsirsByLanguage } from "../../lib/tafsirEditions";
+import { getTafsirParagraphDirection, splitTafsirParagraphs } from "../../lib/tafsirText";
 import type { StudyQuickPanelContentProps } from "./StudyQuickPanelTypes";
 
 type StudyQuickPanelTafsirTabProps = Pick<
@@ -31,10 +32,7 @@ export default function StudyQuickPanelTafsirTab({
   tafsirError,
   tafsirText
 }: StudyQuickPanelTafsirTabProps) {
-  const selectedTafsirLabel = useMemo(
-    () => tafsirEditions.find((edition) => edition.id === String(tafsirEdition))?.label || "Select tafsir edition",
-    [tafsirEdition, tafsirEditions]
-  );
+  const selectedTafsir = tafsirEditions.find((edition) => edition.id === String(tafsirEdition)) ?? tafsirEditions[0];
 
   return (
     <div className="quick-panel-section">
@@ -46,7 +44,7 @@ export default function StudyQuickPanelTafsirTab({
               <span className="tafsir-edition-action">Tap to change</span>
             </div>
             <div className="tafsir-edition-field">
-              <span className="tafsir-edition-selected">{selectedTafsirLabel}</span>
+              <span className="tafsir-edition-selected">{selectedTafsir.label}</span>
               <span className="tafsir-edition-chevron" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="m6 9 6 6 6-6" />
@@ -58,10 +56,14 @@ export default function StudyQuickPanelTafsirTab({
                 onChange={(event) => onChangeTafsirEdition(event.target.value)}
                 aria-label="Choose tafsir edition"
               >
-                {tafsirEditions.map((edition) => (
-                  <option key={edition.id} value={edition.id}>
-                    {edition.label}
-                  </option>
+                {groupTafsirsByLanguage(tafsirEditions).map(([language, editions]) => (
+                  <optgroup key={language} label={language}>
+                    {editions.map((edition) => (
+                      <option key={edition.id} value={edition.id}>
+                        {edition.label}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>
@@ -82,9 +84,17 @@ export default function StudyQuickPanelTafsirTab({
         {tafsirLoading && <p className="status">Loading tafsir...</p>}
         {tafsirError && <p className="status error">{tafsirError}</p>}
         {!tafsirLoading && !tafsirError && (
-          <div className="tafsir-text">
-            {tafsirText || "No tafsir available for this ayah."}
-          </div>
+          tafsirText ? (
+            <div className="tafsir-text" lang={selectedTafsir.language} dir={selectedTafsir.direction}>
+              {splitTafsirParagraphs(tafsirText).map((paragraph, index) => (
+                <p key={index} dir={getTafsirParagraphDirection(paragraph, selectedTafsir.direction)}>
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          ) : (
+            <div className="tafsir-text">No tafsir available for this ayah.</div>
+          )
         )}
       </div>
     </div>

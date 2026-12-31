@@ -6,14 +6,14 @@ import { TRANSLATION_FEATURE } from "../lib/translations";
 export const metadata: Metadata = {
   title: "About — Free, Open-Source Quran Reader",
   description:
-    "OpenFurqan is a free, open-source Quran reader with 160+ translations, 16 reciters, 12 tafsirs, word-by-word meanings, a root lexicon and memorization.",
+    "OpenFurqan is a free, open-source Quran reader with 160+ translations, 16 reciters, 49 tafsirs, word-by-word meanings, a root lexicon and memorization.",
   alternates: {
     canonical: "/about"
   },
   openGraph: {
     title: "About OpenFurqan — Free Open-Source Quran Reader",
     description:
-      "A free, open-source Quran reader with 160+ translations, 16 reciters, 12 tafsirs, word-by-word meanings, Tajweed colors, search and memorization.",
+      "A free, open-source Quran reader with 160+ translations, 16 reciters, 49 tafsirs, word-by-word meanings, Tajweed colors, search and memorization.",
     url: "https://openfurqan.com/about",
     siteName: "OpenFurqan",
     type: "website",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "About OpenFurqan — Free Open-Source Quran Reader",
     description:
-      "A free, open-source Quran reader with 160+ translations, 16 reciters, 12 tafsirs, word-by-word meanings, Tajweed colors, search and memorization."
+      "A free, open-source Quran reader with 160+ translations, 16 reciters, 49 tafsirs, word-by-word meanings, Tajweed colors, search and memorization."
   }
 };
 
@@ -50,7 +50,7 @@ export default function AboutPage() {
       priceCurrency: "USD"
     },
     description:
-      "A free, open-source Quran reader with 160+ translations, 16 reciters, 12 tafsirs, word-by-word meanings, Tajweed colors, search and memorization.",
+      "A free, open-source Quran reader with 160+ translations, 16 reciters, 49 tafsirs, word-by-word meanings, Tajweed colors, search and memorization.",
     featureList: [
       TRANSLATION_FEATURE,
       "16 audio reciters with adjustable playback speed",
@@ -65,7 +65,7 @@ export default function AboutPage() {
       "16 color-coded Tajweed pronunciation rules",
       "Study Mode with bookmarks, notes, reading plans, search, and memorization",
       "Hifz mode with repetition loops",
-      "12 Tafsir editions",
+      "49 Tafsir editions",
       "Quran search by Arabic, translation, transliteration, word meaning, root, lemma, and surah name",
       "Arabic root lexicon with Lane's Lexicon definitions",
       "Reading statistics and streaks",
@@ -100,7 +100,7 @@ export default function AboutPage() {
           <h2 className="info-section-title">What is OpenFurqan</h2>
           <p className="info-text">
             OpenFurqan is a free, open-source website for reading and studying the Quran. It has 160+
-            translations, 16 reciters, 12 Tafsir editions, word-by-word meanings, Tajweed colors,
+            translations, 16 reciters, 49 Tafsir editions, word-by-word meanings, Tajweed colors,
             search, and flashcards for memorizing. There is no account, no ads and nothing to pay.
             Open it and read.
           </p>
@@ -228,10 +228,10 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="info-feature-item">
-              <h3 className="info-feature-title">12 Tafsir Editions</h3>
+              <h3 className="info-feature-title">49 Tafsir Editions</h3>
               <p className="info-feature-desc">
-                Maarif-ul-Quran, Maududi, Al-Jalalayn, Ibn Abbas, Kashf Al-Asrar, Asbab Al-Nuzul and
-                more in English, with editions in Bangla, Urdu and Hindi. Open it from any ayah.
+                Ibn Kathir, Maarif-ul-Quran, Al-Jalalayn and more in English, al-Tabari and
+                al-Qurtubi in Arabic, and others in 20 more languages. Open it from any ayah.
               </p>
             </div>
             <div className="info-feature-item">

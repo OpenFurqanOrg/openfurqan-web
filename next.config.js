@@ -34,7 +34,7 @@ const nextConfig = {
     "/api/juz/*": ["./.openfurqan-data/current/quran-metadata-*.json", TRANSLATION_DB],
     "/api/memorization/deck": ["./.openfurqan-data/current/quran-metadata-*.json", "./.openfurqan-data/current/quran-words.json", "./.openfurqan-data/current/quran-morphology.mustafa.txt", TRANSLATION_DB],
     "/api/search": ["./.openfurqan-data/current/quran-search-index.json", "./.openfurqan-data/current/quran-metadata-surah-name.json"],
-    "/api/tafsir": ["./.openfurqan-data/current/tafsir/**/*.json", TRANSLATION_DB],
+    "/api/tafsir": ["./.openfurqan-data/current/tafsirs.sqlite"],
     "/api/words/*": ["./.openfurqan-data/current/quran-words.json", "./.openfurqan-data/current/quran-morphology.mustafa.txt"],
     "/api/audio-timings/*/*": ["./.openfurqan-data/current/audio-timings/**/*.json"],
     "/api/lexicon/root/*": ["./.openfurqan-data/current/root-explorer/*.json", "./.openfurqan-data/current/lane-lexicon.json", "./.openfurqan-data/current/root-meanings.*.json", "./.openfurqan-data/current/quran-morphology.mustafa.txt"],
