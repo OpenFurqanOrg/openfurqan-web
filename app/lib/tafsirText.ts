@@ -42,6 +42,8 @@ const readableUrdu = (text: string) =>
 export const cleanTafsirText = (input: string) => {
   let text = input.replace(/\r\n?/g, "\n").replace(/[\u2028\u2029]/g, "\n");
   text = text.replace(/(\p{L})\uFFFD(\p{L})/gu, "$1$2");
+  // The Symbol font's ±, which the Tafsir Tahlili uses for "about".
+  text = text.replace(/\uF0B1/g, "±");
   // Private characters come from the source's own fonts, and show as empty boxes in any other.
   text = text.replace(/[\uFFFD\uE000-\uF8FF]+/gu, " ");
   text = text.replace(/[^\S\n]+/g, " ");

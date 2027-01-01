@@ -98,7 +98,7 @@ Reading:
 Study:
 - Word-by-word Arabic meanings, word audio, root analysis, Root Details, and Lane's Lexicon definitions
 - 16 color-coded Tajweed pronunciation rules with legend
-- 49 Tafsir editions in 22 languages (Ibn Kathir, Maarif-ul-Quran, al-Tabari, al-Qurtubi, Al-Jalalayn, Maududi, etc.)
+- 51 Tafsir editions in 22 languages (Ibn Kathir, Maarif-ul-Quran, al-Tabari, al-Qurtubi, Al-Jalalayn, Maududi, etc.)
 - Bookmarks, personal notes per ayah, recitation notes, and reading plans
 - Search in Study Mode by Arabic text, with or without vowel marks, translation, transliteration, word meaning, root, lemma, and surah name
 - Reading statistics: daily verses, time spent, streaks, and history

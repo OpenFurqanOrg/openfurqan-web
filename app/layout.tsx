@@ -148,7 +148,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
           "16 audio reciters with adjustable playback speed",
           "Word-by-word Arabic analysis with roots and morphology",
           "16 color-coded Tajweed pronunciation rules",
-          "49 Tafsir editions",
+          "51 Tafsir editions",
           "Study Mode with bookmarks, notes, and reading plans",
           "Hifz memorization mode with configurable repetition loops",
           "Arabic root lexicon with Lane's Lexicon definitions",

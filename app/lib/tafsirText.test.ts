@@ -71,5 +71,6 @@ describe("tafsir text formatting", () => {
 
   it("leaves no empty boxes from the source's own fonts", () => {
     expect(cleanTafsirText("আয়িশাহ \uF088 বলেন")).toBe("আয়িশাহ বলেন");
+    expect(cleanTafsirText("jarak \uF0B1 200.000 km")).toBe("jarak ± 200.000 km");
   });
 });

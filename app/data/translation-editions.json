@@ -634,6 +634,15 @@
     "direction": "ltr"
   },
   {
+    "id": "id-kemenag-2019",
+    "label": "Kemenag RI (Edisi Penyempurnaan 2019)",
+    "author": "Kementerian Agama Republik Indonesia",
+    "language": "id",
+    "languageName": "Indonesian",
+    "nativeLanguageName": "Bahasa Indonesia",
+    "direction": "ltr"
+  },
+  {
     "id": "id-king-fahad-quran-complex-134",
     "label": "King Fahad Quran Complex",
     "author": "King Fahad Quran Complex",
@@ -934,6 +943,15 @@
     "id": "fa-islamhouse-com-135",
     "label": "IslamHouse.com",
     "author": "IslamHouse.com",
+    "language": "fa",
+    "languageName": "Persian",
+    "nativeLanguageName": "فارسی",
+    "direction": "rtl"
+  },
+  {
+    "id": "fa-rowwad",
+    "label": "Rowwad Translation Center (QuranEnc)",
+    "author": "مركز رواد الترجمة",
     "language": "fa",
     "languageName": "Persian",
     "nativeLanguageName": "فارسی",

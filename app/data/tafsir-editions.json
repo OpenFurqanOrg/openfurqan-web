@@ -31,6 +31,8 @@
   {"id": "hi-tafsir-farooq", "label": "Hindi Tafsir (Farooq & Ahmed)", "language": "hi", "languageName": "Hindi", "direction": "ltr"},
   {"id": "hi-mukhtasar", "label": "Al-Mukhtasar", "language": "hi", "languageName": "Hindi", "direction": "ltr"},
   {"id": "id-mukhtasar", "label": "Al-Mukhtasar", "language": "id", "languageName": "Indonesian", "direction": "ltr"},
+  {"id": "id-kemenag-ringkas", "label": "Tafsir Ringkas (Kemenag)", "language": "id", "languageName": "Indonesian", "direction": "ltr"},
+  {"id": "id-kemenag-tahlili", "label": "Tafsir Tahlili (Kemenag)", "language": "id", "languageName": "Indonesian", "direction": "ltr"},
   {"id": "it-mukhtasar", "label": "Al-Mukhtasar", "language": "it", "languageName": "Italian", "direction": "ltr"},
   {"id": "ja-mukhtasar", "label": "Al-Mukhtasar", "language": "ja", "languageName": "Japanese", "direction": "ltr"},
   {"id": "ml-mukhtasar", "label": "Al-Mukhtasar", "language": "ml", "languageName": "Malayalam", "direction": "ltr"},
